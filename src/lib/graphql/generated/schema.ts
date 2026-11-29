@@ -3970,6 +3970,7 @@ export type VendorCustomerType = {
   email?: Maybe<Scalars['String']['output']>;
   fullName?: Maybe<Scalars['String']['output']>;
   id: Scalars['String']['output'];
+  isGuest: Scalars['Boolean']['output'];
   isVerified: Scalars['Boolean']['output'];
   lastLoginAt?: Maybe<Scalars['DateTime']['output']>;
   phone: Scalars['String']['output'];
