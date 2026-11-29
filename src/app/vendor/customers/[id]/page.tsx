@@ -43,8 +43,8 @@ export default function VendorCustomerDetailPage() {
         description="รายละเอียดลูกค้า (อ่านอย่างเดียว)"
         back={<BackToCustomersLink href="/vendor/customers" />}
         action={
-          <Badge status={customer.isVerified ? 'published' : 'draft'}>
-            {customer.isVerified ? 'ยืนยันแล้ว' : 'ยังไม่ยืนยัน'}
+          <Badge status={customer.isGuest || !customer.isVerified ? 'draft' : 'published'}>
+            {customer.isGuest ? 'ผู้เยี่ยมชม' : customer.isVerified ? 'ยืนยันแล้ว' : 'ยังไม่ยืนยัน'}
           </Badge>
         }
       />

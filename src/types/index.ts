@@ -925,6 +925,7 @@ export interface VendorCustomer {
   fullName?: string | null;
   email?: string | null;
   isVerified: boolean;
+  isGuest?: boolean;
   lastLoginAt?: string | null;
   createdAt?: string;
 }
