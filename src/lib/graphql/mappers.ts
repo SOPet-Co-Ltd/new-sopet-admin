@@ -900,6 +900,7 @@ type GqlVendorCustomer = {
   fullName?: string | null;
   email?: string | null;
   isVerified: boolean;
+  isGuest?: boolean;
   lastLoginAt?: string | null;
   createdAt?: string;
 };
@@ -911,6 +912,7 @@ export function mapVendorCustomer(customer: GqlVendorCustomer): import('@/types'
     fullName: customer.fullName,
     email: customer.email,
     isVerified: customer.isVerified,
+    isGuest: customer.isGuest ?? false,
     lastLoginAt: customer.lastLoginAt ?? undefined,
     createdAt: customer.createdAt,
   };

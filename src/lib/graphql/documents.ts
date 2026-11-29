@@ -2383,6 +2383,7 @@ const VENDOR_CUSTOMER_FIELDS = `
   fullName
   email
   isVerified
+  isGuest
   lastLoginAt
   createdAt
 `;

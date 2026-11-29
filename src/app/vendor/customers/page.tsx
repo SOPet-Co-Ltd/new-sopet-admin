@@ -145,8 +145,15 @@ function CustomersMobileList({
                       <p className="truncate text-sm text-muted-foreground">{customer.phone}</p>
                     ) : null}
                   </div>
-                  <Badge status={customer.isVerified ? 'published' : 'draft'} className="mt-0.5">
-                    {customer.isVerified ? 'ยืนยันแล้ว' : 'ยังไม่ยืนยัน'}
+                  <Badge
+                    status={customer.isGuest || !customer.isVerified ? 'draft' : 'published'}
+                    className="mt-0.5"
+                  >
+                    {customer.isGuest
+                      ? 'ผู้เยี่ยมชม'
+                      : customer.isVerified
+                        ? 'ยืนยันแล้ว'
+                        : 'ยังไม่ยืนยัน'}
                   </Badge>
                 </div>
                 <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
@@ -213,8 +220,12 @@ export default function VendorCustomersPage() {
         id: 'verified',
         header: 'ยืนยัน',
         cell: ({ row }) => (
-          <Badge status={row.original.isVerified ? 'published' : 'draft'}>
-            {row.original.isVerified ? 'ยืนยันแล้ว' : 'ยังไม่ยืนยัน'}
+          <Badge status={row.original.isGuest || !row.original.isVerified ? 'draft' : 'published'}>
+            {row.original.isGuest
+              ? 'ผู้เยี่ยมชม'
+              : row.original.isVerified
+                ? 'ยืนยันแล้ว'
+                : 'ยังไม่ยืนยัน'}
           </Badge>
         ),
       },
@@ -241,7 +252,9 @@ export default function VendorCustomersPage() {
             onKeyDown={(event) => event.stopPropagation()}
           >
             <Button size="sm" variant="outline" asChild className="h-8">
-              <Link href={`/vendor/customers/${row.original.id}`}>ดูรายละเอียด</Link>
+              <Link href={`/vendor/customers/${encodeURIComponent(row.original.id)}`}>
+                ดูรายละเอียด
+              </Link>
             </Button>
           </div>
         ),
@@ -273,13 +286,16 @@ export default function VendorCustomersPage() {
   }
 
   function goToCustomer(customer: VendorCustomer) {
-    router.push(`/vendor/customers/${customer.id}`);
+    router.push(`/vendor/customers/${encodeURIComponent(customer.id)}`);
   }
 
   return (
     <div>
       <PageFeatureSpotlight featureId="customers-empty-intro" eligible={showEmpty && !hasSearch} />
-      <PageHeader title="ลูกค้า" description="ลูกค้าที่เคยสั่งซื้อสินค้าจากร้านของคุณ" />
+      <PageHeader
+        title="ลูกค้า"
+        description="ลูกค้าที่เคยสั่งซื้อสินค้าจากร้านของคุณ รวมผู้สั่งซื้อแบบ guest ที่ยังไม่มีบัญชี"
+      />
 
       <div className="mb-6 flex max-w-md items-center gap-2">
         <div className="relative min-w-0 flex-1">
