@@ -14,7 +14,12 @@ import { getDashboardPath, useCurrentUser, useLogin } from '@/hooks/useAuth';
 import { useRequestPasswordReset } from '@/hooks/usePasswordReset';
 import { hasClientSession } from '@/lib/api/client';
 import { getErrorMessage } from '@/lib/api/errors';
-import { AUTH_SESSION_MESSAGE_KEY, clearStaleClientSession } from '@/lib/auth-session';
+import { fetchAuthSession, refreshViaBff } from '@/lib/auth/client-session';
+import {
+  AUTH_SESSION_MESSAGE_KEY,
+  clearAuthSession,
+  clearStaleClientSession,
+} from '@/lib/auth-session';
 import {
   forgotPasswordSchema,
   loginSchema,
@@ -80,11 +85,41 @@ function LoginPageContent() {
   });
 
   useEffect(() => {
-    if (isAuthenticated && hasClientSession() && user) {
-      const target = redirectTo ?? getDashboardPath(user.role);
-      assignToDashboardOnce(target, () => setIsRedirectingToDashboard(true));
+    if (!isAuthenticated || !hasClientSession() || !user) {
+      return;
     }
-  }, [isAuthenticated, redirectTo, user]);
+
+    let cancelled = false;
+
+    void (async () => {
+      let session = await fetchAuthSession();
+      if (!session.authenticated) {
+        const refreshed = await refreshViaBff();
+        if (refreshed) {
+          session = await fetchAuthSession();
+        }
+      }
+
+      if (cancelled) {
+        return;
+      }
+
+      if (!session.authenticated) {
+        clearAuthSession(queryClient);
+        return;
+      }
+
+      const target = redirectTo ?? getDashboardPath(user.role);
+      if (target === '/login') {
+        return;
+      }
+      assignToDashboardOnce(target, () => setIsRedirectingToDashboard(true));
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isAuthenticated, queryClient, redirectTo, user]);
 
   async function onSubmit(values: LoginFormValues) {
     try {

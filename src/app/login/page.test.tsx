@@ -23,10 +23,20 @@ vi.mock('@/lib/api/client', () => ({
 }));
 
 const clearStaleClientSession = vi.fn();
+const clearAuthSession = vi.fn();
 
 vi.mock('@/lib/auth-session', () => ({
   AUTH_SESSION_MESSAGE_KEY: 'sopet-admin-auth-message',
   clearStaleClientSession: (...args: unknown[]) => clearStaleClientSession(...args),
+  clearAuthSession: (...args: unknown[]) => clearAuthSession(...args),
+}));
+
+const fetchAuthSession = vi.fn();
+const refreshViaBff = vi.fn();
+
+vi.mock('@/lib/auth/client-session', () => ({
+  fetchAuthSession: () => fetchAuthSession(),
+  refreshViaBff: () => refreshViaBff(),
 }));
 
 const useCurrentUser = vi.fn();
@@ -85,6 +95,8 @@ describe('LoginPage dashboard redirect (intermittent soft-nav regression)', () =
     stubLocationAssign();
     hasClientSession.mockReturnValue(false);
     login.isPending = false;
+    fetchAuthSession.mockResolvedValue({ authenticated: true });
+    refreshViaBff.mockResolvedValue(false);
   });
 
   it('full-page navigates to admin stores after a successful admin login', async () => {
@@ -156,12 +168,67 @@ describe('LoginPage dashboard redirect (intermittent soft-nav regression)', () =
       user: { id: '1', email: 'admin@sopet.org', fullName: 'Admin', role: 'admin' },
       isAuthenticated: true,
     });
+    fetchAuthSession.mockResolvedValue({ authenticated: true });
 
     render(<LoginPage />);
 
     await waitFor(() => {
       expect(assign).toHaveBeenCalledWith('/admin/stores');
     });
+    expect(refreshViaBff).not.toHaveBeenCalled();
+  });
+});
+
+describe('LoginPage stale companion cookie (redirect loop regression)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    resetLoginDashboardNavigationForTests();
+    stubLocationAssign();
+    hasClientSession.mockReturnValue(true);
+    useCurrentUser.mockReturnValue({
+      user: { id: '1', email: 'admin@sopet.org', fullName: 'Admin', role: 'admin' },
+      isAuthenticated: true,
+    });
+    login.isPending = false;
+  });
+
+  it('does not navigate and clears auth when companion exists but session is dead and refresh fails', async () => {
+    fetchAuthSession.mockResolvedValue({ authenticated: false });
+    refreshViaBff.mockResolvedValue(false);
+
+    render(<LoginPage />);
+
+    await waitFor(() => {
+      expect(clearAuthSession).toHaveBeenCalled();
+    });
+    expect(assign).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'เข้าสู่ระบบ' })).toBeInTheDocument();
+  });
+
+  it('navigates when BFF session is live', async () => {
+    fetchAuthSession.mockResolvedValue({ authenticated: true });
+
+    render(<LoginPage />);
+
+    await waitFor(() => {
+      expect(assign).toHaveBeenCalledWith('/admin/stores');
+    });
+    expect(refreshViaBff).not.toHaveBeenCalled();
+  });
+
+  it('navigates after refresh recovers a dead access cookie', async () => {
+    fetchAuthSession
+      .mockResolvedValueOnce({ authenticated: false })
+      .mockResolvedValueOnce({ authenticated: true });
+    refreshViaBff.mockResolvedValue(true);
+
+    render(<LoginPage />);
+
+    await waitFor(() => {
+      expect(assign).toHaveBeenCalledWith('/admin/stores');
+    });
+    expect(refreshViaBff).toHaveBeenCalled();
+    expect(fetchAuthSession.mock.calls.length).toBeGreaterThanOrEqual(2);
   });
 });
 
