@@ -50,18 +50,9 @@ export function ProductDescriptionEditor({
 
   return (
     <div>
-      <div className="mb-2 flex items-center justify-between gap-3">
-        <Label htmlFor={id}>รายละเอียด</Label>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled={disabled}
-          onClick={() => setPreviewOpen(true)}
-        >
-          ดูตัวอย่าง
-        </Button>
-      </div>
+      <Label htmlFor={id} className="mb-2 block">
+        รายละเอียด
+      </Label>
 
       <div
         className={cn(
@@ -82,6 +73,17 @@ export function ProductDescriptionEditor({
           placeholder={placeholder}
           aria-invalid={ariaInvalid}
           aria-describedby={describedBy}
+          headerAction={
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={disabled}
+              onClick={() => setPreviewOpen(true)}
+            >
+              ดูตัวอย่าง
+            </Button>
+          }
         />
       </div>
 

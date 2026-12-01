@@ -14,13 +14,8 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select';
+import { TaxonomySelectTriggerLabel } from '@/components/vendor/taxonomy-select-trigger-label';
 import {
   useApprovedPetTypes,
   useApprovedBrands,
@@ -47,6 +42,13 @@ export function PetTypeField({ value, onChange, error }: PetTypeFieldProps) {
     resolver: zodResolver(proposeTaxonomySchema),
     defaultValues: { name: '' },
   });
+
+  const selectedPetTypeName =
+    value != null && value !== '' ? petTypes.find((p) => p.id === value)?.name : undefined;
+  const handlePetTypeValueChange = (next: string) => {
+    if (!next) return;
+    onChange(next);
+  };
 
   async function onPropose(values: ProposeTaxonomyFormValues) {
     try {
@@ -83,14 +85,22 @@ export function PetTypeField({ value, onChange, error }: PetTypeFieldProps) {
           เสนอใหม่
         </Button>
       </div>
-      <Select value={value ?? ''} onValueChange={onChange} disabled={isLoading}>
+      <Select
+        value={value || undefined}
+        onValueChange={handlePetTypeValueChange}
+        disabled={isLoading}
+      >
         <SelectTrigger
           id="pet-type"
           className="mt-1.5"
           aria-invalid={!!error}
           aria-describedby={error ? 'pet-type-error' : undefined}
         >
-          <SelectValue placeholder={isLoading ? 'กำลังโหลด...' : 'เลือกประเภทสัตว์เลี้ยง'} />
+          <TaxonomySelectTriggerLabel
+            isLoading={isLoading}
+            selectedName={selectedPetTypeName}
+            placeholder="เลือกประเภทสัตว์เลี้ยง"
+          />
         </SelectTrigger>
         <SelectContent>
           {petTypes.map((petType) => (
@@ -180,6 +190,13 @@ export function BrandField({ value, onChange, error }: BrandFieldProps) {
     defaultValues: { name: '' },
   });
 
+  const selectedBrandName =
+    value != null && value !== '' ? brands.find((b) => b.id === value)?.name : undefined;
+  const handleBrandValueChange = (next: string) => {
+    if (!next) return;
+    onChange(next);
+  };
+
   async function onPropose(values: ProposeTaxonomyFormValues) {
     try {
       const created = await createMutation.mutateAsync(values.name);
@@ -215,14 +232,22 @@ export function BrandField({ value, onChange, error }: BrandFieldProps) {
           เสนอใหม่
         </Button>
       </div>
-      <Select value={value ?? ''} onValueChange={onChange} disabled={isLoading}>
+      <Select
+        value={value || undefined}
+        onValueChange={handleBrandValueChange}
+        disabled={isLoading}
+      >
         <SelectTrigger
           id="brand"
           className="mt-1.5"
           aria-invalid={!!error}
           aria-describedby={error ? 'brand-error' : undefined}
         >
-          <SelectValue placeholder={isLoading ? 'กำลังโหลด...' : 'เลือกแบรนด์'} />
+          <TaxonomySelectTriggerLabel
+            isLoading={isLoading}
+            selectedName={selectedBrandName}
+            placeholder="เลือกแบรนด์"
+          />
         </SelectTrigger>
         <SelectContent>
           {brands.map((brand) => (

@@ -1,10 +1,13 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Product } from '@/types';
 import EditProductPage from './page';
+
+// jsdom doesn't implement scrollIntoView, which Radix Select calls when opening.
+Element.prototype.scrollIntoView = vi.fn();
 
 const baseProduct: Product = {
   id: 'prod-1',
@@ -85,7 +88,10 @@ vi.mock('@/hooks/useShipping', () => ({
 
 vi.mock('@/hooks/useTaxonomy', () => ({
   useApprovedCategories: () => ({
-    data: [{ id: 'cat-1', name: 'อาหารสุนัข', slug: 'dog-food', status: 'approved' }],
+    data: [
+      { id: 'cat-1', name: 'อาหารสุนัข', slug: 'dog-food', status: 'approved' },
+      { id: 'cat-2', name: 'ยารักษาโรคสัตว์', slug: 'vet-meds', status: 'approved' },
+    ],
     isLoading: false,
   }),
   useApprovedPetTypes: () => ({
@@ -252,6 +258,33 @@ describe('EditProductPage', () => {
     expect(screen.getByText('บันทึกอัตโนมัติเมื่อมีการเปลี่ยนแปลง')).toBeInTheDocument();
     expect(screen.getByText('คำเตือนและวันหมดอายุ (ถ้ามี)')).toBeInTheDocument();
     expect(screen.getByText(/ราคาเดิมถาวรระดับสินค้า \(ไม่แยก SKU\)/)).toBeInTheDocument();
+  });
+
+  it('autosaves taxonomy after debounce when category changes', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    renderWithQueryClient(<EditProductPage />);
+
+    const categoryTrigger = screen.getByLabelText('หมวดหมู่');
+    await waitFor(() => {
+      expect(within(categoryTrigger).getByText('อาหารสุนัข')).toBeInTheDocument();
+    });
+
+    await user.click(categoryTrigger);
+    await user.click(screen.getByRole('option', { name: 'ยารักษาโรคสัตว์' }));
+
+    await vi.advanceTimersByTimeAsync(600);
+
+    await waitFor(() => {
+      expect(updateMutateAsync).toHaveBeenCalledWith({
+        id: 'prod-1',
+        input: {
+          categoryId: 'cat-2',
+        },
+      });
+    });
+
+    vi.useRealTimers();
   });
 
   it('updates the publish checklist when the name field is cleared', async () => {

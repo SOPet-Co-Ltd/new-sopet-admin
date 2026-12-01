@@ -3,9 +3,9 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { HiArrowLeft } from 'react-icons/hi2';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { ProductPublishPanel } from '@/components/vendor/product-publish-panel';
 import { BrandField, PetTypeField } from '@/components/vendor/pet-type-brand-fields';
 import { CategoryField, TagsField } from '@/components/vendor/taxonomy-fields';
@@ -23,7 +23,7 @@ import { useDeleteProduct, usePublishProduct, useUpdateProduct } from '@/hooks/u
 import { useMyStoreShippingOptions } from '@/hooks/useShipping';
 import { buildLivePublishChecklist } from '@/lib/products/publish-checklist';
 import { productFormSchema, type ProductFormValues } from '@/lib/validations';
-import type { ProductStatus } from '@/types';
+import type { ProductStatus, UpdateProductInput } from '@/types';
 import { EditProductSkeleton } from './edit-product-skeleton';
 import { getErrorMessage } from '@/lib/api/errors';
 
@@ -59,6 +59,61 @@ function serializeTaxonomy(values: {
   });
 }
 
+type TaxonomySnapshot = {
+  categoryId: string;
+  petTypeId: string;
+  brandId: string;
+  tagIds: string[];
+};
+
+function parseTaxonomyBaseline(baseline: string | null): TaxonomySnapshot | null {
+  if (!baseline) return null;
+  return JSON.parse(baseline) as TaxonomySnapshot;
+}
+
+function tagIdsKey(tagIds: string[]): string {
+  return [...tagIds].sort().join(',');
+}
+
+function buildTaxonomyPatch(
+  current: {
+    categoryId?: string;
+    petTypeId?: string;
+    brandId?: string;
+    tagIds?: string[];
+  },
+  baseline: TaxonomySnapshot | null,
+): UpdateProductInput {
+  const input: UpdateProductInput = {};
+  const categoryId = current.categoryId ?? '';
+  const petTypeId = current.petTypeId ?? '';
+  const brandId = current.brandId ?? '';
+  const tagIds = current.tagIds ?? [];
+
+  if (!baseline) {
+    if (categoryId) input.categoryId = categoryId;
+    if (petTypeId) input.petTypeId = petTypeId;
+    if (brandId) input.brandId = brandId;
+    if (tagIds.length > 0) input.tagIds = tagIds;
+    return input;
+  }
+
+  if (categoryId !== baseline.categoryId) {
+    input.categoryId = categoryId;
+  }
+  if (petTypeId !== baseline.petTypeId) {
+    input.petTypeId = petTypeId;
+  }
+  if (brandId !== baseline.brandId) {
+    input.brandId = brandId;
+  }
+  if (tagIdsKey(tagIds) !== tagIdsKey(baseline.tagIds)) {
+    input.tagIds = tagIds;
+  }
+
+  return input;
+}
+
 type TaxonomySaveState = 'idle' | 'saving' | 'saved' | 'error';
 type SectionSaveState = 'idle' | 'saved';
 
@@ -83,10 +138,12 @@ export default function EditProductPage() {
   const [extrasSaveState, setExtrasSaveState] = useState<SectionSaveState>('idle');
   const initializedProductIdRef = useRef<string | null>(null);
   const taxonomyBaselineRef = useRef<string | null>(null);
-  const taxonomyAutosaveReadyRef = useRef(false);
+  const [taxonomyAutosaveReady, setTaxonomyAutosaveReady] = useState(false);
   const basicSavedTimerRef = useRef<number | null>(null);
   const pricingSavedTimerRef = useRef<number | null>(null);
   const extrasSavedTimerRef = useRef<number | null>(null);
+  const taxonomySaveTimerRef = useRef<number | null>(null);
+  const [taxonomyFieldsReady, setTaxonomyFieldsReady] = useState(false);
 
   const form = useForm<ProductFormValues>({
     resolver: zodResolver(productFormSchema),
@@ -107,9 +164,16 @@ export default function EditProductPage() {
   });
 
   useEffect(() => {
-    if (!product) return;
-    if (initializedProductIdRef.current === product.id) return;
+    if (!product) {
+      setTaxonomyFieldsReady(false);
+      return;
+    }
+    if (initializedProductIdRef.current === product.id) {
+      setTaxonomyFieldsReady(true);
+      return;
+    }
 
+    setTaxonomyFieldsReady(false);
     form.reset({
       name: product.name,
       description: product.description ?? '',
@@ -131,54 +195,97 @@ export default function EditProductPage() {
       brandId: product.brandId ?? '',
       tagIds: product.tagIds ?? [],
     });
-    taxonomyAutosaveReadyRef.current = false;
-    const readyTimer = window.setTimeout(() => {
-      taxonomyAutosaveReadyRef.current = true;
-    }, 0);
-    return () => window.clearTimeout(readyTimer);
+    setTaxonomyFieldsReady(true);
   }, [form, product]);
 
+  useEffect(() => {
+    if (!product?.id) return;
+
+    setTaxonomyAutosaveReady(false);
+    const readyTimer = window.setTimeout(() => {
+      setTaxonomyAutosaveReady(true);
+    }, 0);
+    return () => window.clearTimeout(readyTimer);
+  }, [product?.id]);
+
   const watchedName = form.watch('name');
-  const watchedCategoryId = form.watch('categoryId');
-  const watchedPetTypeId = form.watch('petTypeId');
-  const watchedBrandId = form.watch('brandId');
-  const watchedTagIds = form.watch('tagIds');
+  const watchedCategoryId = useWatch({
+    control: form.control,
+    name: 'categoryId',
+    defaultValue: '',
+  });
+  const watchedPetTypeId = useWatch({
+    control: form.control,
+    name: 'petTypeId',
+    defaultValue: '',
+  });
+  const watchedBrandId = useWatch({
+    control: form.control,
+    name: 'brandId',
+    defaultValue: '',
+  });
+  const watchedTagIds = useWatch({
+    control: form.control,
+    name: 'tagIds',
+    defaultValue: [],
+  });
   const watchedStatus = form.watch('status');
 
-  useEffect(() => {
-    if (!product || !taxonomyAutosaveReadyRef.current) return;
+  const flushTaxonomyAutosave = useCallback(async () => {
+    if (!product?.id || !taxonomyAutosaveReady) return;
 
+    const values = form.getValues();
     const snapshot = serializeTaxonomy({
-      categoryId: watchedCategoryId,
-      petTypeId: watchedPetTypeId,
-      brandId: watchedBrandId,
-      tagIds: watchedTagIds,
+      categoryId: values.categoryId,
+      petTypeId: values.petTypeId,
+      brandId: values.brandId,
+      tagIds: values.tagIds,
     });
     if (snapshot === taxonomyBaselineRef.current) return;
 
-    const timer = window.setTimeout(() => {
-      setTaxonomySaveState('saving');
-      void (async () => {
-        try {
-          await saveTaxonomy({
-            id: product.id,
-            input: {
-              categoryId: watchedCategoryId || undefined,
-              petTypeId: watchedPetTypeId || undefined,
-              brandId: watchedBrandId || undefined,
-              tagIds: watchedTagIds ?? [],
-            },
-          });
-          taxonomyBaselineRef.current = snapshot;
-          setTaxonomySaveState('saved');
-        } catch {
-          setTaxonomySaveState('error');
-        }
-      })();
-    }, TAXONOMY_DEBOUNCE_MS);
+    const baseline = parseTaxonomyBaseline(taxonomyBaselineRef.current);
+    const patch = buildTaxonomyPatch(
+      {
+        categoryId: values.categoryId,
+        petTypeId: values.petTypeId,
+        brandId: values.brandId,
+        tagIds: values.tagIds,
+      },
+      baseline,
+    );
+    if (Object.keys(patch).length === 0) return;
 
-    return () => window.clearTimeout(timer);
-  }, [product, watchedCategoryId, watchedPetTypeId, watchedBrandId, watchedTagIds, saveTaxonomy]);
+    setTaxonomySaveState('saving');
+    try {
+      await saveTaxonomy({
+        id: product.id,
+        input: patch,
+      });
+      taxonomyBaselineRef.current = snapshot;
+      setTaxonomySaveState('saved');
+    } catch {
+      setTaxonomySaveState('error');
+    }
+  }, [form, product?.id, saveTaxonomy, taxonomyAutosaveReady]);
+
+  const scheduleTaxonomyAutosave = useCallback(() => {
+    if (taxonomySaveTimerRef.current != null) {
+      window.clearTimeout(taxonomySaveTimerRef.current);
+    }
+    taxonomySaveTimerRef.current = window.setTimeout(() => {
+      taxonomySaveTimerRef.current = null;
+      void flushTaxonomyAutosave();
+    }, TAXONOMY_DEBOUNCE_MS);
+  }, [flushTaxonomyAutosave]);
+
+  useEffect(
+    () => () => {
+      if (taxonomySaveTimerRef.current != null) {
+        window.clearTimeout(taxonomySaveTimerRef.current);
+      }
+    },
+    [],
+  );
 
   function flashSectionSaved(
     setState: (state: SectionSaveState) => void,
@@ -518,36 +625,64 @@ export default function EditProductPage() {
               </div>
             </CardHeader>
             <CardBody>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <CategoryField
-                  value={watchedCategoryId}
-                  onChange={(categoryId) => {
-                    // Radix Select can emit a spurious empty value while its items
-                    // register after the form is hydrated; ignore it so the loaded
-                    // value is not wiped (there is no "no category" option).
-                    if (!categoryId) return;
-                    form.setValue('categoryId', categoryId, { shouldDirty: true });
-                  }}
-                />
-                <PetTypeField
-                  value={watchedPetTypeId}
-                  onChange={(petTypeId) => {
-                    if (!petTypeId) return;
-                    form.setValue('petTypeId', petTypeId, { shouldDirty: true });
-                  }}
-                />
-                <BrandField
-                  value={watchedBrandId}
-                  onChange={(brandId) => {
-                    if (!brandId) return;
-                    form.setValue('brandId', brandId, { shouldDirty: true });
-                  }}
-                />
-                <TagsField
-                  value={watchedTagIds ?? []}
-                  onChange={(tagIds) => form.setValue('tagIds', tagIds, { shouldDirty: true })}
-                />
-              </div>
+              {taxonomyFieldsReady ? (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Controller
+                    name="categoryId"
+                    control={form.control}
+                    render={({ field }) => (
+                      <CategoryField
+                        value={field.value ?? ''}
+                        onChange={(categoryId) => {
+                          field.onChange(categoryId);
+                          scheduleTaxonomyAutosave();
+                        }}
+                      />
+                    )}
+                  />
+                  <Controller
+                    name="petTypeId"
+                    control={form.control}
+                    render={({ field }) => (
+                      <PetTypeField
+                        value={field.value ?? ''}
+                        onChange={(petTypeId) => {
+                          field.onChange(petTypeId);
+                          scheduleTaxonomyAutosave();
+                        }}
+                      />
+                    )}
+                  />
+                  <Controller
+                    name="brandId"
+                    control={form.control}
+                    render={({ field }) => (
+                      <BrandField
+                        value={field.value ?? ''}
+                        onChange={(brandId) => {
+                          field.onChange(brandId);
+                          scheduleTaxonomyAutosave();
+                        }}
+                      />
+                    )}
+                  />
+                  <Controller
+                    name="tagIds"
+                    control={form.control}
+                    render={({ field }) => (
+                      <TagsField
+                        value={field.value ?? []}
+                        onChange={(tagIds) => {
+                          field.onChange(tagIds);
+                          scheduleTaxonomyAutosave();
+                        }}
+                      />
+                    )}
+                  />
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">กำลังโหลดหมวดหมู่...</p>
+              )}
             </CardBody>
           </Card>
 
