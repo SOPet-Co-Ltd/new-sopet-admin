@@ -2047,6 +2047,7 @@ export type PaymentType = {
   id: Scalars['String']['output'];
   orderId: Scalars['String']['output'];
   orderNumber?: Maybe<Scalars['String']['output']>;
+  orderStatus?: Maybe<Scalars['String']['output']>;
   paymentMethod: Scalars['String']['output'];
   qrCodeImage?: Maybe<Scalars['String']['output']>;
   qrCodeUrl?: Maybe<Scalars['String']['output']>;
@@ -3931,6 +3932,7 @@ export type VendorCustomerDetailType = {
   fullName?: Maybe<Scalars['String']['output']>;
   id: Scalars['String']['output'];
   insights: VendorCustomerStoreInsightsType;
+  isGuest: Scalars['Boolean']['output'];
   isVerified: Scalars['Boolean']['output'];
   lastLoginAt?: Maybe<Scalars['DateTime']['output']>;
   phone: Scalars['String']['output'];
