@@ -28,6 +28,7 @@ import {
   useUpdateCustomerAsAdmin,
 } from '@/hooks/useAdminCustomers';
 import { getErrorMessage } from '@/lib/api/errors';
+import { decodeRouteCustomerId } from '@/lib/customers/decode-route-customer-id';
 import { getMaxBirthday, MIN_BIRTHDAY } from '@/lib/datetime/calendarUtils';
 import { formatCurrency, formatDateTime } from '@/lib/utils';
 import {
@@ -56,8 +57,9 @@ function CustomerStatusBadges({
 
 export default function AdminCustomerEditPage() {
   const params = useParams<{ id: string }>();
+  const customerId = decodeRouteCustomerId(params.id);
   const router = useRouter();
-  const { data: customer, isLoading, error } = useAdminCustomerDetail(params.id);
+  const { data: customer, isLoading, error } = useAdminCustomerDetail(customerId);
   const updateMutation = useUpdateCustomerAsAdmin();
   const setActiveMutation = useSetCustomerActive();
 
@@ -79,7 +81,7 @@ export default function AdminCustomerEditPage() {
   async function onSubmit(values: AdminCustomerFormValues) {
     try {
       await updateMutation.mutateAsync({
-        id: params.id,
+        id: customerId,
         input: {
           fullName: optionalClearableText(values.fullName),
           email: optionalClearableText(values.email),
@@ -112,6 +114,72 @@ export default function AdminCustomerEditPage() {
   const headerDescription =
     customer.fullName?.trim() && customer.phone !== displayName ? customer.phone : undefined;
 
+  if (customer.isGuest) {
+    return (
+      <div className="space-y-8">
+        <PageHeader
+          title={displayName}
+          description={headerDescription ?? 'รายละเอียดผู้ซื้อแบบ guest (อ่านอย่างเดียว)'}
+          back={<BackToCustomersLink href="/admin/customers" />}
+          action={<Badge status="draft">ผู้เยี่ยมชม</Badge>}
+        />
+
+        <section aria-labelledby="customer-platform-insights">
+          <h2 id="customer-platform-insights" className="sr-only">
+            สรุปการซื้อทั้งแพลตฟอร์ม
+          </h2>
+          <Card>
+            <CardBody>
+              <dl className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+                <InsightFact label="ยอดใช้จ่ายรวม">
+                  {formatCurrency(insights.totalSpent)}
+                </InsightFact>
+                <InsightFact
+                  label="จำนวนคำสั่งซื้อ"
+                  hint="ไม่รวมคำสั่งซื้อที่ยกเลิก คืนเงิน หรือรอชำระ"
+                >
+                  {insights.orderCount.toLocaleString('th-TH')}
+                </InsightFact>
+                <InsightFact label="ยอดเฉลี่ยต่อคำสั่งซื้อ">
+                  {formatCurrency(insights.averageOrderValue)}
+                </InsightFact>
+                <InsightFact label="สั่งซื้อล่าสุด">
+                  {insights.lastOrderAt
+                    ? formatCustomerOrderDate(insights.lastOrderAt)
+                    : 'ยังไม่เคยสั่งซื้อ'}
+                </InsightFact>
+              </dl>
+            </CardBody>
+          </Card>
+        </section>
+
+        <Card>
+          <CardHeader>
+            <h2 className="font-display text-lg font-semibold text-ink text-balance">
+              ข้อมูลติดต่อ
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              ข้อมูลจากคำสั่งซื้อแบบ guest (ไม่มีบัญชีสมาชิก)
+            </p>
+          </CardHeader>
+          <CardBody className="space-y-3 text-sm">
+            <DetailRow label="เบอร์โทรศัพท์">{customer.phone}</DetailRow>
+            {customer.email ? <DetailRow label="อีเมล">{customer.email}</DetailRow> : null}
+            {customer.fullName ? (
+              <DetailRow label="ชื่อ-นามสกุล">{customer.fullName}</DetailRow>
+            ) : null}
+            <DetailRow label="สั่งซื้อครั้งแรกในระบบ">
+              {customer.createdAt ? formatDateTime(customer.createdAt) : '—'}
+            </DetailRow>
+            <DetailRow label="เข้าสู่ระบบล่าสุด">ยังไม่เคยเข้าสู่ระบบ</DetailRow>
+          </CardBody>
+        </Card>
+
+        <AdminCustomerOrderHistory orders={insights.recentOrders} />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-8">
       <PageHeader
@@ -124,7 +192,7 @@ export default function AdminCustomerEditPage() {
       />
 
       <AdminCustomerPhoneVerifyCard
-        customerId={params.id}
+        customerId={customerId}
         phone={customer.phone}
         isVerified={customer.isVerified}
       />
@@ -157,7 +225,7 @@ export default function AdminCustomerEditPage() {
       </section>
 
       <AdminCustomerPurchaseSummaryCard
-        customerId={params.id}
+        customerId={customerId}
         accountCreatedAt={customer.createdAt}
       />
 
@@ -270,7 +338,7 @@ export default function AdminCustomerEditPage() {
                   disabled={mutationPending}
                   aria-busy={setActiveMutation.isPending}
                   onClick={() =>
-                    setActiveMutation.mutate({ id: params.id, isActive: !customer.isActive })
+                    setActiveMutation.mutate({ id: customerId, isActive: !customer.isActive })
                   }
                 >
                   {customer.isActive ? 'ระงับบัญชี' : 'เปิดใช้งานบัญชี'}
@@ -301,7 +369,7 @@ export default function AdminCustomerEditPage() {
         </Card>
       </div>
 
-      <AdminCustomerAddressesPanel customerId={params.id} />
+      <AdminCustomerAddressesPanel customerId={customerId} />
 
       <AdminCustomerOrderHistory orders={insights.recentOrders} />
     </div>

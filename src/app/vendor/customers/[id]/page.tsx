@@ -13,12 +13,14 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Card, CardBody, CardHeader, PageHeader } from '@/components/ui/card';
 import { useVendorCustomerDetail } from '@/hooks/useVendorCustomers';
+import { decodeRouteCustomerId } from '@/lib/customers/decode-route-customer-id';
 import { formatCurrency, formatDateTime } from '@/lib/utils';
 import { getErrorMessage } from '@/lib/api/errors';
 
 export default function VendorCustomerDetailPage() {
   const params = useParams<{ id: string }>();
-  const { data: customer, isLoading, error } = useVendorCustomerDetail(params.id);
+  const customerId = decodeRouteCustomerId(params.id);
+  const { data: customer, isLoading, error } = useVendorCustomerDetail(customerId);
 
   if (isLoading) return <CustomerDetailSkeleton />;
 

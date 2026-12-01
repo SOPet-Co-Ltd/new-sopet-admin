@@ -133,7 +133,7 @@ describe('AdminCustomersPage', () => {
     expect(screen.getByRole('button', { name: 'แก้ไข Mai' })).toBeInTheDocument();
   });
 
-  it('lists a guest buyer without an account editor', async () => {
+  it('lists a guest buyer with a read-only detail link', async () => {
     const user = userEvent.setup();
     mockCustomers({
       data: {
@@ -157,11 +157,13 @@ describe('AdminCustomersPage', () => {
 
     expect(screen.getAllByText('Guest Buyer').length).toBeGreaterThan(0);
     expect(screen.getAllByText('ผู้เยี่ยมชม').length).toBeGreaterThan(0);
-    expect(screen.queryByRole('button', { name: 'แก้ไข Guest Buyer' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'แก้ไข' })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: 'ดูรายละเอียด' })[0]).toHaveAttribute(
+      'href',
+      '/admin/customers/guest%3A0899999999',
+    );
 
-    await user.click(screen.getByRole('row', { name: 'ดูรายละเอียด' }));
-    expect(nav.pushMock).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'ดูรายละเอียด Guest Buyer' }));
+    expect(nav.pushMock).toHaveBeenCalledWith('/admin/customers/guest%3A0899999999');
   });
 
   it('shows search empty state with clear action', async () => {

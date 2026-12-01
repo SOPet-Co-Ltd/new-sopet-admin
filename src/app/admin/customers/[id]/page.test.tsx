@@ -170,6 +170,61 @@ describe('AdminCustomerEditPage', () => {
     expect(screen.getByLabelText('กำลังโหลดรายละเอียดลูกค้า')).toBeInTheDocument();
   });
 
+  it('renders a read-only guest profile without account editing', () => {
+    useAdminCustomerDetailMock.mockReturnValue({
+      data: {
+        id: 'guest:0899999999',
+        phone: '0899999999',
+        fullName: 'Guest Buyer',
+        email: null,
+        dateOfBirth: null,
+        isVerified: false,
+        isActive: true,
+        isGuest: true,
+        lastLoginAt: null,
+        createdAt: '2026-02-01T00:00:00.000Z',
+        updatedAt: '2026-02-01T00:00:00.000Z',
+        insights: {
+          totalSpent: 900,
+          orderCount: 1,
+          averageOrderValue: 900,
+          lastOrderAt: '2026-02-01T00:00:00.000Z',
+          addressCount: 0,
+          favoriteCount: 0,
+          recentOrders: [
+            {
+              id: 'order-guest-1',
+              orderNumber: 'ORD-GUEST',
+              status: 'paid',
+              total: 900,
+              createdAt: '2026-02-01T00:00:00.000Z',
+              items: [
+                {
+                  productName: 'Dog Treats',
+                  quantity: 1,
+                  unitPrice: 900,
+                  subtotal: 900,
+                },
+              ],
+            },
+          ],
+        },
+      },
+      isLoading: false,
+      error: null,
+    });
+
+    render(<AdminCustomerEditPage />);
+
+    expect(screen.getByRole('heading', { name: 'Guest Buyer' })).toBeInTheDocument();
+    expect(screen.getByText('ผู้เยี่ยมชม')).toBeInTheDocument();
+    expect(screen.getByText('ข้อมูลติดต่อ')).toBeInTheDocument();
+    expect(screen.getByText('ORD-GUEST')).toBeInTheDocument();
+    expect(screen.queryByText('แก้ไขข้อมูลลูกค้า')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('ชื่อ-นามสกุล')).not.toBeInTheDocument();
+    expect(screen.queryByText('ที่อยู่จัดส่งที่บันทึกไว้')).not.toBeInTheDocument();
+  });
+
   it('shows an error with a recovery link when the customer is missing', () => {
     useAdminCustomerDetailMock.mockReturnValue({
       data: undefined,
