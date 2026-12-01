@@ -130,16 +130,14 @@ export default function AdminCustomersPage() {
             onClick={(event) => event.stopPropagation()}
             onKeyDown={(event) => event.stopPropagation()}
           >
-            {row.original.isGuest ? null : (
-              <Button size="sm" variant="outline" asChild className="h-8">
-                <Link
-                  href={`/admin/customers/${row.original.id}`}
-                  {...getDetailPrefetchHandlers(row.original.id)}
-                >
-                  แก้ไข
-                </Link>
-              </Button>
-            )}
+            <Button size="sm" variant="outline" asChild className="h-8">
+              <Link
+                href={`/admin/customers/${encodeURIComponent(row.original.id)}`}
+                {...getDetailPrefetchHandlers(row.original.id)}
+              >
+                {row.original.isGuest ? 'ดูรายละเอียด' : 'แก้ไข'}
+              </Link>
+            </Button>
           </div>
         ),
       },
@@ -170,8 +168,7 @@ export default function AdminCustomersPage() {
   }
 
   function goToCustomer(customer: AdminCustomer) {
-    if (customer.isGuest) return;
-    router.push(`/admin/customers/${customer.id}`);
+    router.push(`/admin/customers/${encodeURIComponent(customer.id)}`);
   }
 
   return (
