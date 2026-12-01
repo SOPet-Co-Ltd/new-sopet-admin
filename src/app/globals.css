@@ -213,3 +213,33 @@ h4 {
   font-size: 0.875rem;
   color: var(--foreground);
 }
+
+/* Quieter headings in the form editor (preview/storefront keep full scale) */
+.product-description-block-editor .bn-block-content[data-content-type='heading'] {
+  font-size: 1.0625rem !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+}
+
+.product-description-block-editor .bn-block-content[data-content-type='heading'][data-level='3'] {
+  font-size: 0.9375rem !important;
+}
+
+.product-description-block-editor
+  .bn-block-content[data-content-type='heading']
+  .bn-inline-content {
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+}
+
+.product-description-block-editor [data-content-type='image'] img,
+.product-description-block-editor img.bn-image {
+  display: block;
+  max-width: 100%;
+  width: auto;
+  max-height: 12rem;
+  height: auto;
+  border-radius: 0.375rem;
+  object-fit: contain;
+}

@@ -7,7 +7,7 @@ import {
   getDefaultReactSlashMenuItems,
   useCreateBlockNote,
 } from '@blocknote/react';
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { HiArrowUturnLeft, HiArrowUturnRight } from 'react-icons/hi2';
 import { Button } from '@/components/ui/button';
 import { getErrorMessage } from '@/lib/api/errors';
@@ -53,6 +53,7 @@ export type ProductDescriptionBlockEditorProps = {
   onBlur?: () => void;
   disabled?: boolean;
   placeholder?: string;
+  headerAction?: ReactNode;
   'aria-invalid'?: boolean;
   'aria-describedby'?: string;
 };
@@ -63,6 +64,7 @@ export function ProductDescriptionBlockEditor({
   onChange,
   onBlur,
   disabled = false,
+  headerAction,
   'aria-invalid': ariaInvalid,
   'aria-describedby': ariaDescribedBy,
 }: ProductDescriptionBlockEditorProps) {
@@ -134,80 +136,85 @@ export function ProductDescriptionBlockEditor({
 
   return (
     <div className="relative">
-      <div className="flex items-center gap-1 border-b border-border px-2 py-1.5">
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="h-8 w-8 px-0"
-          disabled={disabled || !canUndo}
-          aria-label="ยกเลิก"
-          onClick={() => {
-            editor.undo();
-            syncHistoryAvailability(editor, setCanUndo, setCanRedo);
-          }}
-        >
-          <HiArrowUturnLeft className="h-4 w-4" aria-hidden />
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="h-8 w-8 px-0"
-          disabled={disabled || !canRedo}
-          aria-label="ทำซ้ำ"
-          onClick={() => {
-            editor.redo();
-            syncHistoryAvailability(editor, setCanUndo, setCanRedo);
-          }}
-        >
-          <HiArrowUturnRight className="h-4 w-4" aria-hidden />
-        </Button>
+      <div className="flex items-center justify-between gap-2 border-b border-border px-2 py-1.5">
+        <div className="flex items-center gap-1">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="h-8 w-8 px-0"
+            disabled={disabled || !canUndo}
+            aria-label="ยกเลิก"
+            onClick={() => {
+              editor.undo();
+              syncHistoryAvailability(editor, setCanUndo, setCanRedo);
+            }}
+          >
+            <HiArrowUturnLeft className="h-4 w-4" aria-hidden />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="h-8 w-8 px-0"
+            disabled={disabled || !canRedo}
+            aria-label="ทำซ้ำ"
+            onClick={() => {
+              editor.redo();
+              syncHistoryAvailability(editor, setCanUndo, setCanRedo);
+            }}
+          >
+            <HiArrowUturnRight className="h-4 w-4" aria-hidden />
+          </Button>
+        </div>
+        {headerAction ? <div className="shrink-0">{headerAction}</div> : null}
       </div>
 
-      <div
-        id={id}
-        role="textbox"
-        aria-multiline="true"
-        aria-invalid={ariaInvalid || undefined}
-        aria-describedby={ariaDescribedBy}
-        tabIndex={-1}
-        className="outline-none"
-        onFocus={() => {
-          if (!disabled) {
-            editor.focus();
-          }
-        }}
-        onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-            onBlur?.();
-          }
-        }}
-      >
-        <BlockNoteView
-          editor={editor}
-          editable={!disabled}
-          theme="light"
-          slashMenu={false}
-          className={cn(
-            'product-description-block-editor min-h-[120px] bg-transparent',
-            disabled && 'pointer-events-none opacity-60',
-          )}
+      <div className="max-h-[28rem] min-h-[120px] overflow-y-auto overscroll-contain">
+        <div
+          id={id}
+          role="textbox"
+          aria-multiline="true"
+          aria-invalid={ariaInvalid || undefined}
+          aria-describedby={ariaDescribedBy}
+          tabIndex={-1}
+          className="outline-none"
+          onFocus={() => {
+            if (!disabled) {
+              editor.focus();
+            }
+          }}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+              onBlur?.();
+            }
+          }}
         >
-          <SuggestionMenuController
-            triggerCharacter="/"
-            getItems={async (query) => {
-              const items = getDefaultReactSlashMenuItems(editor).filter((item) =>
-                PRODUCT_DESCRIPTION_SLASH_KEYS.has((item as { key?: string }).key ?? ''),
-              );
-              return filterSuggestionItems(items, query);
-            }}
-          />
-        </BlockNoteView>
+          <BlockNoteView
+            editor={editor}
+            editable={!disabled}
+            theme="light"
+            slashMenu={false}
+            className={cn(
+              'product-description-block-editor min-h-[120px] bg-transparent',
+              disabled && 'pointer-events-none opacity-60',
+            )}
+          >
+            <SuggestionMenuController
+              triggerCharacter="/"
+              getItems={async (query) => {
+                const items = getDefaultReactSlashMenuItems(editor).filter((item) =>
+                  PRODUCT_DESCRIPTION_SLASH_KEYS.has((item as { key?: string }).key ?? ''),
+                );
+                return filterSuggestionItems(items, query);
+              }}
+            />
+          </BlockNoteView>
+        </div>
       </div>
 
       {uploadError ? (
-        <p className="mt-2 px-3 text-xs text-danger" role="alert">
+        <p className="border-t border-border px-3 py-2 text-xs text-danger" role="alert">
           {uploadError}
         </p>
       ) : null}
