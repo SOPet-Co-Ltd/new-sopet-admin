@@ -4,7 +4,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import { Card, CardBody } from '@/components/ui/card';
@@ -29,14 +29,30 @@ function getSafeRedirect(value: string | null): string | null {
   return value;
 }
 
+let loginDashboardNavigationStarted = false;
+
+/** @internal Vitest resets between examples that mount LoginPage twice. */
+export function resetLoginDashboardNavigationForTests(): void {
+  loginDashboardNavigationStarted = false;
+}
+
+function assignToDashboardOnce(href: string, onRedirecting: () => void): void {
+  if (loginDashboardNavigationStarted) {
+    return;
+  }
+  loginDashboardNavigationStarted = true;
+  onRedirecting();
+  window.location.assign(href);
+}
+
 function LoginPageContent() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
   const redirectTo = getSafeRedirect(searchParams.get('redirect'));
   const { user, isAuthenticated } = useCurrentUser();
   const login = useLogin();
   const requestReset = useRequestPasswordReset();
+  const [isRedirectingToDashboard, setIsRedirectingToDashboard] = useState(false);
   const [showForgot, setShowForgot] = useState(false);
   const [resetMessage, setResetMessage] = useState<string | null>(null);
   const [resetMessageIsError, setResetMessageIsError] = useState(false);
@@ -65,14 +81,16 @@ function LoginPageContent() {
 
   useEffect(() => {
     if (isAuthenticated && hasClientSession() && user) {
-      router.replace(redirectTo ?? getDashboardPath(user.role));
+      const target = redirectTo ?? getDashboardPath(user.role);
+      assignToDashboardOnce(target, () => setIsRedirectingToDashboard(true));
     }
-  }, [isAuthenticated, redirectTo, router, user]);
+  }, [isAuthenticated, redirectTo, user]);
 
   async function onSubmit(values: LoginFormValues) {
     try {
       const result = await login.mutateAsync(values);
-      router.replace(redirectTo ?? getDashboardPath(result.user.role));
+      const target = redirectTo ?? getDashboardPath(result.user.role);
+      assignToDashboardOnce(target, () => setIsRedirectingToDashboard(true));
     } catch (err) {
       form.setError('root', {
         message: getErrorMessage(err, 'เข้าสู่ระบบไม่สำเร็จ'),
@@ -252,10 +270,12 @@ function LoginPageContent() {
                 <Button
                   type="submit"
                   className="w-full"
-                  disabled={login.isPending}
-                  aria-busy={login.isPending}
+                  disabled={login.isPending || isRedirectingToDashboard}
+                  aria-busy={login.isPending || isRedirectingToDashboard}
                 >
-                  {login.isPending ? 'กำลังเข้าสู่ระบบ...' : 'เข้าสู่ระบบ'}
+                  {login.isPending || isRedirectingToDashboard
+                    ? 'กำลังเข้าสู่ระบบ...'
+                    : 'เข้าสู่ระบบ'}
                 </Button>
 
                 <p className="text-center text-sm text-muted">
