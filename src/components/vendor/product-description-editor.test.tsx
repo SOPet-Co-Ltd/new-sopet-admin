@@ -9,11 +9,13 @@ vi.mock('next/dynamic', () => ({
       id,
       value,
       onChange,
+      headerAction,
       'aria-describedby': ariaDescribedBy,
     }: {
       id: string;
       value: string;
       onChange: (value: string) => void;
+      headerAction?: React.ReactNode;
       'aria-describedby'?: string;
     }) {
       return (
@@ -25,6 +27,7 @@ vi.mock('next/dynamic', () => ({
             <button type="button" aria-label="ทำซ้ำ" disabled>
               redo
             </button>
+            {headerAction}
           </div>
           <textarea
             id={id}
