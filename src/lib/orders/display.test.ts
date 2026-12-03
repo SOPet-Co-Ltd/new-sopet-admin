@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { formatCustomerShippingCopyText, formatShippingAddress } from './display';
+import {
+  formatCustomerShippingCopyText,
+  formatShippingAddress,
+  getStoreDiscountAmount,
+  getStoreOrderTotal,
+} from './display';
 import type { Order } from '@/types';
 
 function createOrder(overrides: Partial<Order> = {}): Order {
@@ -8,13 +13,35 @@ function createOrder(overrides: Partial<Order> = {}): Order {
     orderNumber: 'ORD-1',
     status: 'paid',
     createdAt: '2026-01-01T00:00:00.000Z',
-    subtotal: 100,
-    shippingFee: 40,
-    discountAmount: 0,
-    total: 140,
-    paymentMethod: 'promptpay',
-    storeShippings: [],
-    items: [],
+    subtotal: 600,
+    shippingFee: 50,
+    discountAmount: 450,
+    total: 200,
+    paymentMethod: 'truemoney',
+    storeShippings: [
+      { storeId: 'qa-limit', optionName: 'Kerry', shippingFee: 25 },
+      { storeId: 'xhappy', optionName: 'Kerry', shippingFee: 25 },
+    ],
+    items: [
+      {
+        id: 'item-1',
+        storeId: 'qa-limit',
+        productName: 'SHAWN',
+        unitPrice: 300,
+        quantity: 1,
+        subtotal: 300,
+        fulfillmentStatus: 'pending',
+      },
+      {
+        id: 'item-2',
+        storeId: 'xhappy',
+        productName: 'test again',
+        unitPrice: 100,
+        quantity: 3,
+        subtotal: 300,
+        fulfillmentStatus: 'pending',
+      },
+    ],
     shippingAddress: {
       fullName: 'สมชาย ใจดี',
       phone: '0812345678',
@@ -56,5 +83,28 @@ describe('formatCustomerShippingCopyText', () => {
         }),
       ),
     ).toBeUndefined();
+  });
+});
+
+describe('getStoreDiscountAmount', () => {
+  const order = createOrder();
+
+  it('uses viewerStoreDiscountAmount from vendor detail when present', () => {
+    expect(
+      getStoreDiscountAmount(createOrder({ viewerStoreDiscountAmount: 325 }), 'qa-limit'),
+    ).toBe(325);
+    expect(getStoreDiscountAmount(createOrder({ viewerStoreDiscountAmount: 125 }), 'xhappy')).toBe(
+      125,
+    );
+  });
+
+  it('falls back to full-order proration when viewerStoreDiscountAmount is absent', () => {
+    expect(getStoreDiscountAmount(order, 'qa-limit')).toBe(225);
+    expect(getStoreDiscountAmount(order, 'xhappy')).toBe(225);
+  });
+
+  it('computes net total from attributed discount', () => {
+    expect(getStoreOrderTotal(createOrder({ viewerStoreDiscountAmount: 325 }), 'qa-limit')).toBe(0);
+    expect(getStoreOrderTotal(createOrder({ viewerStoreDiscountAmount: 125 }), 'xhappy')).toBe(200);
   });
 });

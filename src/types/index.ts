@@ -283,6 +283,8 @@ export interface Order {
   subtotal: number;
   shippingFee: number;
   discountAmount: number;
+  /** Set on vendor order detail when backend computed per-store discount attribution. */
+  viewerStoreDiscountAmount?: number | null;
   total: number;
   paymentMethod: string;
   guestPhone?: string | null;
