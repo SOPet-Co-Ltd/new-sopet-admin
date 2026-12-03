@@ -194,6 +194,7 @@ export const VENDOR_ORDER_QUERY = gql`
       subtotal
       shippingFee
       discountAmount
+      viewerStoreDiscountAmount
       total
       paymentMethod
       guestPhone

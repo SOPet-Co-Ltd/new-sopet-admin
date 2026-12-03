@@ -2021,6 +2021,7 @@ export type OrderType = {
   storeShippings: Array<OrderStoreShippingType>;
   subtotal: Scalars['Float']['output'];
   total: Scalars['Float']['output'];
+  viewerStoreDiscountAmount?: Maybe<Scalars['Float']['output']>;
 };
 
 export type PaginationMeta = {

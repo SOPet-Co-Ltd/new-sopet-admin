@@ -39,6 +39,9 @@ export function getUniqueStoreIds(order: Order): string[] {
 /** Discount attributed to a vendor's store (full amount for single-store orders). */
 export function getStoreDiscountAmount(order: Order, storeId?: string): number {
   if (order.discountAmount <= 0) return 0;
+  if (order.viewerStoreDiscountAmount != null) {
+    return order.viewerStoreDiscountAmount;
+  }
   if (!storeId) return order.discountAmount;
 
   const storeItems = getStoreOrderItems(order, storeId);
