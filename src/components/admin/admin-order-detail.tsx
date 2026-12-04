@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, type ReactNode } from 'react';
+import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import {
   AdminOrderShippingEditDialog,
   AdminOrderStatusEditDialog,
@@ -27,6 +27,11 @@ import {
 } from '@/lib/orders/display';
 import { labelFulfillmentStatus, labelOrderStatus, labelPaymentMethod } from '@/lib/i18n/th';
 import { cn, formatCurrency, formatDateTime } from '@/lib/utils';
+import {
+  getAdminDebugServerSnapshot,
+  readAdminDebugEnabled,
+  subscribeAdminDebug,
+} from '@/lib/admin-debug';
 import { formatCombinationLabel } from '@/lib/variants';
 
 type AdminOrderDetailProps = {
@@ -100,6 +105,11 @@ export function AdminOrderDetail({ record }: AdminOrderDetailProps) {
   const { order, stores, customer, beamChargeId, beamTransactionUrl } = record;
   const [statusDialogOpen, setStatusDialogOpen] = useState(false);
   const [shippingDialogOpen, setShippingDialogOpen] = useState(false);
+  const adminDebug = useSyncExternalStore(
+    subscribeAdminDebug,
+    readAdminDebugEnabled,
+    getAdminDebugServerSnapshot,
+  );
   const storeNameById = new Map(stores.map((store) => [store.id, store.name || store.id]));
   const storeIds = [...new Set(order.items.map((item) => item.storeId))];
   const customerName = customer?.fullName || getOrderCustomerName(order);
@@ -110,13 +120,15 @@ export function AdminOrderDetail({ record }: AdminOrderDetailProps) {
 
   return (
     <div className="space-y-6">
-      <AdminOrderStatusEditDialog
-        open={statusDialogOpen}
-        onOpenChange={setStatusDialogOpen}
-        orderId={order.id}
-        currentStatus={order.status}
-        paymentMethod={order.paymentMethod}
-      />
+      {adminDebug ? (
+        <AdminOrderStatusEditDialog
+          open={statusDialogOpen}
+          onOpenChange={setStatusDialogOpen}
+          orderId={order.id}
+          currentStatus={order.status}
+          paymentMethod={order.paymentMethod}
+        />
+      ) : null}
       <AdminOrderShippingEditDialog
         open={shippingDialogOpen}
         onOpenChange={setShippingDialogOpen}
@@ -133,14 +145,16 @@ export function AdminOrderDetail({ record }: AdminOrderDetailProps) {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Badge status={order.status}>{labelOrderStatus(order.status)}</Badge>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={() => setStatusDialogOpen(true)}
-            >
-              แก้ไขสถานะ
-            </Button>
+            {adminDebug ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => setStatusDialogOpen(true)}
+              >
+                แก้ไขสถานะ
+              </Button>
+            ) : null}
           </div>
         </CardHeader>
         <CardBody className="space-y-3">
