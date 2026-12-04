@@ -3871,6 +3871,7 @@ export type UserProfile = {
 
 export type ValidatePromotionInput = {
   code: Scalars['String']['input'];
+  guestPhone?: InputMaybe<Scalars['String']['input']>;
   lines?: InputMaybe<Array<ValidatePromotionLineInput>>;
   shippingFee?: InputMaybe<Scalars['Float']['input']>;
   storeId?: InputMaybe<Scalars['String']['input']>;

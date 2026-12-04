@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AdminOrderDetail } from './admin-order-detail';
 import type { AdminOrder } from '@/lib/api/admin-orders';
+import { ADMIN_DEBUG_STORAGE_KEY, ADMIN_DEBUG_STORAGE_VALUE } from '@/lib/admin-debug';
 
 vi.mock('@/hooks/useAdminOrders', () => ({
   useUpdateAdminOrderStatus: () => ({
@@ -96,6 +97,10 @@ const guestOrder: AdminOrder = {
 };
 
 describe('AdminOrderDetail', () => {
+  beforeEach(() => {
+    window.localStorage.removeItem(ADMIN_DEBUG_STORAGE_KEY);
+  });
+
   it('groups line items under each store and links customer', () => {
     render(<AdminOrderDetail record={multiStoreOrder} />);
 
@@ -114,8 +119,24 @@ describe('AdminOrderDetail', () => {
     );
     expect(screen.queryByText('ขั้นตอนถัดไป')).not.toBeInTheDocument();
     expect(screen.queryByText('บันทึกออเดอร์')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'แก้ไขสถานะ' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'แก้ไขสถานะ' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'แก้ไขที่อยู่' })).toBeInTheDocument();
+  });
+
+  it('hides status edit when localStorage value does not match ADMIN_DEBUG_STORAGE_VALUE', () => {
+    window.localStorage.setItem(ADMIN_DEBUG_STORAGE_KEY, '1');
+    render(<AdminOrderDetail record={multiStoreOrder} />);
+
+    expect(screen.queryByRole('button', { name: 'แก้ไขสถานะ' })).not.toBeInTheDocument();
+  });
+
+  it('shows status edit when admin-debug key and value match', async () => {
+    window.localStorage.setItem(ADMIN_DEBUG_STORAGE_KEY, ADMIN_DEBUG_STORAGE_VALUE);
+    render(<AdminOrderDetail record={multiStoreOrder} />);
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'แก้ไขสถานะ' })).toBeInTheDocument();
+    });
   });
 
   it('shows guest contact without a customer link', () => {
