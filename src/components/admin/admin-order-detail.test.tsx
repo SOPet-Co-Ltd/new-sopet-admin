@@ -2,7 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AdminOrderDetail } from './admin-order-detail';
 import type { AdminOrder } from '@/lib/api/admin-orders';
-import { ADMIN_DEBUG_STORAGE_KEY } from '@/lib/admin-debug';
+import { ADMIN_DEBUG_STORAGE_KEY, ADMIN_DEBUG_STORAGE_VALUE } from '@/lib/admin-debug';
 
 vi.mock('@/hooks/useAdminOrders', () => ({
   useUpdateAdminOrderStatus: () => ({
@@ -123,8 +123,15 @@ describe('AdminOrderDetail', () => {
     expect(screen.getByRole('button', { name: 'แก้ไขที่อยู่' })).toBeInTheDocument();
   });
 
-  it('shows status edit when admin-debug is set in localStorage', async () => {
+  it('hides status edit when localStorage value does not match ADMIN_DEBUG_STORAGE_VALUE', () => {
     window.localStorage.setItem(ADMIN_DEBUG_STORAGE_KEY, '1');
+    render(<AdminOrderDetail record={multiStoreOrder} />);
+
+    expect(screen.queryByRole('button', { name: 'แก้ไขสถานะ' })).not.toBeInTheDocument();
+  });
+
+  it('shows status edit when admin-debug key and value match', async () => {
+    window.localStorage.setItem(ADMIN_DEBUG_STORAGE_KEY, ADMIN_DEBUG_STORAGE_VALUE);
     render(<AdminOrderDetail record={multiStoreOrder} />);
 
     await waitFor(() => {
