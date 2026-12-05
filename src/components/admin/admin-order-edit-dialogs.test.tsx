@@ -122,6 +122,44 @@ describe('AdminOrder edit dialogs', () => {
     });
   });
 
+  // iss-0093: the paid option is the "customer has paid" control and must stay hidden for Beam.
+  it.each(['promptpay', 'credit_card', 'truemoney', 'shopeepay'])(
+    'hides paid status for a pending %s order',
+    async (paymentMethod) => {
+      const user = userEvent.setup();
+      const view = wrap(
+        <AdminOrderStatusEditDialog
+          open
+          onOpenChange={vi.fn()}
+          orderId="order-1"
+          currentStatus="pending_payment"
+          paymentMethod={paymentMethod}
+        />,
+      );
+
+      await user.click(screen.getByRole('combobox', { name: 'สถานะ' }));
+      expect(screen.queryByRole('option', { name: 'ชำระแล้ว' })).not.toBeInTheDocument();
+      expect(screen.getByRole('option', { name: 'กำลังดำเนินการ' })).toBeInTheDocument();
+      view.unmount();
+    },
+  );
+
+  it('still lists paid for a pending COD order', async () => {
+    const user = userEvent.setup();
+    wrap(
+      <AdminOrderStatusEditDialog
+        open
+        onOpenChange={vi.fn()}
+        orderId="order-1"
+        currentStatus="pending_payment"
+        paymentMethod="cod"
+      />,
+    );
+
+    await user.click(screen.getByRole('combobox', { name: 'สถานะ' }));
+    expect(await screen.findByRole('option', { name: 'ชำระแล้ว' })).toBeInTheDocument();
+  });
+
   it('links to bank transfer confirmation instead of marking a transfer paid', async () => {
     const user = userEvent.setup();
     wrap(

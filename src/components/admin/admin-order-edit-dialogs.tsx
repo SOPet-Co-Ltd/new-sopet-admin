@@ -29,6 +29,7 @@ import {
 import { getErrorMessage, isApiError } from '@/lib/api/errors';
 import { ORDER_STATUSES } from '@/lib/config';
 import { labelOrderStatus, labelPaymentMethod } from '@/lib/i18n/th';
+import { isBeamPaymentMethod } from '@/lib/orders/payment-method';
 import {
   adminOrderShippingFormSchema,
   normalizeThaiPhoneInput,
@@ -36,11 +37,15 @@ import {
 } from '@/lib/validations';
 import type { Order } from '@/types';
 
-function orderStatusOptions(currentStatus: string): readonly string[] {
-  if ((ORDER_STATUSES as readonly string[]).includes(currentStatus)) {
-    return ORDER_STATUSES;
+function orderStatusOptions(currentStatus: string, paymentMethod?: string): readonly string[] {
+  const options = (ORDER_STATUSES as readonly string[]).includes(currentStatus)
+    ? ORDER_STATUSES
+    : [currentStatus, ...ORDER_STATUSES];
+  // Beam payment status is set by the webhook. Keep "ชำระแล้ว" only when that is already the status.
+  if (isBeamPaymentMethod(paymentMethod) && currentStatus !== 'paid') {
+    return options.filter((status) => status !== 'paid');
   }
-  return [currentStatus, ...ORDER_STATUSES];
+  return options;
 }
 
 const MANUAL_BEAM_REFUND_METHODS = new Set(['truemoney', 'shopeepay']);
@@ -166,7 +171,7 @@ function AdminOrderStatusEditForm({
               <SelectValue placeholder="เลือกสถานะ" />
             </SelectTrigger>
             <SelectContent position="popper">
-              {orderStatusOptions(currentStatus).map((value) => (
+              {orderStatusOptions(currentStatus, paymentMethod).map((value) => (
                 <SelectItem key={value} value={value}>
                   {labelOrderStatus(value)}
                 </SelectItem>
