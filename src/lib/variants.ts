@@ -16,6 +16,13 @@ export interface VariantCombination {
 /** A sellable variant item with its own SKU, stock, and price. */
 export type VariantItem = VariantCombination;
 
+/** iss-0079 — vendor-facing copy when a variant sell price is 0 or negative. */
+export const VARIANT_SELL_PRICE_MESSAGE = 'ราคาต้องมากกว่า 0 บาท';
+
+export function isPositiveSellPrice(price: number): boolean {
+  return Number.isFinite(price) && price > 0;
+}
+
 export function parseVariantOptions(optionsJson?: string | null): Record<string, string> {
   if (!optionsJson) return {};
   try {
@@ -174,7 +181,7 @@ export function variantItemsToSyncInput(items: VariantItem[]): Array<{
     id: item.id,
     sku: item.sku.trim().slice(0, MAX_SKU_LENGTH),
     stockQuantity: item.stockQuantity,
-    price: Math.max(0, Number(item.price) || 0),
+    price: Number(item.price),
     compareAtPrice: item.compareAtPrice ?? null,
     attributes: item.options,
   }));

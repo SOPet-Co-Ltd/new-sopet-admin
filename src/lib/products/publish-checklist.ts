@@ -34,10 +34,7 @@ export function buildLivePublishChecklist(
   const hasCategory = Boolean(form.categoryId);
   const hasPetType = Boolean(form.petTypeId);
   const hasVariants = variants.length > 0;
-  const hasValidPrice =
-    hasVariants &&
-    variants.every((variant) => Number(variant.price) >= 0) &&
-    variants.some((variant) => Number(variant.price) > 0);
+  const hasValidPrice = hasVariants && variants.every((variant) => Number(variant.price) > 0);
   const hasStock = variants.some((variant) => Number(variant.stockQuantity ?? 0) > 0);
   const hasShipping = Boolean(form.hasShipping);
 
