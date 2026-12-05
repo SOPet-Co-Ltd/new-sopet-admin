@@ -24,12 +24,18 @@ import {
   applyOptionRename,
   buildCombinationsFromGroups,
   extractOptionGroups,
+  isPositiveSellPrice,
+  VARIANT_SELL_PRICE_MESSAGE,
   variantItemsFromProduct,
   variantOptionKey,
   type VariantItem,
   type VariantOptionGroup,
   type VariantOptionRename,
 } from '@/lib/variants';
+import {
+  clearPendingVariantGroups,
+  readPendingVariantGroups,
+} from '@/lib/vendor/pending-variant-groups';
 
 const WIZARD_STEP_NUMBER = PRODUCT_WIZARD_STEPS.length;
 
@@ -99,8 +105,19 @@ export default function ProductVariantsPage() {
   if (product && product.id !== loadedProductId) {
     setLoadedProductId(product.id);
     const initialItems = variantItemsFromProduct(product.variants ?? []);
-    setItems(initialItems);
-    setGroups(extractOptionGroups(initialItems));
+    if (initialItems.length === 0) {
+      const pendingGroups = readPendingVariantGroups(product.id);
+      if (pendingGroups && pendingGroups.length > 0) {
+        setGroups(pendingGroups);
+        setItems(buildCombinationsFromGroups(pendingGroups, [], product.slug));
+      } else {
+        setItems(initialItems);
+        setGroups([]);
+      }
+    } else {
+      setItems(initialItems);
+      setGroups(extractOptionGroups(initialItems));
+    }
   }
 
   const pendingCombinations = useMemo(() => {
@@ -132,12 +149,13 @@ export default function ProductVariantsPage() {
   }
 
   function handleSave() {
-    if (!product) return;
+    if (!product || items.some((item) => !isPositiveSellPrice(item.price))) return;
     setImpactOpen(true);
   }
 
   function handleSyncSuccess() {
     if (!product) return;
+    clearPendingVariantGroups(product.id);
     router.push(`/vendor/products/${product.id}`);
   }
 
@@ -162,7 +180,8 @@ export default function ProductVariantsPage() {
   const totalStock = items.reduce((sum, item) => sum + item.stockQuantity, 0);
   const outOfStockCount = items.filter((item) => item.stockQuantity <= 0).length;
   const priceRange = formatPriceRange(items.map((item) => item.price));
-  const canSave = items.length > 0 && !outOfSync;
+  const hasInvalidPrice = items.some((item) => !isPositiveSellPrice(item.price));
+  const canSave = items.length > 0 && !outOfSync && !hasInvalidPrice;
 
   return (
     <div>
@@ -310,16 +329,20 @@ export default function ProductVariantsPage() {
         )}
       >
         <p
+          role={hasInvalidPrice ? 'alert' : undefined}
           className={cn(
             'text-xs text-pretty',
-            outOfSync ? 'font-medium text-ink' : 'text-muted-foreground',
+            outOfSync || hasInvalidPrice ? 'font-medium text-ink' : 'text-muted-foreground',
+            hasInvalidPrice && 'text-danger',
           )}
         >
           {outOfSync
             ? 'อัปเดตรายการตัวเลือกก่อน เพื่อให้ SKU ตรงกับตัวเลือกล่าสุด'
-            : items.length === 0
-              ? 'เพิ่มกลุ่มตัวเลือกแล้วอัปเดตรายการก่อนบันทึก'
-              : `${items.length} รายการพร้อมบันทึก`}
+            : hasInvalidPrice
+              ? VARIANT_SELL_PRICE_MESSAGE
+              : items.length === 0
+                ? 'เพิ่มกลุ่มตัวเลือกแล้วอัปเดตรายการก่อนบันทึก'
+                : `${items.length} รายการพร้อมบันทึก`}
         </p>
         <div className="flex gap-3">
           <Button type="button" variant="outline" asChild>

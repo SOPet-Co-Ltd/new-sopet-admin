@@ -208,11 +208,37 @@ describe('ProductVariantsPage', () => {
     expect(table.getByDisplayValue('SHAMPOO-RED')).toBeInTheDocument();
     expect(table.getByDisplayValue('SHAMPOO-BLUE')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'รายการ SKU (3)' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'บันทึก SKU/สต็อก/ราคา' })).toBeEnabled();
+    // iss-0079 — a new combination defaults to 0 baht and cannot be saved yet.
+    expect(screen.getByRole('button', { name: 'บันทึก SKU/สต็อก/ราคา' })).toBeDisabled();
+    expect(screen.getAllByText('ราคาต้องมากกว่า 0 บาท').length).toBeGreaterThan(0);
     expect(
       screen.queryByRole('heading', { name: 'ยืนยันการบันทึกตัวเลือกสินค้า' }),
     ).not.toBeInTheDocument();
     expect(mutateAsync).not.toHaveBeenCalled();
+  });
+
+  // iss-0079 — setting an existing variant to 0 baht blocks save.
+  it('does not open the save dialog when a variant price is 0 or negative', async () => {
+    renderWithQueryClient(<ProductVariantsPage />);
+
+    const table = within(screen.getByRole('table'));
+    const priceInput = table.getAllByLabelText(/ราคา \(บาท\)/)[0];
+    await userEvent.clear(priceInput!);
+    await userEvent.type(priceInput!, '0');
+    await userEvent.tab();
+
+    expect(screen.getByRole('button', { name: 'บันทึก SKU/สต็อก/ราคา' })).toBeDisabled();
+    expect(screen.getAllByText('ราคาต้องมากกว่า 0 บาท').length).toBeGreaterThan(0);
+    expect(
+      screen.queryByRole('heading', { name: 'ยืนยันการบันทึกตัวเลือกสินค้า' }),
+    ).not.toBeInTheDocument();
+
+    await userEvent.clear(priceInput!);
+    await userEvent.type(priceInput!, '-10');
+    await userEvent.tab();
+
+    expect(screen.getByRole('button', { name: 'บันทึก SKU/สต็อก/ราคา' })).toBeDisabled();
+    expect(table.getByDisplayValue('-10')).toBeInTheDocument();
   });
 
   it('Save opens impact dialog; Confirm syncs when unblocked', async () => {

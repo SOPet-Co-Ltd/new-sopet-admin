@@ -42,6 +42,28 @@ describe('buildLivePublishChecklist', () => {
     expect(checklist.missingKeys).toEqual([]);
   });
 
+  // iss-0079 — one 0 baht variant means the price checklist is not complete.
+  it('does not mark price complete when a variant price is 0', () => {
+    const checklist = buildLivePublishChecklist(
+      {
+        ...product,
+        variants: [
+          { id: 'v1', sku: 'SKU1', price: 0, stockQuantity: 5 },
+          { id: 'v2', sku: 'SKU2', price: 80, stockQuantity: 5 },
+        ],
+      },
+      {
+        name: 'Ready product',
+        categoryId: 'cat-1',
+        petTypeId: 'pet-1',
+        hasShipping: true,
+      },
+    );
+
+    expect(checklist.items.find((item) => item.key === 'price')?.complete).toBe(false);
+    expect(checklist.canPublish).toBe(false);
+  });
+
   it('requires store shipping options', () => {
     const checklist = buildLivePublishChecklist(product, {
       name: 'Ready product',

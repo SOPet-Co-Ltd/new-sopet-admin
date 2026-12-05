@@ -97,4 +97,43 @@ describe('VariantItemsSpreadsheet', () => {
 
     expect(table.getByDisplayValue('400')).toBeInTheDocument();
   });
+
+  // iss-0079 — the price field must reject 0 and negative baht before save.
+  it('keeps a zero price and shows a Thai validation message', async () => {
+    render(
+      <StatefulHarness
+        initialItems={[
+          { id: 'v1', sku: 'SKU-1', stockQuantity: 5, price: 100, options: { สี: 'แดง' } },
+        ]}
+      />,
+    );
+
+    const table = within(screen.getByRole('table'));
+    const priceInput = table.getByLabelText(/ราคา \(บาท\)/);
+    await userEvent.clear(priceInput);
+    await userEvent.type(priceInput, '0');
+    await userEvent.tab();
+
+    expect(table.getByDisplayValue('0')).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('ราคาต้องมากกว่า 0 บาท');
+  });
+
+  it('keeps a negative price and shows a Thai validation message', async () => {
+    render(
+      <StatefulHarness
+        initialItems={[
+          { id: 'v1', sku: 'SKU-1', stockQuantity: 5, price: 100, options: { สี: 'แดง' } },
+        ]}
+      />,
+    );
+
+    const table = within(screen.getByRole('table'));
+    const priceInput = table.getByLabelText(/ราคา \(บาท\)/);
+    await userEvent.clear(priceInput);
+    await userEvent.type(priceInput, '-5');
+    await userEvent.tab();
+
+    expect(table.getByDisplayValue('-5')).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('ราคาต้องมากกว่า 0 บาท');
+  });
 });

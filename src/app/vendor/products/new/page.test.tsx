@@ -159,7 +159,7 @@ describe('NewProductPage', () => {
     expect(mockCreateMutateAsync).not.toHaveBeenCalled();
   });
 
-  it('creates the product, syncs variants, and continues the wizard on the variants page', async () => {
+  it('creates the product without saving zero-price variants, then continues the wizard', async () => {
     mockCreateMutateAsync.mockResolvedValue({ id: 'prod-1', slug: 'dog-food' });
     mockSyncMutateAsync.mockResolvedValue(undefined);
 
@@ -176,9 +176,9 @@ describe('NewProductPage', () => {
     expect(mockCreateMutateAsync).toHaveBeenCalledWith(
       expect.objectContaining({ name: 'อาหารสุนัขออร์แกนิก 5 กก.', basePrice: 0 }),
     );
-    expect(mockSyncMutateAsync).toHaveBeenCalledWith(
-      expect.objectContaining({ productId: 'prod-1' }),
-    );
+    // iss-0079 — do not persist the placeholder 0 baht SKUs before the vendor sets a price.
+    expect(mockSyncMutateAsync).not.toHaveBeenCalled();
+    expect(window.sessionStorage.getItem('sopet.pending-variant-groups')).toContain('prod-1');
     expect(mockPush).toHaveBeenCalledWith(
       '/vendor/products/prod-1/variants?fromWizard=1&guide=create-product',
     );
