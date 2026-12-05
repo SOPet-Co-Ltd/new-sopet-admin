@@ -1,3 +1,4 @@
+import { isBeamPaymentMethod } from '@/lib/orders/payment-method';
 import type { Order, OrderItem } from '@/types';
 
 export type VendorOrderWorkflowAction =
@@ -40,8 +41,8 @@ export function getVendorOrderWorkflowAction(
   }
 
   if (order.status === 'pending_payment') {
-    // Platform admin confirms SOPET bank transfers — vendors cannot force paid.
-    if (order.paymentMethod === 'bank_transfer') {
+    // Platform admin confirms SOPET bank transfers. Beam channels wait for the webhook.
+    if (order.paymentMethod === 'bank_transfer' || isBeamPaymentMethod(order.paymentMethod)) {
       return 'none';
     }
     return 'mark_paid';
