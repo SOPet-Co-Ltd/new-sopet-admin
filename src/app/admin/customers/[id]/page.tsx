@@ -140,7 +140,7 @@ export default function AdminCustomerEditPage() {
                 >
                   {insights.orderCount.toLocaleString('th-TH')}
                 </InsightFact>
-                <InsightFact label="ยอดเฉลี่ยต่อคำสั่งซื้อ">
+                <InsightFact label="ยอดเฉลี่ยต่อคำสั่งซื้อ" hint="ไม่หักคูปอง">
                   {formatCurrency(insights.averageOrderValue)}
                 </InsightFact>
                 <InsightFact label="สั่งซื้อล่าสุด">
@@ -211,7 +211,7 @@ export default function AdminCustomerEditPage() {
               >
                 {insights.orderCount.toLocaleString('th-TH')}
               </InsightFact>
-              <InsightFact label="ยอดเฉลี่ยต่อคำสั่งซื้อ">
+              <InsightFact label="ยอดเฉลี่ยต่อคำสั่งซื้อ" hint="ไม่หักคูปอง">
                 {formatCurrency(insights.averageOrderValue)}
               </InsightFact>
               <InsightFact label="สั่งซื้อล่าสุด">
