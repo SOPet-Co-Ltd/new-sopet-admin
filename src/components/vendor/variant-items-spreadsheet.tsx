@@ -27,13 +27,21 @@ interface ColumnDef {
   type: 'text' | 'number';
   align: 'left' | 'right';
   step?: string;
+  integer?: boolean;
   /** Empty input clears to null instead of 0. */
   nullable?: boolean;
 }
 
 const COLUMNS: ColumnDef[] = [
   { key: 'sku', label: 'SKU', type: 'text', align: 'left' },
-  { key: 'stockQuantity', label: 'สต็อก', type: 'number', align: 'right' },
+  {
+    key: 'stockQuantity',
+    label: 'สต็อก',
+    type: 'number',
+    align: 'right',
+    step: '1',
+    integer: true,
+  },
   { key: 'price', label: 'ราคา (บาท)', type: 'number', align: 'right', step: '0.01' },
 ];
 
@@ -46,6 +54,9 @@ function coerce(column: ColumnDef, raw: string): string | number | null {
     const trimmed = raw.replace(/,/g, '').trim();
     if (column.nullable && trimmed === '') {
       return null;
+    }
+    if (column.integer) {
+      return /^\d+$/.test(trimmed) ? Number(trimmed) : Number.NaN;
     }
     const parsed = Number(trimmed);
     if (!Number.isFinite(parsed)) {
@@ -110,6 +121,9 @@ export function VariantItemsSpreadsheet({
   function setCellValue(row: number, col: number, raw: string, draft?: VariantItem[]) {
     const column = COLUMNS[col];
     const value = coerce(column, raw);
+    if (typeof value === 'number' && Number.isNaN(value)) {
+      return;
+    }
     if (draft) {
       draft[row] = { ...draft[row], [column.key]: value };
       return;
@@ -143,7 +157,8 @@ export function VariantItemsSpreadsheet({
   }
 
   function applyBulkValues() {
-    const nextStock = bulkStock.trim() === '' ? undefined : Math.max(0, Number(bulkStock));
+    const stockRaw = bulkStock.trim();
+    const nextStock = stockRaw === '' ? undefined : /^\d+$/.test(stockRaw) ? Number(stockRaw) : NaN;
     const nextPrice = bulkPrice.trim() === '' ? undefined : Number(bulkPrice);
     if (
       (nextStock === undefined || !Number.isFinite(nextStock)) &&
@@ -268,8 +283,9 @@ export function VariantItemsSpreadsheet({
           <Input
             id="bulk-stock"
             type="number"
-            inputMode="decimal"
+            inputMode="numeric"
             min={0}
+            step={1}
             placeholder="เช่น 50"
             value={bulkStock}
             onChange={(e) => setBulkStock(e.target.value)}
@@ -364,8 +380,9 @@ export function VariantItemsSpreadsheet({
                     <Input
                       id={`mobile-stock-${rowIndex}`}
                       type="number"
-                      inputMode="decimal"
+                      inputMode="numeric"
                       min={0}
+                      step={1}
                       value={displayNumberValue(rowIndex, 1, item.stockQuantity)}
                       onFocus={() => {
                         const key = cellKey(rowIndex, 1);
@@ -474,7 +491,7 @@ export function VariantItemsSpreadsheet({
                           <input
                             ref={registerInput(rowIndex, colIndex)}
                             type={column.type}
-                            inputMode={isNumber ? 'decimal' : undefined}
+                            inputMode={isStock ? 'numeric' : isNumber ? 'decimal' : undefined}
                             min={column.key === 'price' ? 0.01 : isNumber ? 0 : undefined}
                             step={column.step}
                             aria-invalid={

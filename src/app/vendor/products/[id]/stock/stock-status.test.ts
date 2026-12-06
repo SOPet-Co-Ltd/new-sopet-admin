@@ -7,6 +7,8 @@ describe('stock-status', () => {
     expect(parseStockDraft('0')).toBe(0);
     expect(parseStockDraft('')).toBeNull();
     expect(parseStockDraft('1.5')).toBeNull();
+    expect(parseStockDraft('1.0')).toBeNull();
+    expect(parseStockDraft('1.')).toBeNull();
     expect(parseStockDraft('-1')).toBeNull();
     expect(parseStockDraft('abc')).toBeNull();
   });

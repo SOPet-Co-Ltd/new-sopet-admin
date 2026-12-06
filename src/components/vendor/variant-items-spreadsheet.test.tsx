@@ -69,6 +69,26 @@ describe('VariantItemsSpreadsheet', () => {
     expect(onChange).toHaveBeenCalledWith([items[1]]);
   });
 
+  it('does not commit a decimal stock value (iss-0081)', async () => {
+    const onChange = vi.fn();
+    render(<VariantItemsSpreadsheet items={items} onChange={onChange} />);
+
+    const table = within(screen.getByRole('table'));
+    const stockInput = table.getByLabelText('สต็อก — สี: แดง');
+    await userEvent.clear(stockInput);
+    await userEvent.type(stockInput, '1.5');
+    stockInput.blur();
+
+    expect(onChange).not.toHaveBeenCalledWith(
+      expect.arrayContaining([expect.objectContaining({ id: 'v1', stockQuantity: 1.5 })]),
+    );
+    const lastCall = onChange.mock.calls.at(-1);
+    if (lastCall) {
+      expect(lastCall[0][0].stockQuantity).not.toBe(1.5);
+      expect(Number.isInteger(lastCall[0][0].stockQuantity)).toBe(true);
+    }
+  });
+
   it('edits a single SKU field from the desktop table', async () => {
     render(<StatefulHarness initialItems={items} />);
 
