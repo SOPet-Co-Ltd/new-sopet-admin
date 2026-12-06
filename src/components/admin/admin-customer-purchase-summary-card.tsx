@@ -91,7 +91,7 @@ export function AdminCustomerPurchaseSummaryCard({
             <InsightFact label="Purchases per Month" hint="เฉพาะเดือนที่เลือก">
               {data.purchasesInMonth.toLocaleString('th-TH')} ครั้ง
             </InsightFact>
-            <InsightFact label="AOV (ยอดต่อออเดอร์)" hint="เฉพาะเดือนที่เลือก">
+            <InsightFact label="AOV (ยอดต่อออเดอร์)" hint="เฉพาะเดือนที่เลือก · ไม่หักคูปอง">
               {data.averageOrderValue != null ? formatCurrency(data.averageOrderValue) : '—'}
             </InsightFact>
             <InsightFact
