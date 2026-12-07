@@ -194,6 +194,7 @@ export const VENDOR_ORDER_QUERY = gql`
       subtotal
       shippingFee
       discountAmount
+      viewerStoreDiscountAmount
       total
       paymentMethod
       guestPhone
@@ -284,6 +285,8 @@ const ADMIN_ORDER_FIELDS = `
     phone
     email
   }
+  beamChargeId
+  beamTransactionUrl
 `;
 
 const ADMIN_ORDER_LIST_FIELDS = `
@@ -2381,6 +2384,7 @@ const VENDOR_CUSTOMER_FIELDS = `
   fullName
   email
   isVerified
+  isGuest
   lastLoginAt
   createdAt
 `;

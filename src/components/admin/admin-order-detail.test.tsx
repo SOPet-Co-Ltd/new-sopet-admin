@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AdminOrderDetail } from './admin-order-detail';
 import type { AdminOrder } from '@/lib/api/admin-orders';
+import { ADMIN_DEBUG_STORAGE_KEY, ADMIN_DEBUG_STORAGE_VALUE } from '@/lib/admin-debug';
 
 vi.mock('@/hooks/useAdminOrders', () => ({
   useUpdateAdminOrderStatus: () => ({
@@ -79,6 +80,8 @@ const multiStoreOrder: AdminOrder = {
     phone: '0811111111',
     email: 'a@example.com',
   },
+  beamChargeId: null,
+  beamTransactionUrl: null,
 };
 
 const guestOrder: AdminOrder = {
@@ -94,6 +97,10 @@ const guestOrder: AdminOrder = {
 };
 
 describe('AdminOrderDetail', () => {
+  beforeEach(() => {
+    window.localStorage.removeItem(ADMIN_DEBUG_STORAGE_KEY);
+  });
+
   it('groups line items under each store and links customer', () => {
     render(<AdminOrderDetail record={multiStoreOrder} />);
 
@@ -112,8 +119,24 @@ describe('AdminOrderDetail', () => {
     );
     expect(screen.queryByText('ขั้นตอนถัดไป')).not.toBeInTheDocument();
     expect(screen.queryByText('บันทึกออเดอร์')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'แก้ไขสถานะ' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'แก้ไขสถานะ' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'แก้ไขที่อยู่' })).toBeInTheDocument();
+  });
+
+  it('hides status edit when localStorage value does not match ADMIN_DEBUG_STORAGE_VALUE', () => {
+    window.localStorage.setItem(ADMIN_DEBUG_STORAGE_KEY, '1');
+    render(<AdminOrderDetail record={multiStoreOrder} />);
+
+    expect(screen.queryByRole('button', { name: 'แก้ไขสถานะ' })).not.toBeInTheDocument();
+  });
+
+  it('shows status edit when admin-debug key and value match', async () => {
+    window.localStorage.setItem(ADMIN_DEBUG_STORAGE_KEY, ADMIN_DEBUG_STORAGE_VALUE);
+    render(<AdminOrderDetail record={multiStoreOrder} />);
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'แก้ไขสถานะ' })).toBeInTheDocument();
+    });
   });
 
   it('shows guest contact without a customer link', () => {
@@ -124,5 +147,33 @@ describe('AdminOrderDetail', () => {
     expect(screen.getByText('guest@example.com')).toBeInTheDocument();
     expect(screen.getByText('ลูกค้าทั่วไป')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Guest User' })).not.toBeInTheDocument();
+  });
+
+  it('shows Beam charge id and Lighthouse link when present', () => {
+    render(
+      <AdminOrderDetail
+        record={{
+          ...multiStoreOrder,
+          beamChargeId: 'ch_beam_abc',
+          beamTransactionUrl:
+            'https://playground-lighthouse.beamcheckout.com/merchant/sopet-uyz0k6/accounting/transaction-history/ch_beam_abc',
+        }}
+      />,
+    );
+
+    expect(screen.getByText('ch_beam_abc')).toBeInTheDocument();
+    const link = screen.getByRole('link', { name: 'เปิดใน Beam Lighthouse' });
+    expect(link).toHaveAttribute(
+      'href',
+      'https://playground-lighthouse.beamcheckout.com/merchant/sopet-uyz0k6/accounting/transaction-history/ch_beam_abc',
+    );
+    expect(link).toHaveAttribute('target', '_blank');
+  });
+
+  it('hides Beam reference when charge id is absent', () => {
+    render(<AdminOrderDetail record={multiStoreOrder} />);
+
+    expect(screen.queryByText('Beam Reference')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'เปิดใน Beam Lighthouse' })).not.toBeInTheDocument();
   });
 });

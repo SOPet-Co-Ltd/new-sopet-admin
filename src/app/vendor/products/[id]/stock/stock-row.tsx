@@ -39,7 +39,7 @@ export function StockRow({
   onChange,
 }: StockRowProps) {
   const parsed = parseStockDraft(draftValue);
-  const invalid = showInvalid || (draftValue.trim() !== '' && parsed === null);
+  const invalid = parsed === null && (draftValue.trim() !== '' || showInvalid);
   const effectiveQty = parsed ?? originalStock;
   const level = stockLevel(effectiveQty);
   const dirty = parsed !== null && parsed !== originalStock;
@@ -105,9 +105,15 @@ export function StockRow({
             )}
             onChange={(event) => onChange(event.target.value)}
           />
-          <p id={`stock-${id}-hint`} className="text-xs text-muted-foreground">
-            จำนวนเต็มตั้งแต่ 0 ขึ้นไป
-          </p>
+          {invalid ? (
+            <p id={`stock-${id}-hint`} className="text-xs text-danger" role="alert">
+              กรุณาระบุจำนวนสต็อกเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป
+            </p>
+          ) : (
+            <p id={`stock-${id}-hint`} className="text-xs text-muted-foreground">
+              จำนวนเต็มตั้งแต่ 0 ขึ้นไป
+            </p>
+          )}
         </div>
       </div>
     </li>

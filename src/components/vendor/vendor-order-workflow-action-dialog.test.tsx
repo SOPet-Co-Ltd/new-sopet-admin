@@ -74,12 +74,31 @@ describe('VendorOrderWorkflowActionDialog', () => {
     expect(acknowledgeMutate).toHaveBeenCalledWith('order-1', expect.any(Object));
   });
 
+  // iss-0093: opening the next-step dialog on a pending Beam order must not confirm payment.
+  it('does not offer mark paid for a pending PromptPay order', () => {
+    render(
+      <VendorOrderWorkflowActionDialog
+        order={createOrder({
+          status: 'pending_payment',
+          paymentMethod: 'promptpay',
+        })}
+        storeId="store-1"
+        open
+        onOpenChange={vi.fn()}
+      />,
+    );
+
+    expect(screen.queryByRole('button', { name: 'ยืนยันแล้ว' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'ยืนยันชำระเงิน' })).not.toBeInTheDocument();
+  });
+
   it('confirms mark paid action from the dialog', async () => {
     const user = userEvent.setup();
     render(
       <VendorOrderWorkflowActionDialog
         order={createOrder({
           status: 'pending_payment',
+          paymentMethod: 'cod',
           items: [
             {
               id: 'item-1',

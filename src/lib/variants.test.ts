@@ -118,6 +118,19 @@ describe('variantItemsToSyncInput', () => {
     ]);
   });
 
+  // iss-0079 — 0 and negative sell prices must reach validation, not be rewritten to 0.
+  it('does not clamp a zero or negative variant price into a savable amount', () => {
+    expect(
+      variantItemsToSyncInput([
+        { sku: 'FREE', stockQuantity: 1, price: 0, options: { size: 'S' } },
+        { sku: 'NEG', stockQuantity: 1, price: -15, options: { size: 'M' } },
+      ]),
+    ).toEqual([
+      expect.objectContaining({ sku: 'FREE', price: 0 }),
+      expect.objectContaining({ sku: 'NEG', price: -15 }),
+    ]);
+  });
+
   it('sends absolute price below a prior product base without clamping', () => {
     expect(
       variantItemsToSyncInput([

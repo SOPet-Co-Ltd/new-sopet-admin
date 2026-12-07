@@ -6,7 +6,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
-import { formatCombinationLabel, type VariantItem } from '@/lib/variants';
+import {
+  formatCombinationLabel,
+  isPositiveSellPrice,
+  VARIANT_SELL_PRICE_MESSAGE,
+  type VariantItem,
+} from '@/lib/variants';
 
 interface VariantItemsSpreadsheetProps {
   items: VariantItem[];
@@ -22,13 +27,21 @@ interface ColumnDef {
   type: 'text' | 'number';
   align: 'left' | 'right';
   step?: string;
+  integer?: boolean;
   /** Empty input clears to null instead of 0. */
   nullable?: boolean;
 }
 
 const COLUMNS: ColumnDef[] = [
   { key: 'sku', label: 'SKU', type: 'text', align: 'left' },
-  { key: 'stockQuantity', label: 'สต็อก', type: 'number', align: 'right' },
+  {
+    key: 'stockQuantity',
+    label: 'สต็อก',
+    type: 'number',
+    align: 'right',
+    step: '1',
+    integer: true,
+  },
   { key: 'price', label: 'ราคา (บาท)', type: 'number', align: 'right', step: '0.01' },
 ];
 
@@ -42,8 +55,18 @@ function coerce(column: ColumnDef, raw: string): string | number | null {
     if (column.nullable && trimmed === '') {
       return null;
     }
+    if (column.integer) {
+      return /^\d+$/.test(trimmed) ? Number(trimmed) : Number.NaN;
+    }
     const parsed = Number(trimmed);
-    return Number.isFinite(parsed) ? Math.max(0, parsed) : column.nullable ? null : 0;
+    if (!Number.isFinite(parsed)) {
+      return column.nullable ? null : 0;
+    }
+    // Keep 0 and negative prices so the form can reject them instead of saving 0.
+    if (column.key === 'price') {
+      return parsed;
+    }
+    return Math.max(0, parsed);
   }
   return raw;
 }
@@ -60,6 +83,7 @@ export function VariantItemsSpreadsheet({
   const inputsRef = useRef<Map<string, HTMLInputElement>>(new Map());
   const [bulkStock, setBulkStock] = useState('');
   const [bulkPrice, setBulkPrice] = useState('');
+  const [bulkPriceError, setBulkPriceError] = useState<string | null>(null);
   const [focusedCell, setFocusedCell] = useState<string | null>(null);
   /** String draft while a number cell is focused — avoids mid-keystroke Number coerce. */
   const [numberDrafts, setNumberDrafts] = useState<Record<string, string>>({});
@@ -97,6 +121,9 @@ export function VariantItemsSpreadsheet({
   function setCellValue(row: number, col: number, raw: string, draft?: VariantItem[]) {
     const column = COLUMNS[col];
     const value = coerce(column, raw);
+    if (typeof value === 'number' && Number.isNaN(value)) {
+      return;
+    }
     if (draft) {
       draft[row] = { ...draft[row], [column.key]: value };
       return;
@@ -130,14 +157,20 @@ export function VariantItemsSpreadsheet({
   }
 
   function applyBulkValues() {
-    const nextStock = bulkStock.trim() === '' ? undefined : Math.max(0, Number(bulkStock));
-    const nextPrice = bulkPrice.trim() === '' ? undefined : Math.max(0, Number(bulkPrice));
+    const stockRaw = bulkStock.trim();
+    const nextStock = stockRaw === '' ? undefined : /^\d+$/.test(stockRaw) ? Number(stockRaw) : NaN;
+    const nextPrice = bulkPrice.trim() === '' ? undefined : Number(bulkPrice);
     if (
       (nextStock === undefined || !Number.isFinite(nextStock)) &&
       (nextPrice === undefined || !Number.isFinite(nextPrice))
     ) {
       return;
     }
+    if (nextPrice !== undefined && !isPositiveSellPrice(nextPrice)) {
+      setBulkPriceError(VARIANT_SELL_PRICE_MESSAGE);
+      return;
+    }
+    setBulkPriceError(null);
     onChange(
       items.map((item) => ({
         ...item,
@@ -233,6 +266,8 @@ export function VariantItemsSpreadsheet({
   }
 
   const bulkDisabled = bulkStock.trim() === '' && bulkPrice.trim() === '';
+  const hasInvalidPrice = items.some((item) => !isPositiveSellPrice(item.price));
+  const priceError = bulkPriceError ?? (hasInvalidPrice ? VARIANT_SELL_PRICE_MESSAGE : null);
 
   return (
     <div className="space-y-3">
@@ -248,8 +283,9 @@ export function VariantItemsSpreadsheet({
           <Input
             id="bulk-stock"
             type="number"
-            inputMode="decimal"
+            inputMode="numeric"
             min={0}
+            step={1}
             placeholder="เช่น 50"
             value={bulkStock}
             onChange={(e) => setBulkStock(e.target.value)}
@@ -264,11 +300,15 @@ export function VariantItemsSpreadsheet({
             id="bulk-price"
             type="number"
             inputMode="decimal"
-            min={0}
+            min={0.01}
             step="0.01"
             placeholder="เช่น 199"
             value={bulkPrice}
-            onChange={(e) => setBulkPrice(e.target.value)}
+            aria-invalid={bulkPriceError ? true : undefined}
+            onChange={(e) => {
+              setBulkPrice(e.target.value);
+              if (bulkPriceError) setBulkPriceError(null);
+            }}
             className="mt-1.5 h-9 w-28"
           />
         </div>
@@ -285,6 +325,11 @@ export function VariantItemsSpreadsheet({
           กรอกเฉพาะช่องที่ต้องการตั้งค่าเดียวกันทั้งหมด
         </p>
       </div>
+      {priceError ? (
+        <p role="alert" className="text-xs text-danger">
+          {priceError}
+        </p>
+      ) : null}
 
       <div className="space-y-2 sm:hidden">
         {items.map((item, rowIndex) => {
@@ -335,8 +380,9 @@ export function VariantItemsSpreadsheet({
                     <Input
                       id={`mobile-stock-${rowIndex}`}
                       type="number"
-                      inputMode="decimal"
+                      inputMode="numeric"
                       min={0}
+                      step={1}
                       value={displayNumberValue(rowIndex, 1, item.stockQuantity)}
                       onFocus={() => {
                         const key = cellKey(rowIndex, 1);
@@ -367,8 +413,9 @@ export function VariantItemsSpreadsheet({
                       id={`mobile-price-${rowIndex}`}
                       type="number"
                       inputMode="decimal"
-                      min={0}
+                      min={0.01}
                       step="0.01"
+                      aria-invalid={!isPositiveSellPrice(item.price) || undefined}
                       value={displayNumberValue(rowIndex, 2, item.price)}
                       onFocus={() => {
                         const key = cellKey(rowIndex, 2);
@@ -444,9 +491,14 @@ export function VariantItemsSpreadsheet({
                           <input
                             ref={registerInput(rowIndex, colIndex)}
                             type={column.type}
-                            inputMode={isNumber ? 'decimal' : undefined}
-                            min={isNumber ? 0 : undefined}
+                            inputMode={isStock ? 'numeric' : isNumber ? 'decimal' : undefined}
+                            min={column.key === 'price' ? 0.01 : isNumber ? 0 : undefined}
                             step={column.step}
+                            aria-invalid={
+                              column.key === 'price' && !isPositiveSellPrice(Number(storedValue))
+                                ? true
+                                : undefined
+                            }
                             value={
                               isNumber
                                 ? displayNumberValue(

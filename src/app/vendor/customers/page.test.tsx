@@ -102,6 +102,33 @@ describe('VendorCustomersPage', () => {
     expect(screen.getByRole('button', { name: 'ดูรายละเอียด Mai' })).toBeInTheDocument();
   });
 
+  it('lists a guest buyer with a detail link and no account badge', () => {
+    mockCustomers({
+      data: {
+        items: [
+          {
+            ...MOCK_CUSTOMER,
+            id: 'guest:0899999999',
+            phone: '0899999999',
+            fullName: 'Guest Buyer',
+            email: null,
+            isVerified: false,
+            isGuest: true,
+          },
+        ],
+        pagination: { page: 1, limit: 20, total: 1, totalPages: 1 },
+      },
+    });
+
+    render(<VendorCustomersPage />);
+
+    expect(screen.getAllByText('ผู้เยี่ยมชม').length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('link', { name: 'ดูรายละเอียด' })[0]).toHaveAttribute(
+      'href',
+      '/vendor/customers/guest%3A0899999999',
+    );
+  });
+
   it('shows search empty state with clear action', async () => {
     const user = userEvent.setup();
     mockCustomers({

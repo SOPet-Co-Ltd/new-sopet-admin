@@ -84,6 +84,21 @@ describe('ProductStockPage', () => {
     expect(mockPush).toHaveBeenCalledWith('/vendor/products/prod-1');
   });
 
+  it('shows an integer warning as soon as a decimal is typed (iss-0081)', async () => {
+    const user = userEvent.setup();
+    render(<ProductStockPage />);
+
+    const stockInputs = screen.getAllByLabelText('จำนวนใหม่');
+    await user.clear(stockInputs[0]!);
+    await user.type(stockInputs[0]!, '1.5');
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'กรุณาระบุจำนวนสต็อกเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป',
+    );
+    expect(screen.getByRole('button', { name: 'บันทึกสต็อก' })).toBeDisabled();
+    expect(mutateAsync).not.toHaveBeenCalled();
+  });
+
   it('disables save while the only edits are invalid', async () => {
     const user = userEvent.setup();
     render(<ProductStockPage />);
@@ -107,9 +122,12 @@ describe('ProductStockPage', () => {
 
     await user.click(screen.getByRole('button', { name: 'บันทึกสต็อก' }));
 
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'กรุณาระบุจำนวนสต็อกเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป',
-    );
+    const alerts = screen.getAllByRole('alert');
+    expect(
+      alerts.some((el) =>
+        el.textContent?.includes('กรุณาระบุจำนวนสต็อกเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป'),
+      ),
+    ).toBe(true);
     expect(mutateAsync).not.toHaveBeenCalled();
   });
 });

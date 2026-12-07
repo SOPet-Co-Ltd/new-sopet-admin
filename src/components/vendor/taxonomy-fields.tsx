@@ -21,13 +21,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select';
+import { TaxonomySelectTriggerLabel } from '@/components/vendor/taxonomy-select-trigger-label';
 import {
   useApprovedCategories,
   useApprovedTags,
@@ -55,6 +50,13 @@ export function CategoryField({ value, onChange, error }: CategoryFieldProps) {
     resolver: zodResolver(proposeTaxonomySchema),
     defaultValues: { name: '' },
   });
+
+  const selectedName =
+    value != null && value !== '' ? categories.find((c) => c.id === value)?.name : undefined;
+  const handleValueChange = (next: string) => {
+    if (!next) return;
+    onChange(next);
+  };
 
   async function onPropose(values: ProposeTaxonomyFormValues) {
     try {
@@ -91,14 +93,18 @@ export function CategoryField({ value, onChange, error }: CategoryFieldProps) {
           เสนอใหม่
         </Button>
       </div>
-      <Select value={value ?? ''} onValueChange={onChange} disabled={isLoading}>
+      <Select value={value || undefined} onValueChange={handleValueChange} disabled={isLoading}>
         <SelectTrigger
           id="category"
           className="mt-1.5"
           aria-invalid={!!error}
           aria-describedby={error ? 'category-error' : undefined}
         >
-          <SelectValue placeholder={isLoading ? 'กำลังโหลด...' : 'เลือกหมวดหมู่'} />
+          <TaxonomySelectTriggerLabel
+            isLoading={isLoading}
+            selectedName={selectedName}
+            placeholder="เลือกหมวดหมู่"
+          />
         </SelectTrigger>
         <SelectContent>
           {categories.map((category) => (

@@ -78,6 +78,7 @@ type GqlOrder = {
   subtotal: number;
   shippingFee: number;
   discountAmount: number;
+  viewerStoreDiscountAmount?: number | null;
   total: number;
   paymentMethod: string;
   guestPhone?: string | null;
@@ -121,6 +122,7 @@ export function mapOrder(order: GqlOrder): Order {
     subtotal: order.subtotal,
     shippingFee: order.shippingFee,
     discountAmount: order.discountAmount,
+    viewerStoreDiscountAmount: order.viewerStoreDiscountAmount ?? undefined,
     total: order.total,
     paymentMethod: order.paymentMethod,
     guestPhone: order.guestPhone ?? undefined,
@@ -900,6 +902,7 @@ type GqlVendorCustomer = {
   fullName?: string | null;
   email?: string | null;
   isVerified: boolean;
+  isGuest?: boolean;
   lastLoginAt?: string | null;
   createdAt?: string;
 };
@@ -911,6 +914,7 @@ export function mapVendorCustomer(customer: GqlVendorCustomer): import('@/types'
     fullName: customer.fullName,
     email: customer.email,
     isVerified: customer.isVerified,
+    isGuest: customer.isGuest ?? false,
     lastLoginAt: customer.lastLoginAt ?? undefined,
     createdAt: customer.createdAt,
   };

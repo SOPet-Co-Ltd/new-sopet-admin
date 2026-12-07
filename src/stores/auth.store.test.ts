@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { User } from '@/types';
 import { useAuthStore } from './auth.store';
 
@@ -59,5 +59,32 @@ describe('useAuthStore cross-tab sync (row 38 regression)', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(useAuthStore.getState().isAuthenticated).toBe(false);
+  });
+
+  it('keeps a sign-in that finishes while a stale auth snapshot is still being read', async () => {
+    const stale = JSON.stringify({
+      state: { user: null, isAuthenticated: false },
+      version: 0,
+    });
+    let releaseRead: (value: string) => void = () => undefined;
+    const pendingRead = new Promise<string>((resolve) => {
+      releaseRead = resolve;
+    });
+    const originalGetItem = localStorage.getItem.bind(localStorage);
+    const getItem = vi.spyOn(localStorage, 'getItem').mockImplementation((key) => {
+      if (key === STORAGE_KEY) {
+        return pendingRead as unknown as string;
+      }
+      return originalGetItem(key);
+    });
+
+    const hydration = useAuthStore.persist.rehydrate();
+    useAuthStore.getState().setUser(user);
+    releaseRead(stale);
+    await hydration;
+    getItem.mockRestore();
+
+    expect(useAuthStore.getState().isAuthenticated).toBe(true);
+    expect(useAuthStore.getState().user).toEqual(user);
   });
 });

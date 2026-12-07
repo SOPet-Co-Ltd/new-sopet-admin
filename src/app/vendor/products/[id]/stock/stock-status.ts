@@ -5,10 +5,9 @@ export type StockLevel = 'out' | 'low' | 'ok';
 
 export function parseStockDraft(raw: string | undefined): number | null {
   const trimmed = raw?.trim() ?? '';
-  if (trimmed === '') return null;
-  const next = Number(trimmed);
-  if (!Number.isInteger(next) || next < 0) return null;
-  return next;
+  // Digits only — Number("1.0") is an integer, but vendors must not enter decimals (iss-0081).
+  if (!/^\d+$/.test(trimmed)) return null;
+  return Number(trimmed);
 }
 
 export function stockLevel(quantity: number): StockLevel {

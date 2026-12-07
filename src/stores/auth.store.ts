@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { createJSONStorage, persist } from 'zustand/middleware';
 import type { User } from '@/types';
 
 const AUTH_STORAGE_KEY = 'sopet-admin-auth';
@@ -13,18 +13,68 @@ interface AuthState {
   setHasHydrated: (value: boolean) => void;
 }
 
+type PersistedAuth = Pick<AuthState, 'user' | 'isAuthenticated'>;
+
+// localStorage reads are async relative to a sign-in that finishes in the same
+// gap. A snapshot taken before setUser/clearAuth must not overwrite that session,
+// or AuthGuard sends a correct login back to /login.
+let sessionRevision = 0;
+let revisionAtLastRead = 0;
+
+function bumpSessionRevision(): void {
+  sessionRevision += 1;
+}
+
+function createAuthStorage() {
+  const base = createJSONStorage<PersistedAuth>(() => localStorage);
+  if (!base) {
+    return undefined;
+  }
+  return {
+    ...base,
+    getItem: (name: string) => {
+      revisionAtLastRead = sessionRevision;
+      return base.getItem(name);
+    },
+  };
+}
+
+function mergeAuthState(persisted: unknown, current: AuthState): AuthState {
+  const stored = (persisted ?? {}) as Partial<PersistedAuth>;
+  if (sessionRevision !== revisionAtLastRead) {
+    return {
+      ...current,
+      ...stored,
+      user: current.user,
+      isAuthenticated: current.isAuthenticated,
+    };
+  }
+  return {
+    ...current,
+    ...stored,
+  };
+}
+
 export const useAuthStore = create<AuthState>()(
   persist(
     (set) => ({
       user: null,
       isAuthenticated: false,
       hasHydrated: false,
-      setUser: (user) => set({ user, isAuthenticated: !!user }),
-      clearAuth: () => set({ user: null, isAuthenticated: false }),
+      setUser: (user) => {
+        bumpSessionRevision();
+        set({ user, isAuthenticated: !!user });
+      },
+      clearAuth: () => {
+        bumpSessionRevision();
+        set({ user: null, isAuthenticated: false });
+      },
       setHasHydrated: (value) => set({ hasHydrated: value }),
     }),
     {
       name: AUTH_STORAGE_KEY,
+      storage: createAuthStorage(),
+      merge: mergeAuthState,
       partialize: (state) => ({
         user: state.user,
         isAuthenticated: state.isAuthenticated,
