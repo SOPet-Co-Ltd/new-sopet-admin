@@ -62,7 +62,7 @@ const MOCK_ORDER: Order = {
   shippingFee: 50,
   discountAmount: 0,
   total: 1050,
-  paymentMethod: 'promptpay',
+  paymentMethod: 'cod',
   storeShippings: [],
   items: [
     {
@@ -104,6 +104,24 @@ describe('VendorOrdersPage', () => {
    * @lane: integration
    * @dependency: VendorOrdersPage, VendorOrdersActionMenu
    */
+  // iss-0093: pending Beam orders must not show the mark-paid action.
+  it('does not show mark-paid for a pending PromptPay order', () => {
+    mockedUseVendorStoreId.mockReturnValue('store-1');
+    mockedUseVendorOrders.mockReturnValue({
+      data: {
+        items: [{ ...MOCK_ORDER, paymentMethod: 'promptpay' }],
+        pagination: { page: 1, limit: 20, total: 1, totalPages: 1 },
+        actionableCount: 0,
+      },
+      isLoading: false,
+      isFetching: false,
+      error: null,
+    } as ReturnType<typeof useVendorOrders>);
+    render(<VendorOrdersPage />);
+
+    expect(screen.queryByRole('button', { name: 'ยืนยันชำระเงิน' })).not.toBeInTheDocument();
+  });
+
   it('shows inline workflow action for actionable orders', () => {
     mockVendorOrdersPage();
     render(<VendorOrdersPage />);

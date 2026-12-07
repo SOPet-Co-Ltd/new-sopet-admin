@@ -26,4 +26,23 @@ describe('StockRow', () => {
     expect(labelEl.className).toContain('truncate');
     expect(labelEl.className).toContain('min-w-0');
   });
+
+  // iss-0081: vendors must see a warning when stock is a decimal, not only a red border.
+  it('warns when the draft is a decimal', () => {
+    render(
+      <StockRow
+        id="v1"
+        label="สี: แดง"
+        sku="SKU-1"
+        originalStock={10}
+        draftValue="1.5"
+        onChange={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'กรุณาระบุจำนวนสต็อกเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป',
+    );
+    expect(screen.getByLabelText('จำนวนใหม่')).toHaveAttribute('aria-invalid', 'true');
+  });
 });

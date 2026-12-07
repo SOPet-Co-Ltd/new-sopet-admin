@@ -97,6 +97,30 @@ describe('getVendorOrderWorkflowAction hold exclusion (AC-034)', () => {
 
     expect(getVendorOrderWorkflowAction(unpaid, 'store-1')).toBe('none');
   });
+
+  // iss-0093: Beam channels (PromptPay/QR, card, TrueMoney, ShopeePay) must not offer mark-paid.
+  it.each(['promptpay', 'credit_card', 'truemoney', 'shopeepay'])(
+    'hides mark_paid for pending %s orders',
+    (paymentMethod) => {
+      const unpaid = order({
+        status: 'pending_payment',
+        paymentMethod,
+        items: [item({ id: 'i1', storeId: 'store-1', fulfillmentStatus: 'pending' })],
+      });
+
+      expect(getVendorOrderWorkflowAction(unpaid, 'store-1')).toBe('none');
+    },
+  );
+
+  it('still offers mark_paid for a pending COD order', () => {
+    const unpaid = order({
+      status: 'pending_payment',
+      paymentMethod: 'cod',
+      items: [item({ id: 'i1', storeId: 'store-1', fulfillmentStatus: 'pending' })],
+    });
+
+    expect(getVendorOrderWorkflowAction(unpaid, 'store-1')).toBe('mark_paid');
+  });
 });
 
 describe('canVendorCancelOrder hold denial', () => {

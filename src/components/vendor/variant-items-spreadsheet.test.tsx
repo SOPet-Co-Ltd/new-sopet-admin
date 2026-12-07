@@ -69,6 +69,26 @@ describe('VariantItemsSpreadsheet', () => {
     expect(onChange).toHaveBeenCalledWith([items[1]]);
   });
 
+  it('does not commit a decimal stock value (iss-0081)', async () => {
+    const onChange = vi.fn();
+    render(<VariantItemsSpreadsheet items={items} onChange={onChange} />);
+
+    const table = within(screen.getByRole('table'));
+    const stockInput = table.getByLabelText('สต็อก — สี: แดง');
+    await userEvent.clear(stockInput);
+    await userEvent.type(stockInput, '1.5');
+    stockInput.blur();
+
+    expect(onChange).not.toHaveBeenCalledWith(
+      expect.arrayContaining([expect.objectContaining({ id: 'v1', stockQuantity: 1.5 })]),
+    );
+    const lastCall = onChange.mock.calls.at(-1);
+    if (lastCall) {
+      expect(lastCall[0][0].stockQuantity).not.toBe(1.5);
+      expect(Number.isInteger(lastCall[0][0].stockQuantity)).toBe(true);
+    }
+  });
+
   it('edits a single SKU field from the desktop table', async () => {
     render(<StatefulHarness initialItems={items} />);
 
@@ -96,5 +116,44 @@ describe('VariantItemsSpreadsheet', () => {
     await userEvent.tab();
 
     expect(table.getByDisplayValue('400')).toBeInTheDocument();
+  });
+
+  // iss-0079 — the price field must reject 0 and negative baht before save.
+  it('keeps a zero price and shows a Thai validation message', async () => {
+    render(
+      <StatefulHarness
+        initialItems={[
+          { id: 'v1', sku: 'SKU-1', stockQuantity: 5, price: 100, options: { สี: 'แดง' } },
+        ]}
+      />,
+    );
+
+    const table = within(screen.getByRole('table'));
+    const priceInput = table.getByLabelText(/ราคา \(บาท\)/);
+    await userEvent.clear(priceInput);
+    await userEvent.type(priceInput, '0');
+    await userEvent.tab();
+
+    expect(table.getByDisplayValue('0')).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('ราคาต้องมากกว่า 0 บาท');
+  });
+
+  it('keeps a negative price and shows a Thai validation message', async () => {
+    render(
+      <StatefulHarness
+        initialItems={[
+          { id: 'v1', sku: 'SKU-1', stockQuantity: 5, price: 100, options: { สี: 'แดง' } },
+        ]}
+      />,
+    );
+
+    const table = within(screen.getByRole('table'));
+    const priceInput = table.getByLabelText(/ราคา \(บาท\)/);
+    await userEvent.clear(priceInput);
+    await userEvent.type(priceInput, '-5');
+    await userEvent.tab();
+
+    expect(table.getByDisplayValue('-5')).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('ราคาต้องมากกว่า 0 บาท');
   });
 });

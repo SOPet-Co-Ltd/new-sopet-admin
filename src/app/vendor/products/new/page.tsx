@@ -17,12 +17,8 @@ import { Stepper } from '@/components/ui/stepper';
 import { CreateProductGuideSpotlight } from '@/components/vendor/product-tour/create-product-guide-spotlight';
 import { ProductDescriptionEditor } from '@/components/vendor/product-description-editor';
 import { useCreateProduct } from '@/hooks/useProductMutations';
-import { useSyncProductVariants } from '@/hooks/useSyncProductVariants';
-import {
-  buildCombinationsFromGroups,
-  countVariantItems,
-  type VariantOptionGroup,
-} from '@/lib/variants';
+import { countVariantItems, type VariantOptionGroup } from '@/lib/variants';
+import { savePendingVariantGroups } from '@/lib/vendor/pending-variant-groups';
 import { productCreateSchema, type ProductCreateFormValues } from '@/lib/validations';
 import { PRODUCT_WIZARD_STEPS } from '@/lib/product-wizard';
 import { getErrorMessage } from '@/lib/api/errors';
@@ -42,7 +38,6 @@ export default function NewProductPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const createMutation = useCreateProduct();
-  const syncMutation = useSyncProductVariants();
   const [step, setStep] = useState(1);
   const [groups, setGroups] = useState<VariantOptionGroup[]>([emptyGroup()]);
   const [variantError, setVariantError] = useState<string | null>(null);
@@ -73,8 +68,8 @@ export default function NewProductPage() {
   const selectedTagIds = form.watch('tagIds') ?? [];
 
   const itemCount = useMemo(() => countVariantItems(groups), [groups]);
-  const isPending = createMutation.isPending || syncMutation.isPending;
-  const error = createMutation.error ?? syncMutation.error;
+  const isPending = createMutation.isPending;
+  const error = createMutation.error;
   const currentStepMeta = PRODUCT_WIZARD_STEPS[step - 1];
 
   async function handleNext() {
@@ -107,6 +102,8 @@ export default function NewProductPage() {
       const product = await createMutation.mutateAsync({
         name: values.name,
         description: values.description || undefined,
+        // Unpriced draft shell. Sell prices are entered on the variants page and
+        // must be greater than 0 before they are saved (iss-0079).
         basePrice: 0,
         categoryId: values.categoryId || undefined,
         petTypeId: values.petTypeId || undefined,
@@ -114,11 +111,7 @@ export default function NewProductPage() {
         tagIds: values.tagIds?.length ? values.tagIds : undefined,
       });
 
-      const items = buildCombinationsFromGroups(normalizedGroups, [], product.slug);
-      await syncMutation.mutateAsync({
-        productId: product.id,
-        variants: items,
-      });
+      savePendingVariantGroups(product.id, normalizedGroups);
 
       router.push(
         `/vendor/products/${product.id}/variants?fromWizard=1&${CREATE_PRODUCT_GUIDE_QUERY}=${CREATE_PRODUCT_GUIDE_QUERY_VALUE}`,

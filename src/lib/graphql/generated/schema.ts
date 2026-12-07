@@ -2021,6 +2021,7 @@ export type OrderType = {
   storeShippings: Array<OrderStoreShippingType>;
   subtotal: Scalars['Float']['output'];
   total: Scalars['Float']['output'];
+  viewerStoreDiscountAmount?: Maybe<Scalars['Float']['output']>;
 };
 
 export type PaginationMeta = {
@@ -3870,6 +3871,7 @@ export type UserProfile = {
 
 export type ValidatePromotionInput = {
   code: Scalars['String']['input'];
+  guestPhone?: InputMaybe<Scalars['String']['input']>;
   lines?: InputMaybe<Array<ValidatePromotionLineInput>>;
   shippingFee?: InputMaybe<Scalars['Float']['input']>;
   storeId?: InputMaybe<Scalars['String']['input']>;

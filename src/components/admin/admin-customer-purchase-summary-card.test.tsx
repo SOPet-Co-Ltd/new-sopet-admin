@@ -35,6 +35,7 @@ describe('AdminCustomerPurchaseSummaryCard', () => {
     expect(screen.getByText('2 เดือน 16 วันมาแล้ว')).toBeInTheDocument();
     expect(screen.getByText('Purchases per Month')).toBeInTheDocument();
     expect(screen.getByText('AOV (ยอดต่อออเดอร์)')).toBeInTheDocument();
+    expect(screen.getByText('เฉพาะเดือนที่เลือก · ไม่หักคูปอง')).toBeInTheDocument();
     expect(screen.getByText('สถานะลูกค้า')).toBeInTheDocument();
     expect(screen.getByText('ลูกค้าเก่า')).toBeInTheDocument();
   });
