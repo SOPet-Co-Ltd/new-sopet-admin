@@ -99,6 +99,20 @@ describe('ProductStockPage', () => {
     expect(mutateAsync).not.toHaveBeenCalled();
   });
 
+  it('shows an integer warning when the value is a trailing decimal point (iss-0081)', async () => {
+    const user = userEvent.setup();
+    render(<ProductStockPage />);
+
+    const stockInputs = screen.getAllByLabelText('จำนวนใหม่');
+    await user.clear(stockInputs[0]!);
+    await user.type(stockInputs[0]!, '4.');
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'กรุณาระบุจำนวนสต็อกเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป',
+    );
+    expect(screen.getByRole('button', { name: 'บันทึกสต็อก' })).toBeDisabled();
+  });
+
   it('disables save while the only edits are invalid', async () => {
     const user = userEvent.setup();
     render(<ProductStockPage />);

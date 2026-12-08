@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { HiOutlineTrash } from 'react-icons/hi2';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,6 +8,8 @@ import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import {
   formatCombinationLabel,
+  INTEGER_STOCK_MESSAGE,
+  isIntegerStockDraft,
   isPositiveSellPrice,
   VARIANT_SELL_PRICE_MESSAGE,
   type VariantItem,
@@ -17,6 +19,7 @@ interface VariantItemsSpreadsheetProps {
   items: VariantItem[];
   onChange: (items: VariantItem[]) => void;
   emptyMessage?: string;
+  onStockInvalidChange?: (invalid: boolean) => void;
 }
 
 type ColumnKey = 'sku' | 'stockQuantity' | 'price';
@@ -31,6 +34,8 @@ interface ColumnDef {
   /** Empty input clears to null instead of 0. */
   nullable?: boolean;
 }
+
+const STOCK_COL = 1;
 
 const COLUMNS: ColumnDef[] = [
   { key: 'sku', label: 'SKU', type: 'text', align: 'left' },
@@ -56,7 +61,7 @@ function coerce(column: ColumnDef, raw: string): string | number | null {
       return null;
     }
     if (column.integer) {
-      return /^\d+$/.test(trimmed) ? Number(trimmed) : Number.NaN;
+      return isIntegerStockDraft(trimmed) ? Number(trimmed) : Number.NaN;
     }
     const parsed = Number(trimmed);
     if (!Number.isFinite(parsed)) {
@@ -79,6 +84,7 @@ export function VariantItemsSpreadsheet({
   items,
   onChange,
   emptyMessage = 'สินค้านี้ยังไม่มีรายการตัวเลือก — เพิ่มกลุ่มตัวเลือกด้านบนเพื่อสร้างรายการ',
+  onStockInvalidChange,
 }: VariantItemsSpreadsheetProps) {
   const inputsRef = useRef<Map<string, HTMLInputElement>>(new Map());
   const [bulkStock, setBulkStock] = useState('');
@@ -133,10 +139,23 @@ export function VariantItemsSpreadsheet({
 
   function displayNumberValue(row: number, col: number, stored: number | null | undefined): string {
     const key = cellKey(row, col);
-    if (focusedCell === key && numberDrafts[key] !== undefined) {
+    if (numberDrafts[key] !== undefined) {
       return numberDrafts[key];
     }
     return stored == null ? '' : String(stored);
+  }
+
+  function stockDraftInvalid(row: number): boolean {
+    const draft = numberDrafts[cellKey(row, STOCK_COL)];
+    return draft !== undefined && !isIntegerStockDraft(draft);
+  }
+
+  function beginNumberDraft(row: number, col: number, stored: number | null | undefined) {
+    const key = cellKey(row, col);
+    setFocusedCell(key);
+    setNumberDrafts((prev) =>
+      prev[key] !== undefined ? prev : { ...prev, [key]: String(stored ?? '') },
+    );
   }
 
   function handleNumberChange(row: number, col: number, raw: string) {
@@ -148,6 +167,10 @@ export function VariantItemsSpreadsheet({
     const key = cellKey(row, col);
     const draft = numberDrafts[key];
     if (draft === undefined) return;
+    const column = COLUMNS[col];
+    if (column?.integer && !isIntegerStockDraft(draft)) {
+      return;
+    }
     setCellValue(row, col, draft);
     setNumberDrafts((prev) => {
       const next = { ...prev };
@@ -158,7 +181,10 @@ export function VariantItemsSpreadsheet({
 
   function applyBulkValues() {
     const stockRaw = bulkStock.trim();
-    const nextStock = stockRaw === '' ? undefined : /^\d+$/.test(stockRaw) ? Number(stockRaw) : NaN;
+    if (stockRaw !== '' && !isIntegerStockDraft(stockRaw)) {
+      return;
+    }
+    const nextStock = stockRaw === '' ? undefined : Number(stockRaw);
     const nextPrice = bulkPrice.trim() === '' ? undefined : Number(bulkPrice);
     if (
       (nextStock === undefined || !Number.isFinite(nextStock)) &&
@@ -251,6 +277,14 @@ export function VariantItemsSpreadsheet({
     onChange(draft);
   }
 
+  const bulkStockInvalid = bulkStock.trim() !== '' && !isIntegerStockDraft(bulkStock);
+  const hasInvalidStockCells = items.some((_, row) => stockDraftInvalid(row));
+  const stockInvalid = bulkStockInvalid || hasInvalidStockCells;
+
+  useEffect(() => {
+    onStockInvalidChange?.(stockInvalid);
+  }, [stockInvalid, onStockInvalidChange]);
+
   if (items.length === 0) {
     return (
       <div
@@ -265,7 +299,7 @@ export function VariantItemsSpreadsheet({
     );
   }
 
-  const bulkDisabled = bulkStock.trim() === '' && bulkPrice.trim() === '';
+  const bulkDisabled = (bulkStock.trim() === '' && bulkPrice.trim() === '') || bulkStockInvalid;
   const hasInvalidPrice = items.some((item) => !isPositiveSellPrice(item.price));
   const priceError = bulkPriceError ?? (hasInvalidPrice ? VARIANT_SELL_PRICE_MESSAGE : null);
 
@@ -282,14 +316,19 @@ export function VariantItemsSpreadsheet({
           </Label>
           <Input
             id="bulk-stock"
-            type="number"
+            type="text"
             inputMode="numeric"
-            min={0}
-            step={1}
+            autoComplete="off"
             placeholder="เช่น 50"
             value={bulkStock}
+            aria-invalid={bulkStockInvalid || undefined}
+            aria-describedby={stockInvalid ? 'integer-stock-hint' : undefined}
             onChange={(e) => setBulkStock(e.target.value)}
-            className="mt-1.5 h-9 w-28"
+            className={cn(
+              'mt-1.5 h-9 w-28',
+              bulkStockInvalid &&
+                'border-danger focus-visible:border-danger focus-visible:ring-danger/25',
+            )}
           />
         </div>
         <div>
@@ -325,6 +364,11 @@ export function VariantItemsSpreadsheet({
           กรอกเฉพาะช่องที่ต้องการตั้งค่าเดียวกันทั้งหมด
         </p>
       </div>
+      {stockInvalid ? (
+        <p id="integer-stock-hint" role="alert" className="text-xs text-danger">
+          {INTEGER_STOCK_MESSAGE}
+        </p>
+      ) : null}
       {priceError ? (
         <p role="alert" className="text-xs text-danger">
           {priceError}
@@ -379,27 +423,26 @@ export function VariantItemsSpreadsheet({
                     </Label>
                     <Input
                       id={`mobile-stock-${rowIndex}`}
-                      type="number"
+                      type="text"
                       inputMode="numeric"
-                      min={0}
-                      step={1}
-                      value={displayNumberValue(rowIndex, 1, item.stockQuantity)}
-                      onFocus={() => {
-                        const key = cellKey(rowIndex, 1);
-                        setFocusedCell(key);
-                        setNumberDrafts((prev) => ({
-                          ...prev,
-                          [key]: String(item.stockQuantity ?? ''),
-                        }));
-                      }}
-                      onChange={(e) => handleNumberChange(rowIndex, 1, e.target.value)}
+                      autoComplete="off"
+                      value={displayNumberValue(rowIndex, STOCK_COL, item.stockQuantity)}
+                      aria-invalid={stockDraftInvalid(rowIndex) || undefined}
+                      aria-describedby={stockInvalid ? 'integer-stock-hint' : undefined}
+                      onFocus={() => beginNumberDraft(rowIndex, STOCK_COL, item.stockQuantity)}
+                      onChange={(e) => handleNumberChange(rowIndex, STOCK_COL, e.target.value)}
                       onBlur={() => {
-                        commitNumberCell(rowIndex, 1);
+                        commitNumberCell(rowIndex, STOCK_COL);
                         setFocusedCell((current) =>
-                          current === cellKey(rowIndex, 1) ? null : current,
+                          current === cellKey(rowIndex, STOCK_COL) ? null : current,
                         );
                       }}
-                      className={cn('mt-1', isOutOfStock && 'text-danger')}
+                      className={cn(
+                        'mt-1',
+                        isOutOfStock && 'text-danger',
+                        stockDraftInvalid(rowIndex) &&
+                          'border-danger focus-visible:border-danger focus-visible:ring-danger/25',
+                      )}
                     />
                   </div>
                   <div>
@@ -417,14 +460,7 @@ export function VariantItemsSpreadsheet({
                       step="0.01"
                       aria-invalid={!isPositiveSellPrice(item.price) || undefined}
                       value={displayNumberValue(rowIndex, 2, item.price)}
-                      onFocus={() => {
-                        const key = cellKey(rowIndex, 2);
-                        setFocusedCell(key);
-                        setNumberDrafts((prev) => ({
-                          ...prev,
-                          [key]: String(item.price ?? ''),
-                        }));
-                      }}
+                      onFocus={() => beginNumberDraft(rowIndex, 2, item.price)}
                       onChange={(e) => handleNumberChange(rowIndex, 2, e.target.value)}
                       onBlur={() => {
                         commitNumberCell(rowIndex, 2);
@@ -490,14 +526,19 @@ export function VariantItemsSpreadsheet({
                         <td key={column.key} className="border-l border-border p-0">
                           <input
                             ref={registerInput(rowIndex, colIndex)}
-                            type={column.type}
+                            type={isStock ? 'text' : column.type}
                             inputMode={isStock ? 'numeric' : isNumber ? 'decimal' : undefined}
+                            autoComplete={isStock ? 'off' : undefined}
                             min={column.key === 'price' ? 0.01 : isNumber ? 0 : undefined}
                             step={column.step}
                             aria-invalid={
-                              column.key === 'price' && !isPositiveSellPrice(Number(storedValue))
+                              (isStock && stockDraftInvalid(rowIndex)) ||
+                              (column.key === 'price' && !isPositiveSellPrice(Number(storedValue)))
                                 ? true
                                 : undefined
+                            }
+                            aria-describedby={
+                              isStock && stockInvalid ? 'integer-stock-hint' : undefined
                             }
                             value={
                               isNumber
@@ -519,12 +560,14 @@ export function VariantItemsSpreadsheet({
                             onKeyDown={(e) => handleKeyDown(e, rowIndex, colIndex)}
                             onPaste={(e) => handlePaste(e, rowIndex, colIndex)}
                             onFocus={(e) => {
-                              setFocusedCell(key);
                               if (isNumber) {
-                                setNumberDrafts((prev) => ({
-                                  ...prev,
-                                  [key]: String(storedValue ?? ''),
-                                }));
+                                beginNumberDraft(
+                                  rowIndex,
+                                  colIndex,
+                                  storedValue as number | null | undefined,
+                                );
+                              } else {
+                                setFocusedCell(key);
                               }
                               e.currentTarget.select();
                             }}
@@ -539,6 +582,9 @@ export function VariantItemsSpreadsheet({
                               'focus:bg-brand-tint/50 focus:ring-2 focus:ring-inset focus:ring-brand/35',
                               column.align === 'right' && 'text-right tabular-nums',
                               isStock && isOutOfStock && focusedCell !== key && 'text-danger',
+                              isStock &&
+                                stockDraftInvalid(rowIndex) &&
+                                'bg-danger-bg/40 ring-2 ring-inset ring-danger/35',
                             )}
                           />
                         </td>

@@ -1,13 +1,13 @@
+import { isIntegerStockDraft } from '@/lib/variants';
+
 /** Matches vendor product detail — keep in sync until shared constant lands. */
 export const LOW_STOCK_THRESHOLD = 5;
 
 export type StockLevel = 'out' | 'low' | 'ok';
 
 export function parseStockDraft(raw: string | undefined): number | null {
-  const trimmed = raw?.trim() ?? '';
-  // Digits only — Number("1.0") is an integer, but vendors must not enter decimals (iss-0081).
-  if (!/^\d+$/.test(trimmed)) return null;
-  return Number(trimmed);
+  if (!isIntegerStockDraft(raw ?? '')) return null;
+  return Number(raw?.trim());
 }
 
 export function stockLevel(quantity: number): StockLevel {

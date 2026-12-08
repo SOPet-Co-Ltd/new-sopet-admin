@@ -101,6 +101,7 @@ export default function ProductVariantsPage() {
   const [groups, setGroups] = useState<VariantOptionGroup[]>([]);
   const [loadedProductId, setLoadedProductId] = useState<string | null>(null);
   const [impactOpen, setImpactOpen] = useState(false);
+  const [stockInvalid, setStockInvalid] = useState(false);
 
   if (product && product.id !== loadedProductId) {
     setLoadedProductId(product.id);
@@ -149,7 +150,9 @@ export default function ProductVariantsPage() {
   }
 
   function handleSave() {
-    if (!product || items.some((item) => !isPositiveSellPrice(item.price))) return;
+    if (!product || items.some((item) => !isPositiveSellPrice(item.price)) || stockInvalid) {
+      return;
+    }
     setImpactOpen(true);
   }
 
@@ -181,7 +184,7 @@ export default function ProductVariantsPage() {
   const outOfStockCount = items.filter((item) => item.stockQuantity <= 0).length;
   const priceRange = formatPriceRange(items.map((item) => item.price));
   const hasInvalidPrice = items.some((item) => !isPositiveSellPrice(item.price));
-  const canSave = items.length > 0 && !outOfSync && !hasInvalidPrice;
+  const canSave = items.length > 0 && !outOfSync && !hasInvalidPrice && !stockInvalid;
 
   return (
     <div>
@@ -263,7 +266,11 @@ export default function ProductVariantsPage() {
               </p>
             </CardHeader>
             <CardBody>
-              <VariantItemsSpreadsheet items={items} onChange={setItems} />
+              <VariantItemsSpreadsheet
+                items={items}
+                onChange={setItems}
+                onStockInvalidChange={setStockInvalid}
+              />
             </CardBody>
           </Card>
         </div>
