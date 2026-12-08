@@ -97,6 +97,8 @@ UUID from ${adminOrigin}/vendor/api — use in every \`/api/v1/stores/{storeId}/
 - \`POST/GET /api/v1/stores/{storeId}/imported-customers\` — \`phone\`, \`fullName\`, \`email?\`, \`externalId?\`; upserts \`customers\` with \`source: vendor_import\`
 - \`POST/GET /api/v1/stores/{storeId}/imported-customers/{id}/addresses\` — Thai address fields → \`saved_addresses\`
 - \`POST/GET /api/v1/stores/{storeId}/imported-orders\` — \`externalOrderNumber\`, \`placedAt\`, \`customerId?\`, \`items[]\` (\`productName\`, \`quantity\`, \`unitPrice\`, \`productId?\`/\`sku?\`); rows in \`orders\` with \`source: vendor_import\` (excluded from payouts)
+- \`PATCH /api/v1/stores/{storeId}/imported-orders/{orderId}\` — partial update: \`externalOrderNumber?\`, \`placedAt?\`, \`customerId?\` (or \`null\`), \`shippingFee?\`, \`notes?\`, \`items[]?\` (replace lines); \`vendor_import\` only
+- \`DELETE /api/v1/stores/{storeId}/imported-orders/{orderId}\` → \`204\` — hard-delete import order; reviews keep row, \`order_id\` cleared; \`409 IMPORTED_ORDER_IN_USE\` if payment/payout/dispute rows exist
 
 ## Error responses
 
@@ -107,8 +109,8 @@ UUID from ${adminOrigin}/vendor/api — use in every \`/api/v1/stores/{storeId}/
 | 401 | INVALID_API_KEY |
 | 403 | STORE_SUSPENDED / REVIEW_NOT_DELETABLE |
 | 400 | VALIDATION_ERROR / VARIANTS_REQUIRED / VARIANT_ITEMS_REQUIRED / INVALID_VARIANT_OPTIONS / CATEGORY_NOT_FOUND / TAG_NOT_FOUND / PET_TYPE_NOT_FOUND / BRAND_NOT_FOUND / SKU_EXISTS / INVALID_IMAGE_URL / INVALID_IMAGE_TYPE / IMAGE_TOO_LARGE / TOO_MANY_IMAGES / INVALID_WEBHOOK_URL / INVALID_WEBHOOK_EVENT / INVALID_ORDER_STATUS |
-| 404 | PRODUCT_NOT_FOUND / VARIANT_NOT_FOUND / WEBHOOK_NOT_FOUND / ORDER_NOT_FOUND / REVIEW_NOT_FOUND / IMPORTED_CUSTOMER_NOT_FOUND |
-| 409 | IMPORTED_CUSTOMER_CONFLICT / IMPORTED_ORDER_CONFLICT |
+| 404 | PRODUCT_NOT_FOUND / VARIANT_NOT_FOUND / WEBHOOK_NOT_FOUND / ORDER_NOT_FOUND / REVIEW_NOT_FOUND / IMPORTED_CUSTOMER_NOT_FOUND / IMPORTED_ORDER_NOT_FOUND |
+| 409 | IMPORTED_CUSTOMER_CONFLICT / IMPORTED_ORDER_CONFLICT / IMPORTED_ORDER_IN_USE |
 
 ## Out of scope
 
