@@ -3,6 +3,7 @@
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
+import { INTEGER_STOCK_MESSAGE } from '@/lib/variants';
 import {
   formatStockDelta,
   parseStockDraft,
@@ -91,10 +92,9 @@ export function StockRow({
           <Label htmlFor={`stock-${id}`}>จำนวนใหม่</Label>
           <Input
             id={`stock-${id}`}
-            type="number"
+            type="text"
             inputMode="numeric"
-            min={0}
-            step={1}
+            autoComplete="off"
             value={draftValue}
             disabled={disabled}
             aria-invalid={invalid || undefined}
@@ -107,7 +107,7 @@ export function StockRow({
           />
           {invalid ? (
             <p id={`stock-${id}-hint`} className="text-xs text-danger" role="alert">
-              กรุณาระบุจำนวนสต็อกเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป
+              {INTEGER_STOCK_MESSAGE}
             </p>
           ) : (
             <p id={`stock-${id}-hint`} className="text-xs text-muted-foreground">

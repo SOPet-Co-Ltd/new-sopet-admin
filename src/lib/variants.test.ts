@@ -6,9 +6,22 @@ import {
   compareAtFromDiscountPercent,
   discountPercentFromCompareAt,
   formatCombinationLabel,
+  isIntegerStockDraft,
   MAX_SKU_LENGTH,
   variantItemsToSyncInput,
 } from '@/lib/variants';
+
+describe('isIntegerStockDraft', () => {
+  it('accepts whole numbers only (iss-0081)', () => {
+    expect(isIntegerStockDraft('0')).toBe(true);
+    expect(isIntegerStockDraft('12')).toBe(true);
+    expect(isIntegerStockDraft('1.5')).toBe(false);
+    expect(isIntegerStockDraft('1.0')).toBe(false);
+    expect(isIntegerStockDraft('4.')).toBe(false);
+    expect(isIntegerStockDraft('.')).toBe(false);
+    expect(isIntegerStockDraft('')).toBe(false);
+  });
+});
 
 describe('applyOptionRename', () => {
   const items = [
