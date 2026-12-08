@@ -69,6 +69,58 @@ describe('VariantItemsSpreadsheet', () => {
     expect(onChange).toHaveBeenCalledWith([items[1]]);
   });
 
+  it('shows an integer warning when bulk stock ends with a decimal point (iss-0081)', async () => {
+    const onChange = vi.fn();
+    render(<VariantItemsSpreadsheet items={items} onChange={onChange} />);
+
+    await userEvent.type(screen.getByLabelText('สต็อก (ทุกรายการ)'), '4.');
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'กรุณาระบุจำนวนสต็อกเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป',
+    );
+    expect(screen.getByRole('button', { name: 'ใช้กับทุกรายการ' })).toBeDisabled();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('shows an integer warning and disables bulk apply when stock is a decimal (iss-0081)', async () => {
+    const onChange = vi.fn();
+    render(<VariantItemsSpreadsheet items={items} onChange={onChange} />);
+
+    await userEvent.type(screen.getByLabelText('สต็อก (ทุกรายการ)'), '1.5');
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'กรุณาระบุจำนวนสต็อกเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป',
+    );
+    expect(screen.getByRole('button', { name: 'ใช้กับทุกรายการ' })).toBeDisabled();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('shows an integer warning on a row stock cell (iss-0081)', async () => {
+    const onChange = vi.fn();
+    const onStockInvalidChange = vi.fn();
+    render(
+      <VariantItemsSpreadsheet
+        items={items}
+        onChange={onChange}
+        onStockInvalidChange={onStockInvalidChange}
+      />,
+    );
+
+    const table = within(screen.getByRole('table'));
+    const stockInput = table.getByLabelText('สต็อก — สี: แดง');
+    await userEvent.clear(stockInput);
+    await userEvent.type(stockInput, '1.5');
+
+    expect(stockInput).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'กรุณาระบุจำนวนสต็อกเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป',
+    );
+    expect(onStockInvalidChange).toHaveBeenCalledWith(true);
+    expect(onChange).not.toHaveBeenCalledWith(
+      expect.arrayContaining([expect.objectContaining({ id: 'v1', stockQuantity: 1.5 })]),
+    );
+  });
+
   it('does not commit a decimal stock value (iss-0081)', async () => {
     const onChange = vi.fn();
     render(<VariantItemsSpreadsheet items={items} onChange={onChange} />);

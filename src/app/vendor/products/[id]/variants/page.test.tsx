@@ -241,6 +241,23 @@ describe('ProductVariantsPage', () => {
     expect(table.getByDisplayValue('-10')).toBeInTheDocument();
   });
 
+  // iss-0081 — decimal stock on a row must warn and block save.
+  it('does not open the save dialog when a variant stock is a decimal', async () => {
+    renderWithQueryClient(<ProductVariantsPage />);
+
+    const table = within(screen.getByRole('table'));
+    const stockInput = table.getByLabelText('สต็อก — สี: แดง');
+    await userEvent.clear(stockInput);
+    await userEvent.type(stockInput, '1.5');
+
+    expect(screen.getByRole('button', { name: 'บันทึก SKU/สต็อก/ราคา' })).toBeDisabled();
+    expect(screen.getAllByText('กรุณาระบุจำนวนสต็อกเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป')).toHaveLength(1);
+    expect(
+      screen.queryByRole('heading', { name: 'ยืนยันการบันทึกตัวเลือกสินค้า' }),
+    ).not.toBeInTheDocument();
+    expect(mutateAsync).not.toHaveBeenCalled();
+  });
+
   it('Save opens impact dialog; Confirm syncs when unblocked', async () => {
     renderWithQueryClient(<ProductVariantsPage />);
 

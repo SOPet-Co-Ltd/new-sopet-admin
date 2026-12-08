@@ -19,8 +19,15 @@ export type VariantItem = VariantCombination;
 /** iss-0079 — vendor-facing copy when a variant sell price is 0 or negative. */
 export const VARIANT_SELL_PRICE_MESSAGE = 'ราคาต้องมากกว่า 0 บาท';
 
+/** iss-0081 — vendor-facing copy when stock is not a whole number. */
+export const INTEGER_STOCK_MESSAGE = 'กรุณาระบุจำนวนสต็อกเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป';
+
 export function isPositiveSellPrice(price: number): boolean {
   return Number.isFinite(price) && price > 0;
+}
+
+export function isIntegerStockDraft(raw: string): boolean {
+  return /^\d+$/.test(raw.trim());
 }
 
 export function parseVariantOptions(optionsJson?: string | null): Record<string, string> {

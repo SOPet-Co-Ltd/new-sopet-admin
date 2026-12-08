@@ -9,7 +9,7 @@ import { Card, CardBody, CardHeader, PageHeader } from '@/components/ui/card';
 import { useProduct } from '@/hooks/useProduct';
 import { useUpdateProductVariantStocks } from '@/hooks/useProductMutations';
 import { getErrorMessage } from '@/lib/api/errors';
-import { formatCombinationLabel, parseVariantOptions } from '@/lib/variants';
+import { formatCombinationLabel, INTEGER_STOCK_MESSAGE, parseVariantOptions } from '@/lib/variants';
 import { StockPageSkeleton } from './stock-page-skeleton';
 import { StockRow } from './stock-row';
 import { StockSummary } from './stock-summary';
@@ -92,7 +92,7 @@ export default function ProductStockPage() {
       const next = parseStockDraft(draft[row.id]);
       if (next === null) {
         setShowInvalid(true);
-        setSaveError('กรุณาระบุจำนวนสต็อกเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป');
+        setSaveError(INTEGER_STOCK_MESSAGE);
         return;
       }
       if (next !== row.originalStock) {

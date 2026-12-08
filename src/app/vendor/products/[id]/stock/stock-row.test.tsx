@@ -45,4 +45,21 @@ describe('StockRow', () => {
     );
     expect(screen.getByLabelText('จำนวนใหม่')).toHaveAttribute('aria-invalid', 'true');
   });
+
+  it('warns when the draft is a trailing decimal point (iss-0081)', () => {
+    render(
+      <StockRow
+        id="v1"
+        label="สี: แดง"
+        sku="SKU-1"
+        originalStock={10}
+        draftValue="4."
+        onChange={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'กรุณาระบุจำนวนสต็อกเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป',
+    );
+  });
 });
