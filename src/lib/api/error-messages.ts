@@ -89,6 +89,7 @@ export const ERROR_MESSAGES = {
   INVALID_PASSWORD: 'รหัสผ่านไม่ถูกต้อง',
   INVALID_PAYOUT_AMOUNT: 'จำนวนเงินโอนออกไม่ถูกต้อง',
   INVALID_PHONE: 'เบอร์โทรไม่ถูกต้อง',
+  DUPLICATE_PROMOTION: 'โค้ดโปรโมชันซ้ำในรายการ',
   INVALID_PROMOTION: 'โค้ดโปรโมชันไม่ถูกต้อง',
   INVALID_PROMOTION_DATE_RANGE: 'ช่วงวันที่โปรโมชันไม่ถูกต้อง',
   INVALID_RATING: 'คะแนนรีวิวไม่ถูกต้อง',
@@ -1301,6 +1302,11 @@ const ERROR_CATALOG_BASE: Array<{ code: ErrorMessageCode; message: string; group
   },
   { code: 'PROMOTION_SCOPE', message: ERROR_MESSAGES.PROMOTION_SCOPE, group: 'โปรโมชัน / แคมเปญ' },
   { code: 'PROMOTION_STORE', message: ERROR_MESSAGES.PROMOTION_STORE, group: 'โปรโมชัน / แคมเปญ' },
+  {
+    code: 'DUPLICATE_PROMOTION',
+    message: ERROR_MESSAGES.DUPLICATE_PROMOTION,
+    group: 'โปรโมชัน / แคมเปญ',
+  },
   {
     code: 'INVALID_PROMOTION_DATE_RANGE',
     message: ERROR_MESSAGES.INVALID_PROMOTION_DATE_RANGE,

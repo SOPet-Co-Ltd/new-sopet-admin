@@ -340,7 +340,16 @@ export function AdminOrderDetail({ record }: AdminOrderDetailProps) {
         <CardBody className="space-y-2.5">
           <MoneyRow label="ยอดสินค้า" amount={formatCurrency(order.subtotal)} />
           <MoneyRow label="ค่าจัดส่ง" amount={formatCurrency(order.shippingFee)} />
-          {order.discountAmount > 0 ? (
+          {order.promotionUsages && order.promotionUsages.length > 0 ? (
+            order.promotionUsages.map((usage) => (
+              <MoneyRow
+                key={usage.promotionId ?? usage.code}
+                label={`ส่วนลด (${usage.name})`}
+                amount={`-${formatCurrency(usage.discountAmount)}`}
+                tone="success"
+              />
+            ))
+          ) : order.discountAmount > 0 ? (
             <MoneyRow
               label="ส่วนลด"
               amount={`-${formatCurrency(order.discountAmount)}`}
