@@ -62,6 +62,12 @@ export const ERROR_MESSAGES = {
   HTTP_ERROR: 'ไม่สามารถดำเนินการได้ กรุณาลองใหม่อีกครั้ง',
   IMAGE_NOT_FOUND: 'ไม่พบรูปภาพ',
   IMAGE_TOO_LARGE: 'ไฟล์รูปภาพมีขนาดใหญ่เกินไป',
+  IMPORTED_CUSTOMER_NOT_FOUND: 'ไม่พบลูกค้านำเข้าของร้านนี้',
+  IMPORTED_ORDER_CONFLICT: 'มีออเดอร์นำเข้าที่ใช้หมายเลขภายนอกนี้แล้ว',
+  IMPORTED_ORDER_IN_USE: 'ออเดอร์นี้มีข้อมูลที่เชื่อมกับระบบจริง จึงลบผ่าน Vendor API ไม่ได้',
+  IMPORTED_ORDER_NOT_FOUND: 'ไม่พบออเดอร์นำเข้าของร้านนี้',
+  IMPORT_ITEM_UNRESOLVED: 'ไม่สามารถแมปสินค้า/SKU ของรายการออเดอร์นำเข้าได้',
+  INVALID_PLACED_AT: 'วันที่ placedAt ไม่ถูกต้อง',
   INSUFFICIENT_BALANCE: 'ยอดคงเหลือไม่เพียงพอ',
   INSUFFICIENT_STOCK: 'สินค้าไม่เพียงพอในสต็อก',
   INTERNAL_SERVER_ERROR: 'เกิดข้อผิดพลาดภายในระบบ กรุณาลองใหม่อีกครั้ง',
@@ -89,6 +95,7 @@ export const ERROR_MESSAGES = {
   INVALID_PASSWORD: 'รหัสผ่านไม่ถูกต้อง',
   INVALID_PAYOUT_AMOUNT: 'จำนวนเงินโอนออกไม่ถูกต้อง',
   INVALID_PHONE: 'เบอร์โทรไม่ถูกต้อง',
+  DUPLICATE_PROMOTION: 'โค้ดโปรโมชันซ้ำในรายการ',
   INVALID_PROMOTION: 'โค้ดโปรโมชันไม่ถูกต้อง',
   INVALID_PROMOTION_DATE_RANGE: 'ช่วงวันที่โปรโมชันไม่ถูกต้อง',
   INVALID_RATING: 'คะแนนรีวิวไม่ถูกต้อง',
@@ -185,6 +192,7 @@ export const ERROR_MESSAGES = {
   RENDER_ERROR: 'เกิดข้อผิดพลาดในการแสดงผล กรุณาลองใหม่อีกครั้ง',
   REVIEW_ALREADY_EXISTS: 'มีรีวิวสำหรับรายการนี้อยู่แล้ว',
   REVIEW_NOT_APPROVED: 'รีวิวยังไม่ได้รับการอนุมัติ',
+  REVIEW_NOT_DELETABLE: 'ลบได้เฉพาะรีวิวที่นำเข้าผ่าน Vendor API',
   REVIEW_NOT_FOUND: 'ไม่พบรีวิว',
   REVIEW_REPLY_ALREADY_EXISTS: 'มีการตอบรีวิวนี้อยู่แล้ว',
   REVIEW_REPLY_BODY_EMPTY: 'ข้อความตอบรีวิวว่างเปล่า',
@@ -428,6 +436,41 @@ export const ERROR_CATALOG_DOCS: Partial<Record<ErrorMessageCode, ErrorCatalogDo
     why: 'คีย์ API ไม่ถูกต้องหรือถูกเพิกถอน',
     possibleIssue: 'คัดลอกคีย์ผิด หรือสร้างคีย์ใหม่แล้วใช้คีย์เก่า',
     howToFix: 'สร้าง/คัดลอกคีย์ API ใหม่จากหน้าตั้งค่าแล้วอัปเดตการเรียก API',
+  },
+  IMPORTED_CUSTOMER_NOT_FOUND: {
+    why: 'อ้างถึงลูกค้านำเข้าที่ไม่อยู่ในขอบเขตร้านนี้',
+    possibleIssue: 'customerId ผิด หรือลูกค้าถูกนำเข้าจากร้านอื่น',
+    howToFix: 'สร้างลูกค้าผ่าน POST /imported-customers แล้วใช้ id จาก response',
+  },
+  IMPORTED_ORDER_NOT_FOUND: {
+    why: 'ไม่พบออเดอร์นำเข้าที่ระบุสำหรับร้านนี้',
+    possibleIssue: 'orderId ผิด เป็นออเดอร์แพลตฟอร์มจริง หรือไม่ใช่ source=vendor_import',
+    howToFix: 'ดึงรายการจาก GET /imported-orders แล้วใช้ id จาก response',
+  },
+  IMPORTED_ORDER_CONFLICT: {
+    why: 'externalOrderNumber ซ้ำกับออเดอร์นำเข้าที่มีอยู่แล้วในร้าน',
+    possibleIssue: 'นำเข้าซ้ำ หรือ PATCH เปลี่ยนหมายเลขให้ชนกับออเดอร์อื่น',
+    howToFix: 'ใช้หมายเลขภายนอกใหม่ หรือ DELETE ออเดอร์นำเข้าเดิมแล้ว POST ใหม่',
+  },
+  IMPORTED_ORDER_IN_USE: {
+    why: 'ออเดอร์มีเรคคอร์ดที่เชื่อมกับระบบขายจริง จึงลบไม่ได้',
+    possibleIssue: 'ออเดอร์ไม่ใช่ import ล้วน หรือมี payment/payout/dispute แนบอยู่',
+    howToFix: 'ติดต่อทีมแพลตฟอร์มหากต้องลบข้อมูลที่เชื่อมกับออเดอร์จริง',
+  },
+  IMPORT_ITEM_UNRESOLVED: {
+    why: 'รายการออเดอร์นำเข้าไม่มี productId หรือ sku ที่แมปกับสินค้าในร้านได้',
+    possibleIssue: 'SKU ผิด สินค้าถูกลบ หรือไม่มี productId',
+    howToFix: 'ระบุ productId หรือ sku ที่ตรงกับสินค้าในร้านนี้',
+  },
+  INVALID_PLACED_AT: {
+    why: 'placedAt ไม่ใช่วันที่ ISO ที่อ่านได้',
+    possibleIssue: 'รูปแบบวันที่ผิดหรือค่าว่าง',
+    howToFix: 'ใช้ ISO 8601 เช่น 2025-06-01T10:00:00.000Z',
+  },
+  REVIEW_NOT_DELETABLE: {
+    why: 'พยายามลบรีวิวที่ไม่ใช่การนำเข้าผ่าน Vendor API',
+    possibleIssue: 'รีวิวจากลูกค้าจริงมี source=customer',
+    howToFix: 'ใช้ DELETE เฉพาะรีวิวที่นำเข้า (filter GET /reviews?source=vendor_import)',
   },
   API_KEY_NOT_FOUND: {
     why: 'ไม่พบคีย์ API ที่ระบุ',
@@ -1302,6 +1345,11 @@ const ERROR_CATALOG_BASE: Array<{ code: ErrorMessageCode; message: string; group
   { code: 'PROMOTION_SCOPE', message: ERROR_MESSAGES.PROMOTION_SCOPE, group: 'โปรโมชัน / แคมเปญ' },
   { code: 'PROMOTION_STORE', message: ERROR_MESSAGES.PROMOTION_STORE, group: 'โปรโมชัน / แคมเปญ' },
   {
+    code: 'DUPLICATE_PROMOTION',
+    message: ERROR_MESSAGES.DUPLICATE_PROMOTION,
+    group: 'โปรโมชัน / แคมเปญ',
+  },
+  {
     code: 'INVALID_PROMOTION_DATE_RANGE',
     message: ERROR_MESSAGES.INVALID_PROMOTION_DATE_RANGE,
     group: 'โปรโมชัน / แคมเปญ',
@@ -1731,6 +1779,36 @@ const ERROR_CATALOG_BASE: Array<{ code: ErrorMessageCode; message: string; group
     group: 'บัญชี / ร้าน / ทีม',
   },
   {
+    code: 'IMPORTED_CUSTOMER_NOT_FOUND',
+    message: ERROR_MESSAGES.IMPORTED_CUSTOMER_NOT_FOUND,
+    group: 'บัญชี / ร้าน / ทีม',
+  },
+  {
+    code: 'IMPORTED_ORDER_NOT_FOUND',
+    message: ERROR_MESSAGES.IMPORTED_ORDER_NOT_FOUND,
+    group: 'บัญชี / ร้าน / ทีม',
+  },
+  {
+    code: 'IMPORTED_ORDER_CONFLICT',
+    message: ERROR_MESSAGES.IMPORTED_ORDER_CONFLICT,
+    group: 'บัญชี / ร้าน / ทีม',
+  },
+  {
+    code: 'IMPORTED_ORDER_IN_USE',
+    message: ERROR_MESSAGES.IMPORTED_ORDER_IN_USE,
+    group: 'บัญชี / ร้าน / ทีม',
+  },
+  {
+    code: 'IMPORT_ITEM_UNRESOLVED',
+    message: ERROR_MESSAGES.IMPORT_ITEM_UNRESOLVED,
+    group: 'บัญชี / ร้าน / ทีม',
+  },
+  {
+    code: 'INVALID_PLACED_AT',
+    message: ERROR_MESSAGES.INVALID_PLACED_AT,
+    group: 'บัญชี / ร้าน / ทีม',
+  },
+  {
     code: 'EMAIL_TEMPLATE_NOT_FOUND',
     message: ERROR_MESSAGES.EMAIL_TEMPLATE_NOT_FOUND,
     group: 'อีเมล CMS / รีวิว',
@@ -1768,6 +1846,11 @@ const ERROR_CATALOG_BASE: Array<{ code: ErrorMessageCode; message: string; group
   {
     code: 'REVIEW_NOT_FOUND',
     message: ERROR_MESSAGES.REVIEW_NOT_FOUND,
+    group: 'อีเมล CMS / รีวิว',
+  },
+  {
+    code: 'REVIEW_NOT_DELETABLE',
+    message: ERROR_MESSAGES.REVIEW_NOT_DELETABLE,
     group: 'อีเมล CMS / รีวิว',
   },
   {
