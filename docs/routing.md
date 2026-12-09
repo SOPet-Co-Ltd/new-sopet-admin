@@ -84,7 +84,9 @@ Post-login / unauthorized-vendor-away dashboard for admins is `/admin/stores` (`
 | `/vendor/promotions/[id]/edit`   | Edit promotion                                                             |
 | `/vendor/team`                   | Team (owners only in nav)                                                  |
 | `/vendor/api`                    | API keys                                                                   |
-| `/vendor/api/docs`               | External vendor REST API documentation                                     |
+| `/vendor/api/docs`               | Vendor REST API reference (products, orders, webhooks, import, reviews)    |
+| `/vendor/api/llms.txt`           | Machine-readable Vendor API summary (English)                              |
+| `/vendor/errors-message`         | Thai error-code catalog (incl. Vendor REST)                                |
 | `/vendor/settings`               | Store settings                                                             |
 | `/vendor/notifications`          | Notifications                                                              |
 | `/vendor/help`                   | Redirect → `/guide/vendor` (public guidebook)                              |
