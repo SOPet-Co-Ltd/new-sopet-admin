@@ -3694,8 +3694,11 @@ export type UpdateOrderShippingAddressAsAdminInput = {
 };
 
 export type UpdateOrderStatusInput = {
+  fulfillmentProvider?: InputMaybe<Scalars['String']['input']>;
   orderId: Scalars['String']['input'];
   status: Scalars['String']['input'];
+  trackingNumber?: InputMaybe<Scalars['String']['input']>;
+  trackingUrl?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type UpdatePetTypeInput = {

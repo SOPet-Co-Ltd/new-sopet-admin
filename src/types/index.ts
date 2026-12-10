@@ -322,6 +322,9 @@ export interface RefreshResult {
 export interface UpdateOrderStatusInput {
   orderId: string;
   status: string;
+  trackingNumber?: string;
+  fulfillmentProvider?: string;
+  trackingUrl?: string | null;
 }
 
 export interface UpdateOrderShippingAddressAsAdminInput {
