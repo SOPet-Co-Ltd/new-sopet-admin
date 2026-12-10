@@ -26,6 +26,7 @@ import {
   useUpdateAdminOrderShippingAddress,
   useUpdateAdminOrderStatus,
 } from '@/hooks/useAdminOrders';
+import { useShippingProviders } from '@/hooks/useShipping';
 import { getErrorMessage, isApiError } from '@/lib/api/errors';
 import { ORDER_STATUSES } from '@/lib/config';
 import { labelOrderStatus, labelPaymentMethod } from '@/lib/i18n/th';
@@ -97,9 +98,17 @@ function AdminOrderStatusEditForm({
   onSelectOpenChange: (open: boolean) => void;
 }) {
   const updateMutation = useUpdateAdminOrderStatus();
+  const { data: providers = [] } = useShippingProviders(true);
   const [status, setStatus] = useState(currentStatus);
+  const [fulfillmentProvider, setFulfillmentProvider] = useState('');
+  const [trackingNumber, setTrackingNumber] = useState('');
+  const [trackingUrl, setTrackingUrl] = useState('');
   const [confirmManualRefund, setConfirmManualRefund] = useState(false);
   const [bankTransferNotice, setBankTransferNotice] = useState(false);
+  const requiresShipment = status === 'shipped';
+  const canSubmitShipment =
+    !requiresShipment ||
+    (fulfillmentProvider.trim().length > 0 && trackingNumber.trim().length > 0);
   const showBankTransferLink =
     bankTransferNotice ||
     (updateMutation.isError &&
@@ -108,7 +117,17 @@ function AdminOrderStatusEditForm({
 
   async function saveStatus() {
     try {
-      await updateMutation.mutateAsync({ orderId, status });
+      await updateMutation.mutateAsync({
+        orderId,
+        status,
+        ...(requiresShipment
+          ? {
+              fulfillmentProvider: fulfillmentProvider.trim(),
+              trackingNumber: trackingNumber.trim(),
+              trackingUrl: trackingUrl.trim() || null,
+            }
+          : {}),
+      });
       onClose();
     } catch {
       setConfirmManualRefund(false);
@@ -179,6 +198,62 @@ function AdminOrderStatusEditForm({
             </SelectContent>
           </Select>
         </div>
+        {requiresShipment ? (
+          <div className="space-y-3 rounded-lg border border-border bg-surface/50 p-3">
+            <div>
+              <Label htmlFor="admin-ship-provider" required>
+                ผู้ให้บริการขนส่ง
+              </Label>
+              <Select value={fulfillmentProvider} onValueChange={setFulfillmentProvider}>
+                <SelectTrigger
+                  id="admin-ship-provider"
+                  className="mt-1.5"
+                  aria-label="ผู้ให้บริการขนส่ง"
+                >
+                  <SelectValue placeholder="เลือกผู้ให้บริการขนส่ง" />
+                </SelectTrigger>
+                <SelectContent position="popper">
+                  {providers.map((provider) => (
+                    <SelectItem key={provider.id} value={provider.name}>
+                      {provider.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {providers.length === 0 ? (
+                <p className="mt-1 text-xs text-muted">
+                  ยังไม่มีผู้ให้บริการขนส่งในระบบ กรุณาเพิ่มที่เมนูจัดการขนส่ง
+                </p>
+              ) : null}
+            </div>
+            <div>
+              <Label htmlFor="admin-ship-tracking" required>
+                เลขพัสดุ
+              </Label>
+              <Input
+                id="admin-ship-tracking"
+                className="mt-1.5"
+                type="text"
+                placeholder="เช่น TH123456789"
+                value={trackingNumber}
+                onChange={(event) => setTrackingNumber(event.target.value)}
+                autoComplete="off"
+              />
+            </div>
+            <div>
+              <Label htmlFor="admin-ship-url">ลิงก์ติดตาม (ไม่บังคับ)</Label>
+              <Input
+                id="admin-ship-url"
+                className="mt-1.5"
+                type="url"
+                inputMode="url"
+                placeholder="https://track.example.com/..."
+                value={trackingUrl}
+                onChange={(event) => setTrackingUrl(event.target.value)}
+              />
+            </div>
+          </div>
+        ) : null}
         {showBankTransferLink ? (
           <p className="text-sm text-danger" role="alert">
             กรุณายืนยันการโอนเงินผ่านขั้นตอนที่กำหนด{' '}
@@ -198,7 +273,7 @@ function AdminOrderStatusEditForm({
         </Button>
         <Button
           type="button"
-          disabled={updateMutation.isPending || status === currentStatus}
+          disabled={updateMutation.isPending || status === currentStatus || !canSubmitShipment}
           aria-busy={updateMutation.isPending}
           onClick={() => void handleSave()}
         >
