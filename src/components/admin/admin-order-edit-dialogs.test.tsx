@@ -14,6 +14,12 @@ Element.prototype.scrollIntoView = vi.fn();
 const mutateStatus = vi.fn();
 const mutateShipping = vi.fn();
 
+vi.mock('@/hooks/useShipping', () => ({
+  useShippingProviders: () => ({
+    data: [{ id: 'prov-1', name: 'Kerry Express', isActive: true }],
+  }),
+}));
+
 vi.mock('@/hooks/useAdminOrders', () => ({
   useUpdateAdminOrderStatus: () => ({
     mutateAsync: mutateStatus,
@@ -81,11 +87,48 @@ describe('AdminOrder edit dialogs', () => {
 
     await user.click(screen.getByRole('combobox', { name: 'สถานะ' }));
     expect(screen.queryByRole('option', { name: 'พักการดำเนินการ' })).not.toBeInTheDocument();
-    await user.click(await screen.findByRole('option', { name: 'จัดส่งแล้ว' }));
+    await user.click(await screen.findByRole('option', { name: 'กำลังดำเนินการ' }));
     await user.click(screen.getByRole('button', { name: 'บันทึก' }));
 
     await waitFor(() => {
-      expect(mutateStatus).toHaveBeenCalledWith({ orderId: 'order-1', status: 'shipped' });
+      expect(mutateStatus).toHaveBeenCalledWith({ orderId: 'order-1', status: 'processing' });
+    });
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it('requires tracking and carrier when saving shipped status', async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    wrap(
+      <AdminOrderStatusEditDialog
+        open
+        onOpenChange={onOpenChange}
+        orderId="order-1"
+        currentStatus="paid"
+      />,
+    );
+
+    await user.click(screen.getByRole('combobox', { name: 'สถานะ' }));
+    await user.click(await screen.findByRole('option', { name: 'จัดส่งแล้ว' }));
+
+    const saveButton = screen.getByRole('button', { name: 'บันทึก' });
+    expect(saveButton).toBeDisabled();
+
+    await user.click(screen.getByRole('combobox', { name: 'ผู้ให้บริการขนส่ง' }));
+    await user.click(await screen.findByRole('option', { name: 'Kerry Express' }));
+    await user.type(screen.getByPlaceholderText('เช่น TH123456789'), 'TH123456');
+
+    expect(saveButton).not.toBeDisabled();
+    await user.click(saveButton);
+
+    await waitFor(() => {
+      expect(mutateStatus).toHaveBeenCalledWith({
+        orderId: 'order-1',
+        status: 'shipped',
+        fulfillmentProvider: 'Kerry Express',
+        trackingNumber: 'TH123456',
+        trackingUrl: null,
+      });
     });
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
