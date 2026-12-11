@@ -43,6 +43,9 @@ describe('MarketingSegmentForm', () => {
       );
     });
     expect(screen.getByText('3 คน')).toBeInTheDocument();
+    expect(
+      screen.getByText('ลูกค้าและผู้เยี่ยมชมที่มีอีเมลรับข่าวสารอัตโนมัติ จนกว่าจะยกเลิก'),
+    ).toBeInTheDocument();
   });
 
   it('keeps paid and never-ordered rules from both being on', async () => {

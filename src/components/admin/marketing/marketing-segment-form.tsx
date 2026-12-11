@@ -278,7 +278,9 @@ export function MarketingSegmentForm({
 
         <aside className="rounded-xl border border-border bg-card p-4 shadow-[var(--shadow-card)]">
           <h2 className="text-sm font-semibold text-ink">ผู้รับที่มีสิทธิ์</h2>
-          <p className="mt-1 text-xs text-muted-foreground">เฉพาะผู้สมัครรับข่าวสารที่มีอีเมล</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            ลูกค้าและผู้เยี่ยมชมที่มีอีเมลรับข่าวสารอัตโนมัติ จนกว่าจะยกเลิก
+          </p>
           <p className="mt-3 text-lg font-semibold tabular-nums">
             {previewLoading ? 'กำลังคำนวณ…' : `${preview?.total ?? 0} คน`}
           </p>
