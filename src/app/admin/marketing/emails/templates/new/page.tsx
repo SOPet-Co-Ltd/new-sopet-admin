@@ -6,7 +6,7 @@ import { MarketingTemplateForm } from '@/components/admin/marketing/marketing-te
 import { useCreateMarketingTemplate } from '@/hooks/useMarketingEmail';
 
 const DEFAULT_BODY = `<p>สวัสดี {{customerName}},</p>
-<p>โปรโมชันพิเศษจาก Sopet — ช้อปสินค้าสำหรับสัตว์เลี้ยงได้ที่ <a href="https://sopet.co.th">sopet.co.th</a></p>`;
+<p>โปรโมชันพิเศษจาก Sopet — ช้อปสินค้าสำหรับสัตว์เลี้ยงได้ที่ <a href="https://sopet.org">sopet.org</a></p>`;
 
 export default function NewMarketingTemplatePage() {
   const router = useRouter();

@@ -14,7 +14,7 @@ import {
 describe('loginSchema', () => {
   it('accepts valid credentials', () => {
     const result = loginSchema.safeParse({
-      email: 'admin@sopet.com',
+      email: 'admin@sopet.org',
       password: 'secret',
     });
     expect(result.success).toBe(true);
