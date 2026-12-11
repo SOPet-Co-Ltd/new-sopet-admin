@@ -350,7 +350,8 @@ export function MarketingCampaignForm({
               statusBadge={statusBadge}
             />
             <p className="text-xs text-muted-foreground">
-              ผู้รับที่มีสิทธิ์ต้องสมัครรับข่าวสารและมีอีเมล — ระบบจะแนบลิงก์ยกเลิกอัตโนมัติตอนส่ง
+              ลูกค้าและผู้เยี่ยมชมที่มีอีเมลรับข่าวสารอัตโนมัติจนกว่าจะยกเลิก —
+              ระบบจะแนบลิงก์ยกเลิกตอนส่ง
             </p>
           </div>
 
@@ -525,7 +526,7 @@ export function MarketingCampaignForm({
 
           <AsideSection title="กลุ่มผู้รับ">
             <p className="mb-3 text-xs text-muted-foreground">
-              เฉพาะผู้สมัครรับข่าวสารที่มีอีเมล ·{' '}
+              ลูกค้าและผู้เยี่ยมชมที่มีอีเมลรับข่าวสารอัตโนมัติ จนกว่าจะยกเลิก ·{' '}
               <Link href="/admin/marketing/emails/segments" className="text-brand hover:underline">
                 จัดการกลุ่มลูกค้า
               </Link>
