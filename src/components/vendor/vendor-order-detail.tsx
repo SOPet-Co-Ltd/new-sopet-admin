@@ -131,6 +131,11 @@ export function VendorOrderDetail({ order, storeId }: VendorOrderDetailProps) {
   const storeShipping = getStoreShipping(order, storeId);
   const storeSubtotal = sumItemSubtotals(storeItems);
   const storeDiscount = getStoreDiscountAmount(order, storeId);
+  const storePromotionUsages =
+    order.promotionUsages?.filter(
+      (usage) =>
+        usage.scope === 'STORE' && (!storeId || !usage.storeId || usage.storeId === storeId),
+    ) ?? [];
   const storeTotal = getStoreOrderTotal(order, storeId);
   const customerPhone = getOrderCustomerPhone(order);
   const customerEmail = getOrderCustomerEmail(order);
@@ -303,7 +308,17 @@ export function VendorOrderDetail({ order, storeId }: VendorOrderDetailProps) {
           {storeShipping ? (
             <MoneyRow label="ค่าจัดส่ง" amount={formatCurrency(storeShipping.shippingFee)} />
           ) : null}
-          {storeDiscount > 0 ? (
+          {order.promotionApplications &&
+          order.promotionApplications.length > 0 ? null : storePromotionUsages.length > 0 ? (
+            storePromotionUsages.map((usage) => (
+              <MoneyRow
+                key={usage.promotionId ?? usage.code}
+                label={`ส่วนลด (${usage.name ?? usage.code})`}
+                amount={`-${formatCurrency(usage.discountAmount)}`}
+                tone="success"
+              />
+            ))
+          ) : storeDiscount > 0 ? (
             <MoneyRow label="ส่วนลด" amount={`-${formatCurrency(storeDiscount)}`} tone="success" />
           ) : null}
           <PromotionApplicationRows applications={order.promotionApplications} />

@@ -78,6 +78,14 @@ type GqlOrder = {
   subtotal: number;
   shippingFee: number;
   discountAmount: number;
+  promotionUsages?: Array<{
+    promotionId: string;
+    code: string;
+    name: string;
+    scope: string;
+    storeId?: string | null;
+    discountAmount: number;
+  }> | null;
   viewerStoreDiscountAmount?: number | null;
   promotionApplications?: Array<{
     code: string;
@@ -129,6 +137,7 @@ export function mapOrder(order: GqlOrder): Order {
     subtotal: order.subtotal,
     shippingFee: order.shippingFee,
     discountAmount: order.discountAmount,
+    promotionUsages: order.promotionUsages ?? undefined,
     viewerStoreDiscountAmount: order.viewerStoreDiscountAmount ?? undefined,
     promotionApplications:
       order.promotionApplications?.map((application) => ({

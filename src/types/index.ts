@@ -292,6 +292,14 @@ export interface Order {
   subtotal: number;
   shippingFee: number;
   discountAmount: number;
+  promotionUsages?: Array<{
+    promotionId: string;
+    code: string;
+    name: string;
+    scope: string;
+    storeId?: string | null;
+    discountAmount: number;
+  }>;
   /** Set on vendor order detail when backend computed per-store discount attribution. */
   viewerStoreDiscountAmount?: number | null;
   promotionApplications?: OrderPromotionApplication[];
@@ -324,6 +332,9 @@ export interface RefreshResult {
 export interface UpdateOrderStatusInput {
   orderId: string;
   status: string;
+  trackingNumber?: string;
+  fulfillmentProvider?: string;
+  trackingUrl?: string | null;
 }
 
 export interface UpdateOrderShippingAddressAsAdminInput {

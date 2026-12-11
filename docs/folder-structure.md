@@ -106,7 +106,7 @@ Exceptions and related entry points:
 | `providers.tsx`                         | `ApolloProvider` + `QueryProvider` + toast + auth-failure handler |
 | `config.ts`                             | GraphQL / API URLs, cookie name constants, shared enums           |
 
-**`lib/api/` exception:** Vendor product import REST (`POST /api/v1/stores/:storeId/products`) is documented at `/vendor/api/docs` for external clients. Admin UI does not call it from `lib/api/`.
+**`lib/api/` exception:** Vendor REST is for external clients (API keys); full endpoint list in `/vendor/api/docs`. Admin UI uses GraphQL via `lib/api/`, not vendor REST.
 
 ### Domain helpers (no GraphQL network)
 

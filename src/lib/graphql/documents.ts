@@ -207,6 +207,14 @@ export const VENDOR_ORDER_QUERY = gql`
       guestPhone
       guestName
       guestEmail
+      promotionUsages {
+        promotionId
+        code
+        name
+        scope
+        storeId
+        discountAmount
+      }
       items {
         id
         storeId
@@ -249,6 +257,14 @@ const ADMIN_ORDER_FIELDS = `
     shippingFee
     discountAmount
     promotionApplications {
+      code
+      name
+      scope
+      storeId
+      discountAmount
+    }
+    promotionUsages {
+      promotionId
       code
       name
       scope
