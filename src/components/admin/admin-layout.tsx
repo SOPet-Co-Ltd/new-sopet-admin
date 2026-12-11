@@ -105,6 +105,7 @@ export function buildAdminNavSections({
           badge: pendingTaxonomyCount,
         },
         { href: '/admin/shipping', label: 'การจัดส่ง', icon: HiTruck },
+        { href: '/admin/marketing/emails', label: 'อีเมลการตลาด', icon: HiEnvelope },
       ],
     },
     {

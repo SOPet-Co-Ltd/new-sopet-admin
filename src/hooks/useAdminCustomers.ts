@@ -22,10 +22,11 @@ import type {
   UpdateCustomerAsAdminInput,
 } from '@/types';
 
-export function useAdminCustomers(params: CustomersQueryParams) {
+export function useAdminCustomers(params: CustomersQueryParams, options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: queryKeys.adminCustomers.list(params),
     queryFn: () => getAdminCustomers(params),
+    enabled: options?.enabled ?? true,
   });
 }
 
