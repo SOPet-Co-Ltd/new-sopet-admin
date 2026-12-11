@@ -4,7 +4,7 @@ export const MARKETING_PLACEHOLDER_NAMES = ['customerName', 'unsubscribeUrl'] as
 
 export const SAMPLE_MARKETING_PREVIEW_VARS = {
   customerName: 'คุณสมชาย',
-  unsubscribeUrl: 'https://sopet.co.th/unsubscribe?token=sample',
+  unsubscribeUrl: 'https://sopet.org/unsubscribe?token=sample',
 } as const;
 
 function escapeHtml(value: string): string {
