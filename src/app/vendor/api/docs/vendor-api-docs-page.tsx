@@ -879,8 +879,71 @@ curl -X DELETE "${apiBaseUrl}/api/v1/stores/${exampleStoreId}/reviews/{reviewId}
             <pre className="mt-2 overflow-x-auto rounded-lg border border-border bg-surface p-4 font-mono text-xs text-ink whitespace-pre-wrap">
               {`POST/GET /api/v1/stores/{storeId}/imported-customers
 POST/GET /api/v1/stores/{storeId}/imported-customers/{id}/addresses
-POST/GET /api/v1/stores/{storeId}/imported-orders`}
+POST/GET  /api/v1/stores/{storeId}/imported-orders
+PATCH     /api/v1/stores/{storeId}/imported-orders/{orderId}
+DELETE    /api/v1/stores/{storeId}/imported-orders/{orderId}  → 204`}
             </pre>
+          </div>
+          <p className="text-muted">
+            PATCH แก้ <code className="font-mono text-ink">notes</code>,{' '}
+            <code className="font-mono text-ink">shippingFee</code>,{' '}
+            <code className="font-mono text-ink">placedAt</code>,{' '}
+            <code className="font-mono text-ink">customerId</code> (หรือ{' '}
+            <code className="font-mono text-ink">null</code>),{' '}
+            <code className="font-mono text-ink">externalOrderNumber</code>, หรือแทนที่{' '}
+            <code className="font-mono text-ink">items[]</code> — เฉพาะออเดอร์{' '}
+            <code className="font-mono text-ink">source=vendor_import</code>. DELETE ลบออเดอร์นำเข้า
+            (รีวิวไม่ถูกลบ แค่ตัด <code className="font-mono text-ink">orderId</code>)
+          </p>
+          <div>
+            <p className="mb-2 font-medium text-ink">
+              PATCH body (อย่างน้อยหนึ่งฟิลด์ — โครงสร้างเดียวกับ POST)
+            </p>
+            <div className="overflow-x-auto rounded-lg border border-border">
+              <table className="w-full min-w-[480px] text-left text-sm">
+                <thead>
+                  <tr className="border-b border-border bg-surface text-muted">
+                    <th className="px-4 py-2 font-medium">ฟิลด์</th>
+                    <th className="px-4 py-2 font-medium">ประเภท</th>
+                    <th className="px-4 py-2 font-medium">คำอธิบาย</th>
+                  </tr>
+                </thead>
+                <tbody className="text-muted">
+                  <tr className="border-b border-border/60">
+                    <td className="px-4 py-2 font-mono text-ink">externalOrderNumber</td>
+                    <td className="px-4 py-2">string</td>
+                    <td className="px-4 py-2">เปลี่ยนหมายเลข ERP (สร้าง orderNumber ใหม่)</td>
+                  </tr>
+                  <tr className="border-b border-border/60">
+                    <td className="px-4 py-2 font-mono text-ink">placedAt</td>
+                    <td className="px-4 py-2">ISO date</td>
+                    <td className="px-4 py-2">วันที่สั่งซื้อ/ส่งมอบในอดีต (อัปเดต paidAt ด้วย)</td>
+                  </tr>
+                  <tr className="border-b border-border/60">
+                    <td className="px-4 py-2 font-mono text-ink">customerId</td>
+                    <td className="px-4 py-2">uuid | null</td>
+                    <td className="px-4 py-2">ลูกค้านำเข้าของร้าน หรือ null เพื่อล้าง</td>
+                  </tr>
+                  <tr className="border-b border-border/60">
+                    <td className="px-4 py-2 font-mono text-ink">shippingFee</td>
+                    <td className="px-4 py-2">number</td>
+                    <td className="px-4 py-2">ค่าจัดส่ง (คำนวณ total ใหม่)</td>
+                  </tr>
+                  <tr className="border-b border-border/60">
+                    <td className="px-4 py-2 font-mono text-ink">notes</td>
+                    <td className="px-4 py-2">string</td>
+                    <td className="px-4 py-2">หมายเหตุออเดอร์</td>
+                  </tr>
+                  <tr>
+                    <td className="px-4 py-2 font-mono text-ink">items</td>
+                    <td className="px-4 py-2">array</td>
+                    <td className="px-4 py-2">
+                      แทนที่รายการทั้งหมด (productName, quantity, unitPrice, productId?/sku?)
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
           <p className="text-muted">
             สินค้าใน GET/list มี <code className="font-mono text-ink">soldCount</code>{' '}
@@ -900,7 +963,15 @@ POST/GET /api/v1/stores/{storeId}/imported-orders`}
 curl -X POST "${apiBaseUrl}/api/v1/stores/${exampleStoreId}/imported-orders" \\
   -H "Authorization: Bearer sopet_sk_xxxxxxxx" \\
   -H "Content-Type: application/json" \\
-  -d '{"externalOrderNumber":"OLD-ORD-1001","placedAt":"2025-06-01T10:00:00.000Z","items":[{"productId":"{productId}","productName":"อาหารแมว","quantity":2,"unitPrice":499}]}'`}
+  -d '{"externalOrderNumber":"OLD-ORD-1001","placedAt":"2025-06-01T10:00:00.000Z","items":[{"productId":"{productId}","productName":"อาหารแมว","quantity":2,"unitPrice":499}]}'
+
+curl -X PATCH "${apiBaseUrl}/api/v1/stores/${exampleStoreId}/imported-orders/{orderId}" \\
+  -H "Authorization: Bearer sopet_sk_xxxxxxxx" \\
+  -H "Content-Type: application/json" \\
+  -d '{"notes":"แก้หมายเหตุหลังตรวจ"}'
+
+curl -X DELETE "${apiBaseUrl}/api/v1/stores/${exampleStoreId}/imported-orders/{orderId}" \\
+  -H "Authorization: Bearer sopet_sk_xxxxxxxx"`}
             </pre>
           </div>
         </CardBody>
@@ -1241,6 +1312,11 @@ curl -X POST "${apiBaseUrl}/api/v1/stores/${exampleStoreId}/imported-orders" \\
                   <td className="px-4 py-2">ร้านค้ายังไม่ได้รับการอนุมัติหรือถูกระงับ</td>
                 </tr>
                 <tr className="border-b border-border/60">
+                  <td className="px-4 py-2">403</td>
+                  <td className="px-4 py-2 font-mono text-ink">REVIEW_NOT_DELETABLE</td>
+                  <td className="px-4 py-2">ลบได้เฉพาะรีวิวที่นำเข้า (vendor_import)</td>
+                </tr>
+                <tr className="border-b border-border/60">
                   <td className="px-4 py-2">400</td>
                   <td className="px-4 py-2 font-mono text-ink">VALIDATION_ERROR</td>
                   <td className="px-4 py-2">ข้อมูล request ไม่ผ่านการตรวจสอบ</td>
@@ -1319,6 +1395,41 @@ curl -X POST "${apiBaseUrl}/api/v1/stores/${exampleStoreId}/imported-orders" \\
                   <td className="px-4 py-2">404</td>
                   <td className="px-4 py-2 font-mono text-ink">ORDER_NOT_FOUND</td>
                   <td className="px-4 py-2">ไม่พบออเดอร์</td>
+                </tr>
+                <tr className="border-b border-border/60">
+                  <td className="px-4 py-2">404</td>
+                  <td className="px-4 py-2 font-mono text-ink">REVIEW_NOT_FOUND</td>
+                  <td className="px-4 py-2">ไม่พบรีวิวในร้านนี้</td>
+                </tr>
+                <tr className="border-b border-border/60">
+                  <td className="px-4 py-2">404</td>
+                  <td className="px-4 py-2 font-mono text-ink">IMPORTED_CUSTOMER_NOT_FOUND</td>
+                  <td className="px-4 py-2">ไม่พบลูกค้านำเข้าของร้านนี้</td>
+                </tr>
+                <tr className="border-b border-border/60">
+                  <td className="px-4 py-2">404</td>
+                  <td className="px-4 py-2 font-mono text-ink">IMPORTED_ORDER_NOT_FOUND</td>
+                  <td className="px-4 py-2">ไม่พบออเดอร์นำเข้า (vendor_import) ของร้านนี้</td>
+                </tr>
+                <tr className="border-b border-border/60">
+                  <td className="px-4 py-2">409</td>
+                  <td className="px-4 py-2 font-mono text-ink">IMPORTED_ORDER_CONFLICT</td>
+                  <td className="px-4 py-2">externalOrderNumber ซ้ำกับออเดอร์นำเข้าที่มีอยู่</td>
+                </tr>
+                <tr className="border-b border-border/60">
+                  <td className="px-4 py-2">409</td>
+                  <td className="px-4 py-2 font-mono text-ink">IMPORTED_ORDER_IN_USE</td>
+                  <td className="px-4 py-2">ออเดอร์มีข้อมูลระบบจริงแนบอยู่ จึงลบไม่ได้</td>
+                </tr>
+                <tr className="border-b border-border/60">
+                  <td className="px-4 py-2">400</td>
+                  <td className="px-4 py-2 font-mono text-ink">IMPORT_ITEM_UNRESOLVED</td>
+                  <td className="px-4 py-2">แมป productId/sku ของรายการนำเข้าไม่ได้</td>
+                </tr>
+                <tr className="border-b border-border/60">
+                  <td className="px-4 py-2">400</td>
+                  <td className="px-4 py-2 font-mono text-ink">INVALID_PLACED_AT</td>
+                  <td className="px-4 py-2">placedAt ไม่ใช่วันที่ ISO ที่ถูกต้อง</td>
                 </tr>
                 <tr>
                   <td className="px-4 py-2">400</td>

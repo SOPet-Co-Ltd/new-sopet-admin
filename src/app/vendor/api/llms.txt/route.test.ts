@@ -52,6 +52,8 @@ describe('vendor api llms.txt route', () => {
     expect(body).toContain('ลูกค้าไม่ระบุชื่อ');
     expect(body).toContain('/imported-customers');
     expect(body).toContain('/imported-orders');
+    expect(body).toContain('PATCH /api/v1/stores/{storeId}/imported-orders/{orderId}');
+    expect(body).toContain('IMPORTED_ORDER_IN_USE');
     expect(body).toContain('soldCount');
     expect(body).toContain('REVIEW_NOT_DELETABLE');
     expect(body).toContain('payout-safe');

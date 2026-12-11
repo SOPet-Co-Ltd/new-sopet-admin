@@ -195,11 +195,26 @@ export const VENDOR_ORDER_QUERY = gql`
       shippingFee
       discountAmount
       viewerStoreDiscountAmount
+      promotionApplications {
+        code
+        name
+        scope
+        storeId
+        discountAmount
+      }
       total
       paymentMethod
       guestPhone
       guestName
       guestEmail
+      promotionUsages {
+        promotionId
+        code
+        name
+        scope
+        storeId
+        discountAmount
+      }
       items {
         id
         storeId
@@ -241,6 +256,21 @@ const ADMIN_ORDER_FIELDS = `
     subtotal
     shippingFee
     discountAmount
+    promotionApplications {
+      code
+      name
+      scope
+      storeId
+      discountAmount
+    }
+    promotionUsages {
+      promotionId
+      code
+      name
+      scope
+      storeId
+      discountAmount
+    }
     total
     paymentMethod
     guestPhone

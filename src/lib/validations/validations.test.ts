@@ -14,7 +14,7 @@ import {
 describe('loginSchema', () => {
   it('accepts valid credentials', () => {
     const result = loginSchema.safeParse({
-      email: 'admin@sopet.com',
+      email: 'admin@sopet.org',
       password: 'secret',
     });
     expect(result.success).toBe(true);
@@ -175,6 +175,16 @@ describe('productFormSchema', () => {
       compareAtPrice: null,
     });
     expect(result.success).toBe(true);
+  });
+
+  it('rejects a product name longer than 255 characters', () => {
+    const result = productFormSchema.safeParse({
+      name: 'ก'.repeat(273),
+    });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues[0]?.message).toBe('ชื่อสินค้าต้องไม่เกิน 255 ตัวอักษร');
+    }
   });
 
   it('rejects negative compareAtPrice', () => {

@@ -1,0 +1,218 @@
+query MarketingEmailOverview {
+  marketingEmailOverview {
+    segmentCount
+    templateCount
+    campaignTotal
+    campaignDraftCount
+    campaignSentCount
+    campaignSendingCount
+    campaignFailedCount
+    deliveryTotals {
+      sent
+      delivered
+      opened
+      clicked
+      bounced
+      failed
+      skipped
+    }
+    recentCampaigns {
+      id
+      name
+      status
+      completedAt
+      stats {
+        sent
+        opened
+        clicked
+        failed
+      }
+    }
+  }
+}
+
+query MarketingEmailCampaigns($page: Int!, $limit: Int!) {
+  marketingEmailCampaigns(page: $page, limit: $limit) {
+    total
+    items {
+      id
+      name
+      status
+      audience
+      scheduledAt
+      startedAt
+      completedAt
+      eligibleRecipientCount
+      updatedAt
+    }
+  }
+}
+
+query MarketingEmailCampaign($id: String!) {
+  marketingEmailCampaign(id: $id) {
+    id
+    name
+    subject
+    previewText
+    bodyHtml
+    status
+    audience
+    segmentId
+    manualCustomerIds
+    scheduledAt
+    eligibleRecipientCount
+    updatedAt
+  }
+}
+
+query PreviewMarketingEmailAudience(
+  $input: PreviewMarketingAudienceInput!
+  $page: Int!
+  $limit: Int!
+) {
+  previewMarketingEmailAudience(input: $input, page: $page, limit: $limit) {
+    total
+    items {
+      id
+      fullName
+      email
+      phone
+    }
+  }
+}
+
+query MarketingEmailTemplates {
+  marketingEmailTemplates {
+    id
+    name
+    subjectTemplate
+    previewText
+    bodyHtml
+  }
+}
+
+query MarketingEmailSegments {
+  marketingEmailSegments {
+    id
+    name
+    registeredWithinDays
+    hasPaidOrder
+    neverOrdered
+    customerIds
+    updatedAt
+  }
+}
+
+query MarketingEmailSegment($id: String!) {
+  marketingEmailSegment(id: $id) {
+    id
+    name
+    registeredWithinDays
+    hasPaidOrder
+    neverOrdered
+    customerIds
+    updatedAt
+  }
+}
+
+query MarketingEmailTemplate($id: String!) {
+  marketingEmailTemplate(id: $id) {
+    id
+    name
+    subjectTemplate
+    previewText
+    bodyHtml
+    updatedAt
+  }
+}
+
+query MarketingEmailCampaignStats($campaignId: String!) {
+  marketingEmailCampaignStats(campaignId: $campaignId) {
+    sent
+    delivered
+    opened
+    clicked
+    bounced
+    failed
+    skipped
+    unsubscribed
+  }
+}
+
+query MarketingEmailCampaignDeliveries($campaignId: String!, $page: Int!, $limit: Int!) {
+  marketingEmailCampaignDeliveries(campaignId: $campaignId, page: $page, limit: $limit) {
+    total
+    items {
+      id
+      email
+      status
+      failReason
+      skipReason
+      sentAt
+      openedAt
+      clickedAt
+    }
+  }
+}
+
+mutation CreateMarketingEmailCampaign($input: CreateMarketingEmailCampaignInput!) {
+  createMarketingEmailCampaign(input: $input) {
+    id
+  }
+}
+
+mutation UpdateMarketingEmailCampaign($id: String!, $input: UpdateMarketingEmailCampaignInput!) {
+  updateMarketingEmailCampaign(id: $id, input: $input) {
+    id
+    eligibleRecipientCount
+  }
+}
+
+mutation SendMarketingEmailCampaign($id: String!) {
+  sendMarketingEmailCampaign(id: $id) {
+    id
+    status
+  }
+}
+
+mutation DeleteMarketingEmailCampaign($id: String!) {
+  deleteMarketingEmailCampaign(id: $id)
+}
+
+mutation CreateMarketingCampaignFromTemplate($templateId: String!) {
+  createMarketingCampaignFromTemplate(templateId: $templateId) {
+    id
+  }
+}
+
+mutation CreateMarketingEmailTemplate($input: CreateMarketingEmailTemplateInput!) {
+  createMarketingEmailTemplate(input: $input) {
+    id
+  }
+}
+
+mutation UpdateMarketingEmailTemplate($id: String!, $input: UpdateMarketingEmailTemplateInput!) {
+  updateMarketingEmailTemplate(id: $id, input: $input) {
+    id
+  }
+}
+
+mutation DeleteMarketingEmailTemplate($id: String!) {
+  deleteMarketingEmailTemplate(id: $id)
+}
+
+mutation CreateMarketingEmailSegment($input: CreateMarketingEmailSegmentInput!) {
+  createMarketingEmailSegment(input: $input) {
+    id
+  }
+}
+
+mutation UpdateMarketingEmailSegment($id: String!, $input: UpdateMarketingEmailSegmentInput!) {
+  updateMarketingEmailSegment(id: $id, input: $input) {
+    id
+  }
+}
+
+mutation DeleteMarketingEmailSegment($id: String!) {
+  deleteMarketingEmailSegment(id: $id)
+}

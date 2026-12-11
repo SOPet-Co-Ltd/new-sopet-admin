@@ -116,6 +116,20 @@ describe('NewProductPage', () => {
     expect(screen.getByText('SKU สต็อก และราคา')).toBeInTheDocument();
   });
 
+  it('blocks the first step when the product name is longer than 255 characters', async () => {
+    const user = userEvent.setup();
+    render(<NewProductPage />);
+
+    const nameInput = screen.getByLabelText(/ชื่อสินค้า/);
+    await user.click(nameInput);
+    await user.paste('ก'.repeat(273));
+    await user.click(screen.getByRole('button', { name: /ถัดไป/ }));
+
+    expect(await screen.findByText('ชื่อสินค้าต้องไม่เกิน 255 ตัวอักษร')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'ข้อมูลพื้นฐาน' })).toBeInTheDocument();
+    expect(mockCreateMutateAsync).not.toHaveBeenCalled();
+  });
+
   it('blocks moving to the next step when the product name is missing', async () => {
     const user = userEvent.setup();
     render(<NewProductPage />);

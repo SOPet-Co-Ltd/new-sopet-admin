@@ -49,8 +49,12 @@ export function VendorBatchPublishDialog({
   useEffect(() => {
     if (!open) return;
     const handle = window.setTimeout(() => {
-      setSearchCommitted(searchInput.trim());
-      setPage(1);
+      const next = searchInput.trim();
+      setSearchCommitted((prev) => {
+        if (prev === next) return prev;
+        setPage(1);
+        return next;
+      });
     }, SEARCH_DEBOUNCE_MS);
     return () => window.clearTimeout(handle);
   }, [open, searchInput]);

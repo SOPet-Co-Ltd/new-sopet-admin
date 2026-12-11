@@ -138,7 +138,7 @@ Schema resolution (`codegen.ts` + `scripts/ensure-graphql-schema.mjs`):
 
 ## External REST API
 
-Vendor product import (`POST /api/v1/stores/:storeId/products`) is documented in-app at `/vendor/api/docs`. `getApiBaseUrl()` in `src/lib/config.ts` builds that base URL for docs display. Admin `lib/api/` modules do not call it.
+Vendor REST (`/api/v1/stores/:storeId/...`) is documented at `/vendor/api/docs` and `/vendor/api/llms.txt`. `resolvePublicApiBaseUrl()` in `src/lib/config.ts` builds the backend base URL for docs. Admin `lib/api/` does not call the vendor REST API — only external integrations with store API keys do.
 
 ## Related docs
 
