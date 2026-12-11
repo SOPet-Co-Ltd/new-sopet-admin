@@ -50,14 +50,14 @@ export function VendorBatchPublishDialog({
     if (!open) return;
     const handle = window.setTimeout(() => {
       const next = searchInput.trim();
-      setSearchCommitted((prev) => (prev === next ? prev : next));
+      setSearchCommitted((prev) => {
+        if (prev === next) return prev;
+        setPage(1);
+        return next;
+      });
     }, SEARCH_DEBOUNCE_MS);
     return () => window.clearTimeout(handle);
   }, [open, searchInput]);
-
-  useEffect(() => {
-    setPage(1);
-  }, [searchCommitted]);
 
   const { data, isLoading, error, refetch, isFetching } = useVendorPublishableProducts(
     { search: searchCommitted || undefined, page, limit: PAGE_LIMIT },
