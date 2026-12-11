@@ -34,6 +34,7 @@ import {
 import { cn, formatCurrency } from '@/lib/utils';
 import { formatCombinationLabel } from '@/lib/variants';
 import type { Order } from '@/types';
+import { PromotionApplicationRows } from '@/components/orders/promotion-application-rows';
 
 export interface VendorOrderDetailProps {
   order: Order;
@@ -305,6 +306,7 @@ export function VendorOrderDetail({ order, storeId }: VendorOrderDetailProps) {
           {storeDiscount > 0 ? (
             <MoneyRow label="ส่วนลด" amount={`-${formatCurrency(storeDiscount)}`} tone="success" />
           ) : null}
+          <PromotionApplicationRows applications={order.promotionApplications} />
           <MoneyRow label="รวมสุทธิ" amount={formatCurrency(storeTotal)} tone="total" />
           {hasMultipleStores ? (
             <p className="pt-1 text-xs text-muted text-pretty">
