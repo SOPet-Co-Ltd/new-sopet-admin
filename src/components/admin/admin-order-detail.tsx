@@ -33,6 +33,7 @@ import {
   subscribeAdminDebug,
 } from '@/lib/admin-debug';
 import { formatCombinationLabel } from '@/lib/variants';
+import { PromotionApplicationRows } from '@/components/orders/promotion-application-rows';
 
 type AdminOrderDetailProps = {
   record: AdminOrder;
@@ -340,7 +341,9 @@ export function AdminOrderDetail({ record }: AdminOrderDetailProps) {
         <CardBody className="space-y-2.5">
           <MoneyRow label="ยอดสินค้า" amount={formatCurrency(order.subtotal)} />
           <MoneyRow label="ค่าจัดส่ง" amount={formatCurrency(order.shippingFee)} />
-          {order.promotionUsages && order.promotionUsages.length > 0 ? (
+          {order.promotionApplications &&
+          order.promotionApplications.length > 0 ? null : order.promotionUsages &&
+            order.promotionUsages.length > 0 ? (
             order.promotionUsages.map((usage) => (
               <MoneyRow
                 key={usage.promotionId ?? usage.code}
@@ -356,6 +359,10 @@ export function AdminOrderDetail({ record }: AdminOrderDetailProps) {
               tone="success"
             />
           ) : null}
+          <PromotionApplicationRows
+            applications={order.promotionApplications}
+            storeNameById={new Map(record.stores.map((store) => [store.id, store.name]))}
+          />
           <MoneyRow label="รวมสุทธิ" amount={formatCurrency(order.total)} tone="total" />
         </CardBody>
       </Card>

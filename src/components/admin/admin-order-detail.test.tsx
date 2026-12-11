@@ -170,6 +170,39 @@ describe('AdminOrderDetail', () => {
     expect(link).toHaveAttribute('target', '_blank');
   });
 
+  it('lists platform and store coupon codes separately', () => {
+    render(
+      <AdminOrderDetail
+        record={{
+          ...multiStoreOrder,
+          order: {
+            ...multiStoreOrder.order,
+            discountAmount: 150,
+            promotionApplications: [
+              {
+                code: 'SAVE10',
+                name: 'Platform',
+                scope: 'platform',
+                storeId: null,
+                discountAmount: 50,
+              },
+              {
+                code: 'SHOP20',
+                name: 'Shop',
+                scope: 'store',
+                storeId: 'store-1',
+                discountAmount: 100,
+              },
+            ],
+          },
+        }}
+      />,
+    );
+
+    expect(screen.getByText('โค้ดส่วนลดแพลตฟอร์ม SAVE10')).toBeInTheDocument();
+    expect(screen.getByText('โค้ดส่วนลดร้านค้า SHOP20 (Pet Shop A)')).toBeInTheDocument();
+  });
+
   it('hides Beam reference when charge id is absent', () => {
     render(<AdminOrderDetail record={multiStoreOrder} />);
 

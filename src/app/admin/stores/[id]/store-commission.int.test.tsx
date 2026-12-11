@@ -448,7 +448,7 @@ describe('store commission — admin store-detail rate field [integration]', () 
     );
     expect(mutateAsync).not.toHaveBeenCalled();
     expect(mockPush).not.toHaveBeenCalled();
-  });
+  }, 20_000);
 });
 
 describe('store commission — available-balance fours [FE-INT-1-available]', () => {

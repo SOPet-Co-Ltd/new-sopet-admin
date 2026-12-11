@@ -275,6 +275,15 @@ export interface OrderStoreShipping {
   shippingFee: number;
 }
 
+export interface OrderPromotionApplication {
+  code: string;
+  name: string;
+  /** `platform` or `store`. */
+  scope: string;
+  storeId?: string | null;
+  discountAmount: number;
+}
+
 export interface Order {
   id: string;
   orderNumber: string;
@@ -293,6 +302,7 @@ export interface Order {
   }>;
   /** Set on vendor order detail when backend computed per-store discount attribution. */
   viewerStoreDiscountAmount?: number | null;
+  promotionApplications?: OrderPromotionApplication[];
   total: number;
   paymentMethod: string;
   guestPhone?: string | null;

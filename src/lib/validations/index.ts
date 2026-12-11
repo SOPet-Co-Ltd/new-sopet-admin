@@ -39,8 +39,16 @@ export const loginSchema = z.object({
 
 export type LoginFormValues = z.infer<typeof loginSchema>;
 
+export const PRODUCT_NAME_MAX_LENGTH = 255;
+export const PRODUCT_NAME_TOO_LONG_MESSAGE = 'ชื่อสินค้าต้องไม่เกิน 255 ตัวอักษร';
+
+const productNameSchema = z
+  .string()
+  .min(1, 'กรุณากรอกชื่อสินค้า')
+  .max(PRODUCT_NAME_MAX_LENGTH, PRODUCT_NAME_TOO_LONG_MESSAGE);
+
 export const productCreateSchema = z.object({
-  name: z.string().min(1, 'กรุณากรอกชื่อสินค้า'),
+  name: productNameSchema,
   description: z.string().optional(),
   categoryId: z.string().optional(),
   petTypeId: z.string().optional(),
@@ -119,7 +127,7 @@ export const productImageFormSchema = z.object({
 export type ProductImageFormValues = z.infer<typeof productImageFormSchema>;
 
 export const productFormSchema = z.object({
-  name: z.string().min(1, 'กรุณากรอกชื่อสินค้า'),
+  name: productNameSchema,
   description: z.string().optional(),
   basePrice: z.number().min(0, 'ราคาต้องไม่ต่ำกว่า 0').optional(),
   /** Original / strikethrough price for storefront discount % badge (not a coupon). */
