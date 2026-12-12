@@ -21,7 +21,7 @@ const mockCatalog = {
       description: 'Orders MCP',
       tools: [
         { name: 'store_list_orders', description: 'List orders' },
-        { name: 'vendor_get_payout_summary', description: 'Should not show' },
+        { name: 'store_create_api_key', description: 'Should not show' },
       ],
     },
   ],
@@ -53,7 +53,7 @@ describe('VendorMcpPanel', () => {
     await waitFor(() => {
       expect(screen.getByText('store_list_orders')).toBeInTheDocument();
     });
-    expect(screen.queryByText('vendor_get_payout_summary')).not.toBeInTheDocument();
+    expect(screen.queryByText('store_create_api_key')).not.toBeInTheDocument();
 
     const snippet = screen.getByText((_, el) =>
       Boolean(el?.tagName === 'PRE' && el.textContent?.includes('sopet-vendor')),
