@@ -18,9 +18,6 @@ const EXCLUDED_TOOL_NAMES = new Set([
   'vendor_request_payout',
   'vendor_cancel_payout_request',
   'vendor_request_manual_payout',
-  'vendor_get_payout_summary',
-  'store_list_members',
-  'store_list_api_keys',
   'store_create_api_key',
   'store_revoke_api_key',
 ]);
