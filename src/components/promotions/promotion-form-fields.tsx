@@ -599,11 +599,11 @@ export function PromotionFormFields({
       <FormSection
         id={usageId}
         title="จำกัดการใช้"
-        description="ควบคุมจำนวนครั้งทั้งหมดและต่อลูกค้าหนึ่งคน"
+        description="ควบคุมจำนวนคูปองทั้งหมดและจำนวนครั้งต่อผู้ใช้"
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <Label htmlFor={`${idPrefix}-limit`}>จำกัดการใช้ทั้งหมด</Label>
+            <Label htmlFor={`${idPrefix}-limit`}>จำนวนคูปองทั้งหมด</Label>
             <Input
               id={`${idPrefix}-limit`}
               type="number"
@@ -628,7 +628,7 @@ export function PromotionFormFields({
             <FieldError id={`${idPrefix}-limit-error`} message={errors.usageLimit?.message} />
           </div>
           <div>
-            <Label htmlFor={`${idPrefix}-per-customer`}>ต่อลูกค้า</Label>
+            <Label htmlFor={`${idPrefix}-per-customer`}>จำนวนครั้งต่อผู้ใช้</Label>
             <Input
               id={`${idPrefix}-per-customer`}
               type="number"
