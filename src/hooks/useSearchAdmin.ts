@@ -19,12 +19,22 @@ import {
   type SearchRankingWeights,
   type SearchSuggestionCtrRow,
   type SearchSynonym,
+  createSearchKeywordRule,
+  deleteSearchKeywordRule,
+  getSearchKeywordRules,
+  lookupProductsForSearchKeywords,
+  reapplySearchKeywords,
+  updateProductSearchKeywords,
+  updateSearchKeywordRule,
+  type SearchKeywordRule,
+  type ProductSearchKeywordsRow,
 } from '@/lib/api/search';
 import { queryKeys } from '@/lib/react-query/keys';
 import type {
   CreateSearchSynonymInput,
   UpdateSearchRankingWeightsInput,
   UpdateSearchSynonymInput,
+  UpdateSearchKeywordRuleInput,
 } from '@/lib/graphql/generated/graphql';
 
 export function useSearchRankingWeights() {
@@ -86,8 +96,76 @@ export function useDeleteSearchSynonym() {
   });
 }
 
+export function useSearchKeywordRules() {
+  return useQuery({
+    queryKey: queryKeys.search.keywordRules(),
+    queryFn: getSearchKeywordRules,
+  });
+}
+
+export function useCreateSearchKeywordRule() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: createSearchKeywordRule,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.search.keywordRules() });
+    },
+  });
+}
+
+export function useUpdateSearchKeywordRule() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, input }: { id: string; input: UpdateSearchKeywordRuleInput }) =>
+      updateSearchKeywordRule(id, input),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.search.keywordRules() });
+    },
+  });
+}
+
+export function useDeleteSearchKeywordRule() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: deleteSearchKeywordRule,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.search.keywordRules() });
+    },
+  });
+}
+
+export function useAdminProductKeywordLookup(query: string) {
+  return useQuery({
+    queryKey: queryKeys.search.productKeywordLookup(query),
+    queryFn: () => lookupProductsForSearchKeywords(query),
+    enabled: query.trim().length >= 2,
+  });
+}
+
+export function useUpdateProductSearchKeywords() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ productId, keywords }: { productId: string; keywords: string[] }) =>
+      updateProductSearchKeywords(productId, keywords),
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.search.all });
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.search.productKeywordLookup(variables.productId),
+      });
+    },
+  });
+}
+
+export function useReapplySearchKeywords() {
+  return useMutation({
+    mutationFn: reapplySearchKeywords,
+  });
+}
+
 export type {
   SearchSynonym,
+  SearchKeywordRule,
+  ProductSearchKeywordsRow,
   SearchAnalyticsSummary,
   SearchAnalyticsQueryRow,
   SearchSuggestionCtrRow,

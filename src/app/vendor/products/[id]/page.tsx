@@ -15,7 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { useProduct } from '@/hooks/useProduct';
+import { useProduct, useVendorProductLearnedSearchKeywords } from '@/hooks/useProduct';
 import { useStoreProductReviews } from '@/hooks/useReviews';
 import { useApprovedBrands, useApprovedPetTypes } from '@/hooks/useTaxonomy';
 import { labelProductStatus } from '@/lib/i18n/th';
@@ -89,6 +89,7 @@ export default function VendorProductDetailPage() {
   const params = useParams<{ id: string }>();
   const productId = params.id;
   const { data: product, isLoading, error } = useProduct(productId);
+  const { data: learnedSearchKeywords = [] } = useVendorProductLearnedSearchKeywords(productId);
   const { data: petTypes = [] } = useApprovedPetTypes();
   const { data: brands = [] } = useApprovedBrands();
   const { data: reviewsData, isLoading: reviewsLoading } = useStoreProductReviews(
@@ -280,48 +281,74 @@ export default function VendorProductDetailPage() {
           </CardBody>
         </Card>
 
-        <Card>
-          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
-            <SectionTitle>ข้อมูลสินค้า</SectionTitle>
-            <Button variant="outline" size="sm" asChild>
-              <Link href={`/vendor/products/${product.id}/edit`}>แก้ไขข้อมูล</Link>
-            </Button>
-          </CardHeader>
-          <CardBody className="space-y-3 text-sm">
-            <DetailRow label="หมวดหมู่">{product.category ?? '—'}</DetailRow>
-            <DetailRow label="ประเภทสัตว์เลี้ยง">{petTypeName ?? '—'}</DetailRow>
-            <DetailRow label="แบรนด์">{brandName ?? '—'}</DetailRow>
-            <DetailRow label="แท็ก">
-              {product.tags.length > 0 ? (
-                <span className="flex flex-wrap justify-end gap-1.5">
-                  {product.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded-md bg-brand-tint px-2 py-0.5 text-xs font-medium text-brand"
-                    >
-                      {tag}
-                    </span>
+        <div className="flex flex-col gap-6">
+          <Card>
+            <CardHeader>
+              <SectionTitle>ลูกค้าค้นหาแล้วเจอสินค้านี้</SectionTitle>
+              <p className="mt-0.5 text-sm text-muted-foreground">
+                คำค้นที่ระบบเรียนรู้จากพฤติกรรมลูกค้า — คุณไม่ต้องตั้งค่าเอง
+              </p>
+            </CardHeader>
+            <CardBody>
+              {learnedSearchKeywords.length > 0 ? (
+                <ul className="flex flex-wrap gap-2">
+                  {learnedSearchKeywords.map((keyword) => (
+                    <li key={keyword}>
+                      <Badge className="border border-border bg-surface text-ink">{keyword}</Badge>
+                    </li>
                   ))}
-                </span>
+                </ul>
               ) : (
-                '—'
+                <p className="text-sm text-muted-foreground">
+                  ยังไม่มีคำค้นที่เรียนรู้สำหรับสินค้านี้
+                </p>
               )}
-            </DetailRow>
-            <DetailRow label="วันหมดอายุ">
-              {product.expiryDate
-                ? new Intl.DateTimeFormat('th-TH', { dateStyle: 'medium' }).format(
-                    new Date(product.expiryDate),
-                  )
-                : '—'}
-            </DetailRow>
-            <DetailRow label="ช่วงราคา">
-              {variants.length > 0 ? formatPriceRange(variantPrices) : '—'}
-            </DetailRow>
-            <DetailRow label="ราคาขีดฆ่า">
-              {product.compareAtPrice != null ? formatCurrency(product.compareAtPrice) : '—'}
-            </DetailRow>
-          </CardBody>
-        </Card>
+            </CardBody>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
+              <SectionTitle>ข้อมูลสินค้า</SectionTitle>
+              <Button variant="outline" size="sm" asChild>
+                <Link href={`/vendor/products/${product.id}/edit`}>แก้ไขข้อมูล</Link>
+              </Button>
+            </CardHeader>
+            <CardBody className="space-y-3 text-sm">
+              <DetailRow label="หมวดหมู่">{product.category ?? '—'}</DetailRow>
+              <DetailRow label="ประเภทสัตว์เลี้ยง">{petTypeName ?? '—'}</DetailRow>
+              <DetailRow label="แบรนด์">{brandName ?? '—'}</DetailRow>
+              <DetailRow label="แท็ก">
+                {product.tags.length > 0 ? (
+                  <span className="flex flex-wrap justify-end gap-1.5">
+                    {product.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="rounded-md bg-brand-tint px-2 py-0.5 text-xs font-medium text-brand"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </span>
+                ) : (
+                  '—'
+                )}
+              </DetailRow>
+              <DetailRow label="วันหมดอายุ">
+                {product.expiryDate
+                  ? new Intl.DateTimeFormat('th-TH', { dateStyle: 'medium' }).format(
+                      new Date(product.expiryDate),
+                    )
+                  : '—'}
+              </DetailRow>
+              <DetailRow label="ช่วงราคา">
+                {variants.length > 0 ? formatPriceRange(variantPrices) : '—'}
+              </DetailRow>
+              <DetailRow label="ราคาขีดฆ่า">
+                {product.compareAtPrice != null ? formatCurrency(product.compareAtPrice) : '—'}
+              </DetailRow>
+            </CardBody>
+          </Card>
+        </div>
       </div>
 
       <Card>

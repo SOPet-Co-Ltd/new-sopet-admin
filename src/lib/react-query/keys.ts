@@ -42,6 +42,7 @@ export const queryKeys = {
     publishable: (params: { search?: string; page?: number; limit?: number }) =>
       ['products', 'publishable', params] as const,
     detail: (id: string) => ['products', 'detail', id] as const,
+    learnedSearchKeywords: (id: string) => ['products', 'learnedSearchKeywords', id] as const,
     publishChecklist: (id: string) => ['products', 'publishChecklist', id] as const,
     variantSyncImpact: (productId: string, payloadKey: string) =>
       ['products', 'variantSyncImpact', productId, payloadKey] as const,
@@ -230,6 +231,8 @@ export const queryKeys = {
     all: ['search'] as const,
     rankingWeights: () => ['search', 'rankingWeights'] as const,
     synonyms: () => ['search', 'synonyms'] as const,
+    keywordRules: () => ['search', 'keywordRules'] as const,
+    productKeywordLookup: (query: string) => ['search', 'productKeywordLookup', query] as const,
     analyticsSummary: (fromDate?: string, toDate?: string) =>
       ['search', 'analyticsSummary', fromDate, toDate] as const,
     analyticsTopQueries: (fromDate?: string, toDate?: string, limit?: number) =>

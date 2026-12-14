@@ -231,7 +231,7 @@ export default function AdminSearchAnalyticsPage() {
             <PlatformStatCard
               label="อัตราไม่พบผลลัพธ์"
               value={formatRate(summary.zeroResultRate)}
-              hint="สูงเกินไป? เพิ่มคำพ้องความหมาย"
+              hint="สูงเกินไป? ลองขยายคำค้นหรือติดคำบนสินค้า"
               href="/admin/search/synonyms"
             />
             <PlatformStatCard
@@ -309,7 +309,7 @@ export default function AdminSearchAnalyticsPage() {
                   href="/admin/search/synonyms"
                   className="font-medium text-secondary transition-colors hover:text-secondary-hover focus-visible:outline-none focus-visible:underline"
                 >
-                  จัดการคำพ้องความหมาย
+                  ขยายคำค้น
                 </Link>
               </>
             }
