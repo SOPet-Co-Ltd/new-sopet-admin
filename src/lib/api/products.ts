@@ -14,6 +14,7 @@ import {
   VENDOR_PRODUCTS_QUERY,
   VENDOR_PUBLISHABLE_PRODUCTS_QUERY,
   VENDOR_PUBLISHABLE_PRODUCT_IDS_QUERY,
+  VENDOR_PRODUCT_LEARNED_SEARCH_KEYWORDS_QUERY,
 } from '@/lib/graphql/documents';
 import { mapPagination, mapProduct } from '@/lib/graphql/mappers';
 import { getErrorMessage } from '@/lib/api/errors';
@@ -66,6 +67,13 @@ export function getProduct(id: string): Promise<Product> {
   return executeQuery<{ vendorProduct: Parameters<typeof mapProduct>[0] }>(PRODUCT_QUERY, {
     id,
   }).then((data) => mapProduct(data.vendorProduct));
+}
+
+export function getVendorProductLearnedSearchKeywords(productId: string): Promise<string[]> {
+  return executeQuery<{ vendorProductLearnedSearchKeywords: string[] }>(
+    VENDOR_PRODUCT_LEARNED_SEARCH_KEYWORDS_QUERY,
+    { productId },
+  ).then((data) => data.vendorProductLearnedSearchKeywords);
 }
 
 export function getProductPublishChecklist(productId: string): Promise<ProductPublishChecklist> {

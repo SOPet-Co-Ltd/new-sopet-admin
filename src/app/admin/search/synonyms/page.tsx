@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { HiMagnifyingGlass } from 'react-icons/hi2';
 import { ConfirmDeleteButton } from '@/components/ui/confirm-delete-button';
@@ -19,7 +20,7 @@ import { getErrorMessage } from '@/lib/api/errors';
 
 function SynonymListSkeleton() {
   return (
-    <ul className="divide-y divide-border" aria-busy="true" aria-label="กำลังโหลดคำพ้องความหมาย">
+    <ul className="divide-y divide-border" aria-busy="true" aria-label="กำลังโหลดรายการขยายคำค้น">
       {Array.from({ length: 4 }).map((_, index) => (
         <li key={index} className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
           <div className="min-w-0 flex-1 space-y-2">
@@ -32,7 +33,7 @@ function SynonymListSkeleton() {
           </div>
         </li>
       ))}
-      <span className="sr-only">กำลังโหลดคำพ้องความหมาย...</span>
+      <span className="sr-only">กำลังโหลดรายการขยายคำค้น...</span>
     </ul>
   );
 }
@@ -46,10 +47,9 @@ function SynonymsEmptyState() {
       >
         <HiMagnifyingGlass className="size-6" />
       </div>
-      <p className="mt-4 font-medium text-ink">ยังไม่มีคำพ้องความหมาย</p>
+      <p className="mt-4 font-medium text-ink">ยังไม่มีการขยายคำค้น</p>
       <p className="mt-1.5 max-w-sm text-pretty text-sm text-muted-foreground">
-        เพิ่มคำค้นและคำขยายด้านบน เพื่อให้ Smart Search
-        จับคู่คำที่ลูกค้าพิมพ์กับชื่อสินค้าหรือแบรนด์ที่ถูกต้อง
+        เพิ่มคำที่ลูกค้าพิมพ์และคำที่ระบบค้นหาเพิ่มด้านบน
       </p>
     </div>
   );
@@ -78,7 +78,7 @@ export default function AdminSearchSynonymsPage() {
       .filter(Boolean);
 
     if (terms.length === 0 || !expansionInput.trim()) {
-      setFormError('กรุณากรอกคำค้นและคำขยาย');
+      setFormError('กรุณากรอกคำที่ลูกค้าพิมพ์และคำที่ระบบค้นหาเพิ่ม');
       return;
     }
 
@@ -90,7 +90,7 @@ export default function AdminSearchSynonymsPage() {
       });
       setTermsInput('');
       setExpansionInput('');
-      setFormSuccess('เพิ่มคำพ้องความหมายแล้ว');
+      setFormSuccess('เพิ่มการขยายคำแล้ว');
     } catch (mutationError) {
       setFormError(getErrorMessage(mutationError, 'บันทึกไม่สำเร็จ'));
     }
@@ -99,24 +99,43 @@ export default function AdminSearchSynonymsPage() {
   return (
     <div className="min-w-0 space-y-10">
       <PageHeader
-        title="คำพ้องความหมายการค้นหา"
-        description="จับคู่คำที่ลูกค้าพิมพ์กับคำขยายที่ใช้ค้นหา — ช่วยลดคำค้นที่ไม่พบผลลัพธ์"
+        title="ขยายคำค้น"
+        description="ลูกค้าพิมพ์คำหนึ่ง ระบบจะค้นหาอีกคำเพิ่มทันที ทั้งร้าน — ไม่แก้ข้อมูลสินค้า"
       />
+
+      <p className="-mt-6 text-sm text-pretty text-muted-foreground">
+        <span className="font-medium text-ink">ใช้เมื่อ: </span>
+        คำที่ลูกค้าพิมพ์กับชื่อในร้านเป็นคำเดียวกัน เช่น คำย่อหรือภาษาอื่น
+      </p>
+      <p className="text-sm text-pretty text-muted-foreground">
+        <span className="font-medium text-ink">ตัวอย่าง: </span>
+        ลูกค้าพิมพ์ <span className="text-ink">royal</span> → ระบบค้นหา{' '}
+        <span className="text-ink">Royal Canin</span> ด้วย
+      </p>
+      <p className="text-sm text-pretty text-muted-foreground">
+        ต้องการติดคำนี้เฉพาะสินค้าที่ชื่อไม่มีคำนั้น →{' '}
+        <Link
+          href="/admin/search/keywords"
+          className="font-medium text-secondary transition-colors hover:text-secondary-hover focus-visible:outline-none focus-visible:underline"
+        >
+          ติดคำบนสินค้า
+        </Link>
+      </p>
 
       <section aria-labelledby="synonym-create-heading" className="min-w-0">
         <Card>
           <CardHeader>
             <h2 id="synonym-create-heading" className="font-medium text-ink">
-              เพิ่มคำพ้องความหมาย
+              เพิ่มการขยายคำ
             </h2>
             <p className="mt-0.5 text-sm text-pretty text-muted-foreground">
-              คั่นคำค้นหลายคำด้วยเครื่องหมายจุลภาค — คำขยายควรตรงกับชื่อสินค้าหรือแบรนด์ในแคตตาล็อก
+              คั่นหลายคำด้วยจุลภาค — ชื่อใน &quot;ระบบค้นหาเพิ่ม&quot; ควรมีอยู่แล้วในแคตตาล็อก
             </p>
           </CardHeader>
           <CardBody className="space-y-5">
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="synonym-terms">คำค้น (คั่นด้วยจุลภาค)</Label>
+                <Label htmlFor="synonym-terms">คำที่ลูกค้าพิมพ์</Label>
                 <Input
                   id="synonym-terms"
                   value={termsInput}
@@ -125,12 +144,12 @@ export default function AdminSearchSynonymsPage() {
                     setFormSuccess(null);
                     setTermsInput(event.target.value);
                   }}
-                  placeholder="royal, royal canin"
+                  placeholder="royal, rc"
                   aria-invalid={formError ? true : undefined}
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="synonym-expansion">คำขยาย</Label>
+                <Label htmlFor="synonym-expansion">ระบบค้นหาเพิ่ม</Label>
                 <Input
                   id="synonym-expansion"
                   value={expansionInput}
@@ -140,8 +159,12 @@ export default function AdminSearchSynonymsPage() {
                     setExpansionInput(event.target.value);
                   }}
                   placeholder="Royal Canin"
+                  aria-describedby="synonym-expansion-hint"
                   aria-invalid={formError ? true : undefined}
                 />
+                <p id="synonym-expansion-hint" className="text-xs text-muted-foreground">
+                  ใช้ชื่อสินค้าหรือแบรนด์ที่มีอยู่แล้วในร้าน
+                </p>
               </div>
             </div>
 
@@ -163,7 +186,7 @@ export default function AdminSearchSynonymsPage() {
                 disabled={createMutation.isPending}
                 aria-busy={createMutation.isPending}
               >
-                {createMutation.isPending ? 'กำลังบันทึก...' : 'เพิ่มคำพ้องความหมาย'}
+                {createMutation.isPending ? 'กำลังบันทึก...' : 'เพิ่มการขยายคำ'}
               </Button>
             </div>
           </CardBody>
@@ -175,7 +198,7 @@ export default function AdminSearchSynonymsPage() {
           <CardHeader className="flex flex-wrap items-end justify-between gap-3">
             <div className="min-w-0">
               <h2 id="synonym-list-heading" className="font-medium text-ink">
-                รายการคำพ้องความหมาย
+                รายการการขยายคำ
               </h2>
               <p className="mt-0.5 text-sm text-pretty text-muted-foreground">
                 {isLoading
@@ -223,7 +246,7 @@ export default function AdminSearchSynonymsPage() {
                           </Badge>
                         </div>
                         <p className="min-w-0 text-sm text-pretty text-muted-foreground">
-                          <span className="text-muted-foreground">คำค้น: </span>
+                          <span className="text-muted-foreground">ลูกค้าพิมพ์: </span>
                           {synonym.terms.join(', ')}
                         </p>
                       </div>
@@ -255,7 +278,7 @@ export default function AdminSearchSynonymsPage() {
                         </Button>
                         <ConfirmDeleteButton
                           confirmLabel={synonym.expansion}
-                          title="ลบคำพ้องความหมาย"
+                          title="ลบการขยายคำ"
                           variant="destructive"
                           disabled={deleteMutation.isPending || updateMutation.isPending}
                           isDeleting={deleteMutation.isPending}

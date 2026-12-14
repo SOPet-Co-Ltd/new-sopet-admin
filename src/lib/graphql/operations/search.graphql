@@ -102,3 +102,65 @@ query ExportSearchAnalyticsCsv($fromDate: DateTime, $toDate: DateTime) {
 mutation ResetSearchAnalytics {
   resetSearchAnalytics
 }
+
+query SearchKeywordRules {
+  searchKeywordRules {
+    id
+    keyword
+    matchTerms
+    isActive
+    updatedAt
+  }
+}
+
+mutation CreateSearchKeywordRule($input: CreateSearchKeywordRuleInput!) {
+  createSearchKeywordRule(input: $input) {
+    id
+    keyword
+    matchTerms
+    isActive
+    updatedAt
+  }
+}
+
+mutation UpdateSearchKeywordRule($id: String!, $input: UpdateSearchKeywordRuleInput!) {
+  updateSearchKeywordRule(id: $id, input: $input) {
+    id
+    keyword
+    matchTerms
+    isActive
+    updatedAt
+  }
+}
+
+mutation DeleteSearchKeywordRule($id: String!) {
+  deleteSearchKeywordRule(id: $id)
+}
+
+query AdminProductSearchKeywordLookup($query: String!, $limit: Int) {
+  adminProductSearchKeywordLookup(query: $query, limit: $limit) {
+    productId
+    productName
+    searchKeywords
+    searchKeywordsManual
+    searchKeywordsExcluded
+    searchKeywordsLearned
+  }
+}
+
+mutation UpdateProductSearchKeywords($productId: String!, $keywords: [String!]!) {
+  updateProductSearchKeywords(productId: $productId, keywords: $keywords) {
+    productId
+    productName
+    searchKeywords
+    searchKeywordsManual
+    searchKeywordsExcluded
+    searchKeywordsLearned
+  }
+}
+
+mutation ReapplySearchKeywords {
+  reapplySearchKeywords {
+    updated
+  }
+}

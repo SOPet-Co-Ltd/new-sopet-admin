@@ -62,6 +62,11 @@ vi.mock('@/hooks/useProduct', () => ({
     isLoading: false,
     error: null,
   }),
+  useVendorProductLearnedSearchKeywords: () => ({
+    data: [],
+    isLoading: false,
+    error: null,
+  }),
 }));
 
 vi.mock('@/hooks/useTaxonomy', () => ({
@@ -115,6 +120,7 @@ describe('VendorProductDetailPage', () => {
     renderWithQueryClient(<VendorProductDetailPage />);
 
     expect(screen.getByRole('heading', { name: 'อาหารสุนัขออร์แกนิก' })).toBeInTheDocument();
+    expect(screen.getByText('ยังไม่มีคำค้นที่เรียนรู้สำหรับสินค้านี้')).toBeInTheDocument();
     expect(screen.getByText('รายละเอียดสินค้า (อ่านอย่างเดียว)')).toBeInTheDocument();
     expect(screen.getByText('เผยแพร่')).toBeInTheDocument();
     expect(screen.getByText('อาหารสุนัข')).toBeInTheDocument();
