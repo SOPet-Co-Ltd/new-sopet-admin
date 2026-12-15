@@ -1,16 +1,22 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import Link from 'next/link';
-import { HiArrowLeft, HiEye, HiOutlineInformationCircle, HiPaperAirplane } from 'react-icons/hi2';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { editor as MonacoEditor } from 'monaco-editor';
+import { HiEye, HiPaperAirplane } from 'react-icons/hi2';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/components/ui/toast';
-import { EmailAllowedPlaceholdersPanel } from '@/components/admin/email/email-allowed-placeholders-panel';
 import { EmailContainerPicker } from '@/components/admin/email/email-container-picker';
+import { EmailEditorSettingsDock } from '@/components/admin/email/email-editor-settings-dock';
+import { EmailEditorStudioFrame } from '@/components/admin/email/email-editor-studio-frame';
 import { EmailHtmlDeveloperEditor } from '@/components/admin/email/email-html-developer-editor';
+import { EmailInsertRail } from '@/components/admin/email/email-insert-rail';
+import {
+  EmailLivePreviewPane,
+  type EmailLivePreviewViewport,
+} from '@/components/admin/email/email-live-preview-pane';
 import { EmailPreviewModal } from '@/components/admin/email/email-preview-modal';
 import { EmailSampleVarsForm } from '@/components/admin/email/email-sample-vars-form';
 import { EmailValidationAlert } from '@/components/admin/email/email-validation-alert';
@@ -20,38 +26,12 @@ import type {
   EmailPreviewResult,
   UpdateEmailContentTemplateInput,
 } from '@/lib/api/email-cms';
+import { buildPlaceholderToken } from '@/lib/email-cms/block-snippets';
+import { insertTextInMonaco } from '@/lib/email-cms/monaco-insert';
 import { validateContentTemplateField } from '@/lib/email-cms/validation';
-import { cn } from '@/lib/utils';
 import { getErrorMessage } from '@/lib/api/errors';
 
-function AsideSection({
-  title,
-  description,
-  children,
-  className,
-}: {
-  title: string;
-  description?: string;
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <section
-      className={cn(
-        'rounded-xl border border-border bg-card px-4 py-4 shadow-[var(--shadow-card)]',
-        className,
-      )}
-    >
-      <header className="mb-3">
-        <h2 className="text-sm font-semibold text-ink">{title}</h2>
-        {description ? (
-          <p className="mt-0.5 text-xs text-muted-foreground text-pretty">{description}</p>
-        ) : null}
-      </header>
-      {children}
-    </section>
-  );
-}
+const PREVIEW_DEBOUNCE_MS = 600;
 
 export function EmailContentTemplateForm({
   template,
@@ -102,10 +82,18 @@ export function EmailContentTemplateForm({
   const [previewStale, setPreviewStale] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [testSendError, setTestSendError] = useState<string | null>(null);
+  const [liveViewport, setLiveViewport] = useState<EmailLivePreviewViewport>('mobile');
+
+  const monacoRef = useRef<MonacoEditor.IStandaloneCodeEditor | null>(null);
 
   const allowedNames = useMemo(
     () => template.allowedPlaceholders.map((p) => p.name),
     [template.allowedPlaceholders],
+  );
+
+  const containerName = useMemo(
+    () => containers.find((c) => c.id === containerId)?.name ?? 'ยังไม่เลือกคอนเทนเนอร์',
+    [containerId, containers],
   );
 
   function markDirty() {
@@ -113,19 +101,24 @@ export function EmailContentTemplateForm({
     setPreviewStale(true);
   }
 
+  const insertIntoEditor = useCallback(
+    (text: string) => {
+      insertTextInMonaco(monacoRef.current, text, bodyHtml, (next) => {
+        setBodyHtml(next);
+        markDirty();
+      });
+    },
+    [bodyHtml],
+  );
+
   function insertPlaceholder(placeholderName: string) {
-    const token = `{{${placeholderName}}}`;
-    setBodyHtml((current) => {
-      if (!current) {
-        return token;
-      }
-      const needsSpace = !/\s$/.test(current);
-      return `${current}${needsSpace ? '\n' : ''}${token}`;
-    });
-    markDirty();
+    insertIntoEditor(buildPlaceholderToken(placeholderName));
   }
 
-  async function handleRefreshPreview() {
+  const refreshPreview = useCallback(async () => {
+    if (!containerId) {
+      return null;
+    }
     setPreviewError(null);
     try {
       const result = await onPreview({
@@ -141,12 +134,22 @@ export function EmailContentTemplateForm({
       setPreviewError(getErrorMessage(error, 'สร้างตัวอย่างไม่สำเร็จ'));
       return null;
     }
-  }
+  }, [bodyHtml, containerId, onPreview, sampleVars, subjectTemplate]);
+
+  useEffect(() => {
+    if (!containerId) {
+      return undefined;
+    }
+    const handle = window.setTimeout(() => {
+      void refreshPreview();
+    }, PREVIEW_DEBOUNCE_MS);
+    return () => window.clearTimeout(handle);
+  }, [bodyHtml, containerId, refreshPreview, sampleVars, subjectTemplate]);
 
   async function handleOpenPreview() {
     setPreviewOpen(true);
     if (!preview || previewStale) {
-      await handleRefreshPreview();
+      await refreshPreview();
     }
   }
 
@@ -219,273 +222,234 @@ export function EmailContentTemplateForm({
 
   const saveDisabled = !isDirty || isSaving;
 
-  return (
-    <div className="pb-10">
-      <div className="sticky top-0 z-20 -mx-4 mb-6 border-b border-border bg-background/95 px-4 py-3 backdrop-blur-sm sm:-mx-6 sm:px-6">
-        <div className="mb-2">
-          <Link
-            href="/admin/email/templates"
-            className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-brand"
-          >
-            <HiArrowLeft className="size-3.5" aria-hidden="true" />
-            กลับไปรายการเทมเพลต
-          </Link>
-        </div>
+  const dockSummary = (
+    <>
+      <span className="font-medium text-ink">{enabled ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}</span>
+      <span aria-hidden="true"> · </span>
+      <span className="truncate">{containerName}</span>
+    </>
+  );
 
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0 space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="font-display text-xl font-semibold text-ink sm:text-2xl text-balance">
-                {name.trim() || template.name}
-              </h1>
-              <Badge className="font-mono uppercase tracking-wide">{template.key}</Badge>
-              <Badge status={enabled ? 'published' : 'draft'}>
-                {enabled ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}
-              </Badge>
-              {isDirty ? (
-                <Badge status="archived" className="border-warning-text/20">
-                  ยังไม่บันทึก
-                </Badge>
-              ) : null}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              บันทึกแล้วมีผลทันที — ไม่มีสถานะแบบร่าง/เผยแพร่
-            </p>
-          </div>
+  const headerBadges = (
+    <>
+      <Badge className="font-mono text-[10px] uppercase tracking-wide">{template.key}</Badge>
+      <Badge status={enabled ? 'published' : 'draft'}>{enabled ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}</Badge>
+      {isDirty ? (
+        <Badge status="archived" className="border-warning-text/20">
+          ยังไม่บันทึก
+        </Badge>
+      ) : null}
+    </>
+  );
 
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                void handleOpenPreview();
-              }}
-              disabled={isPreviewing || !containerId}
-              aria-busy={isPreviewing}
-            >
-              <HiEye className="size-4" aria-hidden="true" />
-              {isPreviewing ? 'กำลังสร้าง...' : 'ดูตัวอย่าง'}
-            </Button>
-            <Button
-              type="button"
-              disabled={saveDisabled}
-              aria-busy={isSaving}
-              onClick={() => {
-                void handleSave();
-              }}
-            >
-              {isSaving ? 'กำลังบันทึก...' : 'บันทึก'}
-            </Button>
-          </div>
-        </div>
+  const headerActions = (
+    <>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="lg:hidden"
+        onClick={() => {
+          void handleOpenPreview();
+        }}
+        disabled={isPreviewing || !containerId}
+        aria-busy={isPreviewing}
+      >
+        <HiEye className="size-4" aria-hidden="true" />
+        ดูตัวอย่าง
+      </Button>
+      <Button
+        type="button"
+        size="sm"
+        disabled={saveDisabled}
+        aria-busy={isSaving}
+        onClick={() => {
+          void handleSave();
+        }}
+      >
+        {isSaving ? 'กำลังบันทึก...' : 'บันทึก'}
+      </Button>
+    </>
+  );
+
+  const editorColumn = (
+    <>
+      <div className="shrink-0 border-b border-border px-3 py-2.5 sm:px-4">
+        <Label htmlFor="email-template-subject" required className="sr-only">
+          หัวข้ออีเมล
+        </Label>
+        <Input
+          id="email-template-subject"
+          value={subjectTemplate}
+          onChange={(event) => {
+            setSubjectTemplate(event.target.value);
+            markDirty();
+          }}
+          className="border-0 bg-transparent px-0 text-sm shadow-none focus-visible:ring-0"
+          placeholder="หัวข้ออีเมล"
+        />
       </div>
 
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="min-w-0 space-y-5 rounded-xl border border-border bg-card p-5 shadow-[var(--shadow-card)] sm:p-6">
-          <div>
-            <Label htmlFor="email-template-subject" required>
-              หัวข้ออีเมล
-            </Label>
-            <Input
-              id="email-template-subject"
-              value={subjectTemplate}
-              onChange={(event) => {
-                setSubjectTemplate(event.target.value);
-                markDirty();
-              }}
-              className="mt-1.5 font-mono text-sm"
-              placeholder="เช่น ยืนยันอีเมล Sopet"
-            />
-          </div>
+      <EmailInsertRail
+        onInsertBlock={insertIntoEditor}
+        placeholders={template.allowedPlaceholders}
+        onInsertPlaceholder={insertPlaceholder}
+      />
 
-          <details className="group rounded-lg border border-border bg-surface/40 open:bg-surface/60">
-            <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2.5 text-sm text-muted-foreground marker:content-none [&::-webkit-details-marker]:hidden">
-              <HiOutlineInformationCircle
-                className="size-4 shrink-0 text-info-text"
-                aria-hidden="true"
-              />
-              <span className="font-medium text-ink">แนวทาง HTML ที่รองรับอีเมล</span>
-              <span className="ml-auto text-xs text-muted-foreground group-open:hidden">แสดง</span>
-              <span className="ml-auto hidden text-xs text-muted-foreground group-open:inline">
-                ซ่อน
-              </span>
-            </summary>
-            <ul className="space-y-1.5 border-t border-border px-3 py-3 pl-9 text-sm text-muted-foreground">
-              <li>
-                ใช้โครงสร้าง <code className="font-mono text-ink">&lt;table&gt;</code> และ inline
-                styles
-              </li>
-              <li>
-                ห้าม <code className="font-mono text-ink">&lt;script&gt;</code> / ฟอร์มรีโมต / event
-                handlers
-              </li>
-              <li>
-                คลิกตัวแปรด้านขวาเพื่อแทรก <code className="font-mono text-ink">{'{{…}}'}</code>{' '}
-                ลงในเนื้อหา
-              </li>
-            </ul>
-          </details>
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+        <EmailHtmlDeveloperEditor
+          id="email-template-body"
+          label="HTML เนื้อหา"
+          value={bodyHtml}
+          onChange={(value) => {
+            setBodyHtml(value);
+            markDirty();
+          }}
+          fillHeight
+          required
+          invalid={errors.length > 0}
+          describedById="email-template-form-errors"
+          onEditorMount={(editor) => {
+            monacoRef.current = editor;
+          }}
+        />
+      </div>
 
-          <EmailHtmlDeveloperEditor
-            id="email-template-body"
-            label="HTML เนื้อหา"
-            value={bodyHtml}
-            onChange={(value) => {
-              setBodyHtml(value);
-              markDirty();
-            }}
-            minHeight={480}
-            required
-            invalid={errors.length > 0}
-            describedById="email-template-form-errors"
-          />
-
-          <div id="email-template-form-errors">
-            <EmailValidationAlert errors={errors} warnings={template.warnings} />
-          </div>
+      {errors.length > 0 ? (
+        <div id="email-template-form-errors" className="shrink-0 border-t border-border px-4 py-2">
+          <EmailValidationAlert errors={errors} warnings={template.warnings} />
         </div>
+      ) : (
+        <div id="email-template-form-errors" className="sr-only" />
+      )}
 
-        <aside className="space-y-4 xl:sticky xl:top-[7.5rem] xl:self-start">
-          <AsideSection title="การตั้งค่า" description="ชื่อ การเปิดใช้ และโครงอีเมล">
-            <div className="space-y-4">
-              <div>
-                <Label htmlFor="email-template-name" required>
-                  ชื่อเทมเพลต
-                </Label>
-                <Input
-                  id="email-template-name"
-                  value={name}
-                  onChange={(event) => {
-                    setName(event.target.value);
-                    markDirty();
-                  }}
-                  className="mt-1.5"
-                />
-              </div>
-
-              <label
-                htmlFor="email-template-enabled"
-                className="flex cursor-pointer items-start gap-3 rounded-lg border border-border bg-surface/50 px-3 py-3 transition-colors hover:bg-surface"
-              >
-                <input
-                  id="email-template-enabled"
-                  type="checkbox"
-                  role="switch"
-                  aria-checked={enabled}
-                  className="mt-0.5 h-4 w-4 rounded border-border accent-brand"
-                  checked={enabled}
-                  onChange={(event) => {
-                    setEnabled(event.target.checked);
-                    markDirty();
-                  }}
-                />
-                <span className="min-w-0">
-                  <span className="block text-sm font-medium text-ink">เปิดใช้เทมเพลตนี้</span>
-                  <span className="mt-0.5 block text-xs text-muted-foreground">
-                    {enabled
-                      ? 'ส่งจริงใช้เนื้อหานี้จากฐานข้อมูล'
-                      : 'ส่งจริงจะใช้เทมเพลตสำรองในระบบ (ไม่ลบข้อมูล)'}
-                  </span>
-                </span>
-              </label>
-
-              <EmailContainerPicker
-                id="email-template-container"
-                containers={containers}
-                value={containerId}
-                onChange={(value) => {
-                  setContainerId(value);
+      <EmailEditorSettingsDock summary={dockSummary}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-4 sm:col-span-2">
+            <div>
+              <Label htmlFor="email-template-name" required>
+                ชื่อเทมเพลต
+              </Label>
+              <Input
+                id="email-template-name"
+                value={name}
+                onChange={(event) => {
+                  setName(event.target.value);
                   markDirty();
                 }}
-                isLoading={containersLoading}
-                disabled={isSaving}
+                className="mt-1.5"
               />
             </div>
-          </AsideSection>
 
-          <AsideSection title="ตัวแปร" description="คลิกเพื่อแทรกเข้าเนื้อหา HTML">
-            <EmailAllowedPlaceholdersPanel
-              placeholders={template.allowedPlaceholders}
-              onInsert={insertPlaceholder}
-              hideTitle
-            />
-          </AsideSection>
-
-          <AsideSection
-            title="ตัวอย่างและส่งทดสอบ"
-            description="ใส่ค่าตัวอย่าง ดูผลลัพธ์ หรือส่งอีเมลจริงไปยังที่อยู่อีเมล"
-          >
-            <div className="space-y-4">
-              <EmailSampleVarsForm
-                placeholders={template.allowedPlaceholders}
-                values={sampleVars}
-                dense
-                onChange={(varName, value) => {
-                  setSampleVars((current) => ({ ...current, [varName]: value }));
-                  setPreviewStale(true);
+            <label
+              htmlFor="email-template-enabled"
+              className="flex cursor-pointer items-start gap-3 rounded-lg border border-border bg-card px-3 py-3"
+            >
+              <input
+                id="email-template-enabled"
+                type="checkbox"
+                role="switch"
+                aria-checked={enabled}
+                className="mt-0.5 h-4 w-4 rounded border-border accent-brand"
+                checked={enabled}
+                onChange={(event) => {
+                  setEnabled(event.target.checked);
+                  markDirty();
                 }}
               />
-              {previewError && !previewOpen ? (
+              <span className="min-w-0 text-xs text-muted-foreground">
+                <span className="block text-sm font-medium text-ink">เปิดใช้เทมเพลตนี้</span>
+                {enabled ? 'ส่งจริงใช้เนื้อหานี้จากฐานข้อมูล' : 'ส่งจริงจะใช้เทมเพลตสำรองในระบบ'}
+              </span>
+            </label>
+
+            <EmailContainerPicker
+              id="email-template-container"
+              containers={containers}
+              value={containerId}
+              onChange={(value) => {
+                setContainerId(value);
+                markDirty();
+              }}
+              isLoading={containersLoading}
+              disabled={isSaving}
+            />
+          </div>
+
+          <div className="space-y-4 sm:col-span-2">
+            <EmailSampleVarsForm
+              placeholders={template.allowedPlaceholders}
+              values={sampleVars}
+              dense
+              onChange={(varName, value) => {
+                setSampleVars((current) => ({ ...current, [varName]: value }));
+                setPreviewStale(true);
+              }}
+            />
+            <div className="space-y-2 border-t border-border pt-4">
+              <Label htmlFor="email-template-test-to" required>
+                ส่งทดสอบไปที่อีเมล
+              </Label>
+              <Input
+                id="email-template-test-to"
+                type="email"
+                autoComplete="email"
+                value={testEmail}
+                onChange={(event) => {
+                  setTestEmail(event.target.value);
+                  setTestSendError(null);
+                }}
+                placeholder="you@example.com"
+                className="text-sm"
+              />
+              {testSendError ? (
                 <p role="alert" className="text-sm text-danger">
-                  {previewError}
+                  {testSendError}
                 </p>
               ) : null}
               <Button
                 type="button"
-                variant="outline"
                 className="w-full"
                 onClick={() => {
-                  void handleOpenPreview();
+                  void handleSendTest();
                 }}
-                disabled={isPreviewing || !containerId}
-                aria-busy={isPreviewing}
+                disabled={isSendingTest || !containerId || !testEmail.trim()}
+                aria-busy={isSendingTest}
               >
-                <HiEye className="size-4" aria-hidden="true" />
-                {isPreviewing ? 'กำลังสร้างตัวอย่าง...' : 'ดูตัวอย่างอีเมล'}
+                <HiPaperAirplane className="size-4" aria-hidden="true" />
+                {isSendingTest ? 'กำลังส่ง...' : 'ส่งอีเมลทดสอบ'}
               </Button>
-
-              <div className="space-y-2 border-t border-border pt-4">
-                <Label htmlFor="email-template-test-to" required>
-                  ส่งทดสอบไปที่อีเมล
-                </Label>
-                <Input
-                  id="email-template-test-to"
-                  type="email"
-                  autoComplete="email"
-                  value={testEmail}
-                  onChange={(event) => {
-                    setTestEmail(event.target.value);
-                    setTestSendError(null);
-                  }}
-                  placeholder="you@example.com"
-                  className="font-mono text-sm"
-                />
-                <p className="text-xs text-muted-foreground">
-                  ส่งอีเมลจริงผ่าน Resend โดยใช้เนื้อหาที่กำลังแก้ไขและค่าตัวอย่างด้านบน
-                  (หัวข้อขึ้นต้นด้วย [ทดสอบ])
-                </p>
-                {testSendError ? (
-                  <p role="alert" className="text-sm text-danger">
-                    {testSendError}
-                  </p>
-                ) : null}
-                <Button
-                  type="button"
-                  className="w-full"
-                  onClick={() => {
-                    void handleSendTest();
-                  }}
-                  disabled={isSendingTest || !containerId || !testEmail.trim()}
-                  aria-busy={isSendingTest}
-                >
-                  <HiPaperAirplane className="size-4" aria-hidden="true" />
-                  {isSendingTest ? 'กำลังส่ง...' : 'ส่งอีเมลทดสอบ'}
-                </Button>
-              </div>
             </div>
-          </AsideSection>
-        </aside>
-      </div>
+          </div>
+        </div>
+      </EmailEditorSettingsDock>
+    </>
+  );
+
+  const stageColumn = (
+    <EmailLivePreviewPane
+      subject={preview?.subject ?? subjectTemplate}
+      html={preview?.html ?? null}
+      isLoading={isPreviewing}
+      error={previewError}
+      isStale={previewStale}
+      viewport={liveViewport}
+      onViewportChange={setLiveViewport}
+      fill
+    />
+  );
+
+  return (
+    <>
+      <EmailEditorStudioFrame
+        backHref="/admin/email/templates"
+        backLabel="กลับไปรายการเทมเพลต"
+        title={name.trim() || template.name}
+        badges={headerBadges}
+        headerActions={headerActions}
+        editorColumn={editorColumn}
+        stageColumn={stageColumn}
+      />
 
       <EmailPreviewModal
         open={previewOpen}
@@ -498,9 +462,9 @@ export function EmailContentTemplateForm({
         missingPlaceholders={preview?.missingPlaceholders}
         isRefreshing={isPreviewing}
         onRefresh={() => {
-          void handleRefreshPreview();
+          void refreshPreview();
         }}
       />
-    </div>
+    </>
   );
 }
