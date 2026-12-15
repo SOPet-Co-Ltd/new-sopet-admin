@@ -895,6 +895,7 @@ export enum EmailTemplateKey {
   AdminInvite = 'ADMIN_INVITE',
   EmailVerification = 'EMAIL_VERIFICATION',
   OrderPaid = 'ORDER_PAID',
+  OrderShipped = 'ORDER_SHIPPED',
   OrderStatusChanged = 'ORDER_STATUS_CHANGED',
   PasswordReset = 'PASSWORD_RESET',
   StoreMemberInvite = 'STORE_MEMBER_INVITE',
