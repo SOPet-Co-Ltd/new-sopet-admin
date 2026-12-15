@@ -111,7 +111,8 @@ export function buildAdminNavSections({
     {
       title: 'การค้นหา',
       items: [
-        { href: '/admin/search/synonyms', label: 'คำพ้องความหมาย', icon: HiMagnifyingGlass },
+        { href: '/admin/search/synonyms', label: 'ขยายคำค้น', icon: HiMagnifyingGlass },
+        { href: '/admin/search/keywords', label: 'ติดคำบนสินค้า', icon: HiMagnifyingGlass },
         { href: '/admin/search/tuning', label: 'ปรับการจัดอันดับ', icon: HiMagnifyingGlass },
         { href: '/admin/search/analytics', label: 'วิเคราะห์การค้นหา', icon: HiMagnifyingGlass },
       ],

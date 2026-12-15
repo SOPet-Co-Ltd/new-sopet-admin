@@ -67,7 +67,7 @@ describe('AdminSearchAnalyticsPage', () => {
     expect(screen.getByText('ส่งออก CSV')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'ล้างข้อมูล' })).toBeInTheDocument();
     expect(screen.getByText('เวลาตอบสนองเฉลี่ย')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /จัดการคำพ้องความหมาย/ })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'ขยายคำค้น' })).toHaveAttribute(
       'href',
       '/admin/search/synonyms',
     );

@@ -1,23 +1,31 @@
 'use client';
 
-import Link from 'next/link';
-import { useMemo, useState } from 'react';
-import { HiArrowLeft, HiEye } from 'react-icons/hi2';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import type { editor as MonacoEditor } from 'monaco-editor';
+import { HiEye } from 'react-icons/hi2';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ConfirmDeleteButton } from '@/components/ui/confirm-delete-button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { EmailAllowedPlaceholdersPanel } from '@/components/admin/email/email-allowed-placeholders-panel';
+import { EmailEditorSettingsDock } from '@/components/admin/email/email-editor-settings-dock';
+import { EmailEditorStudioFrame } from '@/components/admin/email/email-editor-studio-frame';
 import { EmailHtmlDeveloperEditor } from '@/components/admin/email/email-html-developer-editor';
+import { EmailInsertRail } from '@/components/admin/email/email-insert-rail';
+import {
+  EmailLivePreviewPane,
+  type EmailLivePreviewViewport,
+} from '@/components/admin/email/email-live-preview-pane';
 import { EmailPreviewModal } from '@/components/admin/email/email-preview-modal';
 import { EmailValidationAlert } from '@/components/admin/email/email-validation-alert';
 import { getErrorMessage } from '@/lib/api/errors';
+import { buildPlaceholderToken } from '@/lib/email-cms/block-snippets';
+import { insertTextInMonaco } from '@/lib/email-cms/monaco-insert';
 import {
   buildMarketingClientPreview,
   MARKETING_PLACEHOLDER_INFOS,
 } from '@/lib/marketing-email/preview';
 import { collectMarketingContentErrors } from '@/lib/marketing-email/validation';
-import { cn } from '@/lib/utils';
 
 export type MarketingTemplateSaveValues = {
   name: string;
@@ -36,35 +44,6 @@ type MarketingTemplateFormProps = {
   onSaved?: (templateId: string) => void;
 };
 
-function AsideSection({
-  title,
-  description,
-  children,
-  className,
-}: {
-  title: string;
-  description?: string;
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <section
-      className={cn(
-        'rounded-xl border border-border bg-card px-4 py-4 shadow-[var(--shadow-card)]',
-        className,
-      )}
-    >
-      <header className="mb-3">
-        <h2 className="text-sm font-semibold text-ink">{title}</h2>
-        {description ? (
-          <p className="mt-0.5 text-xs text-muted-foreground text-pretty">{description}</p>
-        ) : null}
-      </header>
-      {children}
-    </section>
-  );
-}
-
 export function MarketingTemplateForm({
   title,
   initial,
@@ -81,6 +60,9 @@ export function MarketingTemplateForm({
   const [isDirty, setIsDirty] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [liveViewport, setLiveViewport] = useState<EmailLivePreviewViewport>('mobile');
+
+  const monacoRef = useRef<MonacoEditor.IStandaloneCodeEditor | null>(null);
 
   const displayErrors = useMemo(
     () =>
@@ -106,10 +88,18 @@ export function MarketingTemplateForm({
     setIsDirty(true);
   }
 
+  const insertIntoEditor = useCallback(
+    (text: string) => {
+      insertTextInMonaco(monacoRef.current, text, bodyHtml, (next) => {
+        setBodyHtml(next);
+        markDirty();
+      });
+    },
+    [bodyHtml],
+  );
+
   function insertPlaceholder(placeholderName: string) {
-    const token = `{{${placeholderName}}}`;
-    setBodyHtml((current) => (current ? `${current}${token}` : token));
-    markDirty();
+    insertIntoEditor(buildPlaceholderToken(placeholderName));
   }
 
   async function handleSave() {
@@ -137,91 +127,119 @@ export function MarketingTemplateForm({
     }
   }
 
-  return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <Button variant="ghost" size="sm" asChild>
-            <Link href="/admin/marketing/emails/templates" aria-label="กลับไปรายการเทมเพลต">
-              <HiArrowLeft className="size-4" />
-            </Link>
-          </Button>
-          <h1 className="font-display text-xl font-semibold text-ink sm:text-2xl">{title}</h1>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="secondary" onClick={() => setPreviewOpen(true)}>
-            <HiEye className="size-4" />
-            ดูตัวอย่าง
-          </Button>
-          {onDelete ? (
-            <ConfirmDeleteButton
-              confirmLabel={name.trim() || 'เทมเพลตนี้'}
-              title="ลบเทมเพลต"
-              description="แคมเปญที่สร้างไปแล้วจะไม่ถูกลบ"
-              isDeleting={deleting}
-              onConfirm={onDelete}
-            />
-          ) : null}
-          <Button
-            type="button"
-            disabled={saving || displayErrors.length > 0}
-            aria-busy={saving}
-            onClick={() => void handleSave()}
-          >
-            บันทึก
-          </Button>
-        </div>
+  const dockSummary = (
+    <>
+      <span className="truncate font-medium text-ink">{name.trim() || 'ยังไม่มีชื่อ'}</span>
+      {previewText.trim() ? (
+        <>
+          <span aria-hidden="true"> · </span>
+          <span className="truncate text-muted-foreground">{previewText.trim()}</span>
+        </>
+      ) : null}
+    </>
+  );
+
+  const headerBadges = isDirty ? (
+    <Badge status="archived" className="border-warning-text/20">
+      ยังไม่บันทึก
+    </Badge>
+  ) : null;
+
+  const headerActions = (
+    <>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="lg:hidden"
+        onClick={() => setPreviewOpen(true)}
+      >
+        <HiEye className="size-4" aria-hidden="true" />
+        ดูตัวอย่าง
+      </Button>
+      {onDelete ? (
+        <ConfirmDeleteButton
+          confirmLabel={name.trim() || 'เทมเพลตนี้'}
+          title="ลบเทมเพลต"
+          description="แคมเปญที่สร้างไปแล้วจะไม่ถูกลบ"
+          isDeleting={deleting}
+          onConfirm={onDelete}
+        />
+      ) : null}
+      <Button
+        type="button"
+        size="sm"
+        disabled={saving || displayErrors.length > 0}
+        aria-busy={saving}
+        onClick={() => void handleSave()}
+      >
+        บันทึก
+      </Button>
+    </>
+  );
+
+  const editorColumn = (
+    <>
+      <div className="shrink-0 border-b border-border px-3 py-2.5 sm:px-4">
+        <Label htmlFor="template-subject" className="sr-only">
+          หัวข้ออีเมล
+        </Label>
+        <Input
+          id="template-subject"
+          value={subjectTemplate}
+          onChange={(e) => {
+            setSubjectTemplate(e.target.value);
+            markDirty();
+          }}
+          className="border-0 bg-transparent px-0 text-sm shadow-none focus-visible:ring-0"
+          placeholder="หัวข้ออีเมล"
+        />
       </div>
 
-      {saveError ? (
-        <p className="text-sm text-danger" role="alert">
-          {saveError}
-        </p>
-      ) : null}
+      <EmailInsertRail
+        onInsertBlock={insertIntoEditor}
+        placeholders={[...MARKETING_PLACEHOLDER_INFOS]}
+        onInsertPlaceholder={insertPlaceholder}
+      />
 
-      <div className="grid gap-6 xl:grid-cols-[1fr_280px]">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+        <EmailHtmlDeveloperEditor
+          id="marketing-template-body"
+          label="เนื้อหาอีเมล (HTML)"
+          value={bodyHtml}
+          onChange={(value) => {
+            setBodyHtml(value);
+            markDirty();
+          }}
+          fillHeight
+          required
+          invalid={displayErrors.length > 0}
+          describedById="marketing-template-form-errors"
+          onEditorMount={(editor) => {
+            monacoRef.current = editor;
+          }}
+        />
+      </div>
+
+      <div
+        id="marketing-template-form-errors"
+        className="shrink-0 space-y-2 border-t border-border px-4 py-2"
+      >
+        {saveError ? (
+          <p className="text-sm text-danger" role="alert">
+            {saveError}
+          </p>
+        ) : null}
+        <EmailValidationAlert errors={displayErrors} />
+      </div>
+
+      <EmailEditorSettingsDock summary={dockSummary}>
         <div className="space-y-4">
           <div>
-            <Label htmlFor="template-subject">หัวข้ออีเมล</Label>
-            <Input
-              id="template-subject"
-              className="mt-1.5"
-              value={subjectTemplate}
-              onChange={(e) => {
-                setSubjectTemplate(e.target.value);
-                markDirty();
-              }}
-            />
-          </div>
-          <div>
-            <Label htmlFor="template-preview">ข้อความตัวอย่าง (preview)</Label>
-            <Input
-              id="template-preview"
-              className="mt-1.5"
-              value={previewText}
-              onChange={(e) => {
-                setPreviewText(e.target.value);
-                markDirty();
-              }}
-            />
-          </div>
-          <EmailHtmlDeveloperEditor
-            id="marketing-template-body"
-            label="เนื้อหาอีเมล (HTML)"
-            value={bodyHtml}
-            onChange={(value) => {
-              setBodyHtml(value);
-              markDirty();
-            }}
-            minHeight={400}
-            required
-            invalid={displayErrors.length > 0}
-          />
-          <EmailValidationAlert errors={displayErrors} />
-        </div>
-
-        <aside className="space-y-4">
-          <AsideSection title="ชื่อเทมเพลต" description="ใช้ในรายการแอดมินและตอนเริ่มแคมเปญ">
+            <Label htmlFor="template-name">ชื่อเทมเพลต</Label>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              ใช้ในรายการแอดมินและตอนเริ่มแคมเปญ
+            </p>
             <Input
               id="template-name"
               value={name}
@@ -230,17 +248,50 @@ export function MarketingTemplateForm({
                 markDirty();
               }}
               placeholder="เช่น โปรโมชันรายเดือน"
+              className="mt-1.5"
             />
-          </AsideSection>
-          <AsideSection title="ตัวแปร" description="คลิกเพื่อแทรกเข้าเนื้อหา HTML">
-            <EmailAllowedPlaceholdersPanel
-              placeholders={[...MARKETING_PLACEHOLDER_INFOS]}
-              onInsert={insertPlaceholder}
-              hideTitle
+          </div>
+          <div>
+            <Label htmlFor="template-preview">ข้อความตัวอย่าง (preview)</Label>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              ข้อความสั้นๆ ที่แสดงถัดจากหัวข้อในรายการอีเมล
+            </p>
+            <Input
+              id="template-preview"
+              value={previewText}
+              onChange={(e) => {
+                setPreviewText(e.target.value);
+                markDirty();
+              }}
+              className="mt-1.5"
             />
-          </AsideSection>
-        </aside>
-      </div>
+          </div>
+        </div>
+      </EmailEditorSettingsDock>
+    </>
+  );
+
+  const stageColumn = (
+    <EmailLivePreviewPane
+      subject={previewPayload.subject}
+      html={previewPayload.html}
+      viewport={liveViewport}
+      onViewportChange={setLiveViewport}
+      fill
+    />
+  );
+
+  return (
+    <>
+      <EmailEditorStudioFrame
+        backHref="/admin/marketing/emails/templates"
+        backLabel="กลับไปรายการเทมเพลต"
+        title={title}
+        badges={headerBadges}
+        headerActions={headerActions}
+        editorColumn={editorColumn}
+        stageColumn={stageColumn}
+      />
 
       <EmailPreviewModal
         open={previewOpen}
@@ -249,6 +300,6 @@ export function MarketingTemplateForm({
         html={previewPayload.html}
         isDirty={isDirty}
       />
-    </div>
+    </>
   );
 }

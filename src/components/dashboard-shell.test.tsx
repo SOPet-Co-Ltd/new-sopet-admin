@@ -3,8 +3,10 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DashboardShell } from './dashboard-shell';
 
+const mockPathname = vi.hoisted(() => ({ value: '/admin/analytics' }));
+
 vi.mock('next/navigation', () => ({
-  usePathname: () => '/admin/analytics',
+  usePathname: () => mockPathname.value,
 }));
 
 vi.mock('@tanstack/react-query', () => ({
@@ -123,6 +125,51 @@ describe('DashboardShell sidebar footer', () => {
 
     expect(screen.queryByText('admin@sopet.org')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'ออกจากระบบ' })).toBeInTheDocument();
+  });
+});
+
+describe('DashboardShell email studio layout', () => {
+  beforeEach(() => {
+    mockPathname.value = '/admin/analytics';
+    mockedUseLogout.mockReturnValue(vi.fn());
+    mockedUseCurrentUser.mockReturnValue({
+      user: null,
+      isAuthenticated: false,
+    });
+    mockedUseTheme.mockReturnValue({
+      theme: 'light',
+      mounted: true,
+      toggleTheme: vi.fn(),
+      isDark: false,
+      setTheme: vi.fn(),
+      systemTheme: 'light',
+      storedTheme: null,
+    });
+  });
+
+  it('uses document column on list routes', () => {
+    render(
+      <DashboardShell brandHref="/admin" brandLabel="Admin" navSections={navSections}>
+        <div>content</div>
+      </DashboardShell>,
+    );
+
+    const main = screen.getByRole('main');
+    expect(main).not.toHaveAttribute('data-email-studio', 'true');
+    expect(main.querySelector('.max-w-6xl')).toBeInTheDocument();
+  });
+
+  it('uses full-height studio on template editor routes', () => {
+    mockPathname.value = '/admin/email/templates/ADMIN_INVITE';
+    render(
+      <DashboardShell brandHref="/admin" brandLabel="Admin" navSections={navSections}>
+        <div>studio</div>
+      </DashboardShell>,
+    );
+
+    const main = screen.getByRole('main');
+    expect(main).toHaveAttribute('data-email-studio', 'true');
+    expect(main.querySelector('.max-w-6xl')).not.toBeInTheDocument();
   });
 });
 

@@ -13,7 +13,7 @@ function TemplatesListSkeleton() {
       aria-busy="true"
       aria-label="กำลังโหลดเทมเพลตอีเมล"
     >
-      {Array.from({ length: 8 }).map((_, index) => (
+      {Array.from({ length: 9 }).map((_, index) => (
         <div
           key={index}
           className="h-10 animate-pulse rounded bg-surface motion-reduce:animate-none"
@@ -31,7 +31,7 @@ export default function AdminEmailTemplatesPage() {
     <div>
       <PageHeader
         title="เทมเพลตอีเมลธุรกรรม"
-        description="แก้ไขหัวข้อและเนื้อหา HTML ตามเส้นทางส่งอีเมลทั้ง 8 รายการ"
+        description="แก้ไขหัวข้อและเนื้อหา HTML ตามเส้นทางส่งอีเมลทั้ง 9 รายการ"
       />
 
       {error ? (

@@ -1,11 +1,13 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import { useRef } from 'react';
+import type { editor as MonacoEditor } from 'monaco-editor';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 
 // Local monaco bootstrap (src/lib/monaco) — avoids jsDelivr CDN blocked by CSP.
-const MonacoEditor = dynamic(() => import('@/lib/monaco/monaco-editor'), {
+const MonacoEditorView = dynamic(() => import('@/lib/monaco/monaco-editor'), {
   ssr: false,
   loading: () => (
     <div
@@ -35,6 +37,8 @@ export function EmailHtmlDeveloperEditor({
   disabled,
   required,
   language = 'html',
+  onEditorMount,
+  fillHeight = false,
 }: {
   id: string;
   label: string;
@@ -47,13 +51,19 @@ export function EmailHtmlDeveloperEditor({
   disabled?: boolean;
   required?: boolean;
   language?: 'html' | 'plaintext';
+  onEditorMount?: (editor: MonacoEditor.IStandaloneCodeEditor) => void;
+  /** Grow to fill a flex parent (email studio layout). */
+  fillHeight?: boolean;
 }) {
-  // placeholder kept for API compatibility with callers; Monaco has no native placeholder.
   void placeholder;
 
+  const editorRef = useRef<MonacoEditor.IStandaloneCodeEditor | null>(null);
+
+  const editorPixelHeight = fillHeight ? '100%' : minHeight;
+
   return (
-    <div>
-      <div className="flex items-center justify-between gap-2">
+    <div className={cn(fillHeight && 'flex min-h-0 flex-1 flex-col')}>
+      <div className="flex shrink-0 items-center justify-between gap-2 px-1">
         <Label htmlFor={id} required={required}>
           {label}
         </Label>
@@ -66,20 +76,27 @@ export function EmailHtmlDeveloperEditor({
         data-invalid={invalid ? 'true' : undefined}
         aria-describedby={describedById}
         className={cn(
-          'mt-1.5 overflow-hidden rounded-lg border bg-white shadow-sm transition-colors',
+          'overflow-hidden border bg-white transition-colors',
+          fillHeight
+            ? 'mt-1.5 min-h-[12rem] flex-1 rounded-none border-x-0 border-b-0 shadow-none'
+            : 'mt-1.5 rounded-lg shadow-sm',
           invalid
             ? 'border-danger ring-2 ring-danger/20'
             : 'border-border focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20',
           disabled && 'pointer-events-none opacity-50',
         )}
-        style={{ minHeight }}
+        style={fillHeight ? undefined : { minHeight }}
       >
-        <MonacoEditor
-          height={minHeight}
+        <MonacoEditorView
+          height={editorPixelHeight}
           language={language}
           theme="vs"
           value={value}
           onChange={(next) => onChange(next ?? '')}
+          onMount={(editor) => {
+            editorRef.current = editor;
+            onEditorMount?.(editor);
+          }}
           loading={
             <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
               กำลังโหลดตัวแก้ไขโค้ด…

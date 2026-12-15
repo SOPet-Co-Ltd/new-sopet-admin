@@ -41,7 +41,10 @@ async function fillRequiredBasics(page: Page, code: string, name: string) {
 
 /** UI-AA-002 — section order after จำกัดการใช้. */
 async function assertUiAa002SectionOrder(page: Page) {
-  const headings = await page.getByRole('heading', { level: 3 }).allTextContents();
+  await expect(page.getByRole('heading', { level: 3, name: 'จำกัดการใช้' })).toBeVisible();
+  const headings = (await page.getByRole('heading', { level: 3 }).allTextContents()).map((text) =>
+    text.trim(),
+  );
   const usageIdx = headings.indexOf('จำกัดการใช้');
   const autoApplyIdx = headings.indexOf('ใช้อัตโนมัติ');
   const membersIdx = headings.indexOf('สมาชิกเท่านั้น');
