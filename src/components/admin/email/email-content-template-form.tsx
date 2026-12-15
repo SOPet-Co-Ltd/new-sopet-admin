@@ -136,15 +136,20 @@ export function EmailContentTemplateForm({
     }
   }, [bodyHtml, containerId, onPreview, sampleVars, subjectTemplate]);
 
+  const refreshPreviewRef = useRef(refreshPreview);
+  useEffect(() => {
+    refreshPreviewRef.current = refreshPreview;
+  }, [refreshPreview]);
+
   useEffect(() => {
     if (!containerId) {
       return undefined;
     }
     const handle = window.setTimeout(() => {
-      void refreshPreview();
+      void refreshPreviewRef.current();
     }, PREVIEW_DEBOUNCE_MS);
     return () => window.clearTimeout(handle);
-  }, [bodyHtml, containerId, refreshPreview, sampleVars, subjectTemplate]);
+  }, [bodyHtml, containerId, sampleVars, subjectTemplate]);
 
   async function handleOpenPreview() {
     setPreviewOpen(true);
