@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { formatCurrency } from '@/lib/utils';
 import type { Order } from '@/types';
 import VendorOrdersPage from './page';
 
@@ -127,6 +128,37 @@ describe('VendorOrdersPage', () => {
     render(<VendorOrdersPage />);
 
     expect(screen.getByRole('button', { name: 'ยืนยันชำระเงิน' })).toBeInTheDocument();
+  });
+
+  it('shows customer name and order total in the order column', () => {
+    mockedUseVendorStoreId.mockReturnValue('store-1');
+    mockedUseVendorOrders.mockReturnValue({
+      data: {
+        items: [
+          {
+            ...MOCK_ORDER,
+            shippingAddress: {
+              fullName: 'สมชาย ใจดี',
+              phone: '0812345678',
+              addressLine1: '99 ถนนสุขุมวิท',
+              amphoe: 'วัฒนา',
+              province: 'กรุงเทพฯ',
+              postalCode: '10110',
+            },
+          },
+        ],
+        pagination: { page: 1, limit: 20, total: 1, totalPages: 1 },
+        actionableCount: 1,
+      },
+      isLoading: false,
+      isFetching: false,
+      error: null,
+    } as ReturnType<typeof useVendorOrders>);
+    render(<VendorOrdersPage />);
+
+    const orderCell = screen.getByText(MOCK_ORDER.orderNumber).closest('td');
+    expect(orderCell).toHaveTextContent('สมชาย ใจดี');
+    expect(orderCell).toHaveTextContent(formatCurrency(MOCK_ORDER.total));
   });
 
   it('opens workflow action dialog when next-step button is clicked', async () => {
