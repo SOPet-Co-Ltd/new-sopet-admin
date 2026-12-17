@@ -164,6 +164,9 @@ export const VENDOR_ORDERS_QUERY = gql`
         guestPhone
         guestName
         guestEmail
+        shippingAddress {
+          fullName
+        }
         items {
           id
           storeId
