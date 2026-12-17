@@ -33,6 +33,7 @@ import {
   labelVendorWorkflowAction,
 } from '@/lib/orders/vendor-action-queue';
 import { getVendorOrderWorkflowAction } from '@/lib/orders/workflow';
+import { getOrderCustomerName } from '@/lib/orders/display';
 import { formatCurrency, formatDateTime } from '@/lib/utils';
 import type { Order } from '@/types';
 
@@ -277,14 +278,24 @@ export default function VendorOrdersPage() {
         accessorKey: 'orderNumber',
         header: ({ column }) => <SortableHeader column={column}>คำสั่งซื้อ</SortableHeader>,
         cell: ({ row }) => (
-          <div className="whitespace-nowrap">
-            <p className="font-medium whitespace-nowrap text-ink">{row.original.orderNumber}</p>
+          <div className="min-w-0 w-full">
+            <p className="truncate font-medium whitespace-nowrap text-ink">
+              {row.original.orderNumber}
+            </p>
+            <div className="flex items-baseline justify-between gap-2">
+              <p className="min-w-0 truncate text-sm text-ink">
+                {getOrderCustomerName(row.original)}
+              </p>
+              <span className="shrink-0 tabular-nums text-sm text-ink sm:hidden">
+                {formatCurrency(row.original.total)}
+              </span>
+            </div>
             <p className="text-xs whitespace-nowrap text-muted-foreground">
               {formatDateTime(row.original.createdAt)}
             </p>
           </div>
         ),
-        meta: { className: 'whitespace-nowrap' },
+        meta: { className: 'min-w-[15rem] whitespace-nowrap' },
       },
       {
         id: 'nextAction',
