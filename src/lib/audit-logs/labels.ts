@@ -70,6 +70,11 @@ const ACTION_LABELS: Record<string, string> = {
   'search.synonym.created': 'สร้างคำพ้องความหมาย',
   'search.synonym.updated': 'แก้ไขคำพ้องความหมาย',
   'search.synonym.deleted': 'ลบคำพ้องความหมาย',
+  'search.keyword_rule.created': 'สร้างกฎคำค้นสินค้า',
+  'search.keyword_rule.updated': 'แก้ไขกฎคำค้นสินค้า',
+  'search.keyword_rule.deleted': 'ลบกฎคำค้นสินค้า',
+  'search.product_keywords.updated': 'แก้ไขคำค้นสินค้า',
+  'search.keywords.reapplied': 'นำกฎคำค้นไปใช้กับสินค้าทั้งหมด',
   'email.container.created': 'สร้างคอนเทนเนอร์อีเมล',
   'email.container.updated': 'แก้ไขคอนเทนเนอร์อีเมล',
   'email.container.default_set': 'ตั้งคอนเทนเนอร์อีเมลเริ่มต้น',
@@ -83,6 +88,11 @@ const ACTION_LABELS: Record<string, string> = {
   'store.reactivation_rejected': 'ปฏิเสธคำขอเปิดร้านอีกครั้ง',
   'api_key.created': 'สร้างคีย์ API',
   'api_key.revoked': 'เพิกถอนคีย์ API',
+  'blog.post.created': 'สร้างบทความ',
+  'blog.post.updated': 'แก้ไขบทความ',
+  'blog.post.deleted': 'ลบบทความ',
+  'blog.post.published': 'เผยแพร่บทความ',
+  'blog.post.unpublished': 'ยกเลิกเผยแพร่บทความ',
 };
 
 const RESOURCE_LABELS: Record<string, string> = {
@@ -101,6 +111,7 @@ const RESOURCE_LABELS: Record<string, string> = {
   shipping_provider: 'ผู้ให้บริการจัดส่ง',
   reactivation_request: 'คำขอเปิดร้านอีกครั้ง',
   api_key: 'คีย์ API',
+  blog: 'บทความ',
 };
 
 const ACTOR_LABELS: Record<AuditActorType, string> = {

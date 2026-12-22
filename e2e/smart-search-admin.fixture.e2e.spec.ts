@@ -9,7 +9,7 @@ test.describe('smart search admin fixture-e2e', () => {
   test('allows admin to open search synonyms page', async ({ page }) => {
     await authenticateAsAdmin(page);
     await page.goto('/admin/search/synonyms');
-    await expect(page.getByRole('heading', { name: 'คำพ้องความหมายการค้นหา' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'ขยายคำค้น' })).toBeVisible();
   });
 
   test('redirects vendor away from admin search routes', async ({ page }) => {

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { EmailContainerShellPreview } from '@/components/admin/email/email-container-shell-preview';
 import Link from 'next/link';
 import { HiArrowLeft } from 'react-icons/hi2';
 import { Card, CardBody, PageHeader } from '@/components/ui/card';
@@ -67,7 +68,7 @@ export function EmailContainerForm({
   const contentSlotErrorFocused = errors.some((message) => message.includes('{{{content}}}'));
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-6xl">
       <PageHeader
         title={title}
         back={
@@ -127,19 +128,22 @@ export function EmailContainerForm({
             <EmailSafeHtmlGuidance />
             <EmailContentSlotHint error={contentSlotErrorFocused} />
 
-            <EmailHtmlDeveloperEditor
-              id="email-container-html-shell"
-              label="HTML โครงคอนเทนเนอร์"
-              value={htmlShell}
-              onChange={(value) => {
-                setHtmlShell(value);
-                setIsDirty(true);
-              }}
-              minHeight={320}
-              required
-              invalid={errors.length > 0}
-              describedById="email-container-form-errors"
-            />
+            <div className="grid items-start gap-6 lg:grid-cols-2">
+              <EmailHtmlDeveloperEditor
+                id="email-container-html-shell"
+                label="HTML โครงคอนเทนเนอร์"
+                value={htmlShell}
+                onChange={(value) => {
+                  setHtmlShell(value);
+                  setIsDirty(true);
+                }}
+                minHeight={400}
+                required
+                invalid={errors.length > 0}
+                describedById="email-container-form-errors"
+              />
+              <EmailContainerShellPreview htmlShell={htmlShell} />
+            </div>
 
             <div id="email-container-form-errors">
               <EmailValidationAlert errors={errors} warnings={warnings} />

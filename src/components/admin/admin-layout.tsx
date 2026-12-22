@@ -19,6 +19,7 @@ import {
   HiTicket,
   HiTruck,
   HiBookOpen,
+  HiNewspaper,
   HiUserCircle,
   HiUserGroup,
   HiUsers,
@@ -106,12 +107,14 @@ export function buildAdminNavSections({
         },
         { href: '/admin/shipping', label: 'การจัดส่ง', icon: HiTruck },
         { href: '/admin/marketing/emails', label: 'อีเมลการตลาด', icon: HiEnvelope },
+        { href: '/admin/blog', label: 'บทความ', icon: HiNewspaper },
       ],
     },
     {
       title: 'การค้นหา',
       items: [
-        { href: '/admin/search/synonyms', label: 'คำพ้องความหมาย', icon: HiMagnifyingGlass },
+        { href: '/admin/search/synonyms', label: 'ขยายคำค้น', icon: HiMagnifyingGlass },
+        { href: '/admin/search/keywords', label: 'ติดคำบนสินค้า', icon: HiMagnifyingGlass },
         { href: '/admin/search/tuning', label: 'ปรับการจัดอันดับ', icon: HiMagnifyingGlass },
         { href: '/admin/search/analytics', label: 'วิเคราะห์การค้นหา', icon: HiMagnifyingGlass },
       ],

@@ -15,6 +15,7 @@ import { ThemeToggle } from '@/components/theme-toggle';
 import { useCurrentUser, useLogout } from '@/hooks/useAuth';
 import { useDashboardActivity } from '@/hooks/useDashboardActivity';
 import { createDashboardNavPrefetchHandlers } from '@/lib/react-query/prefetch-dashboard-nav';
+import { isEmailTemplateEditorPath } from '@/lib/email-cms/is-email-template-editor-path';
 import { cn } from '@/lib/utils';
 
 export type DashboardNavItem = {
@@ -105,6 +106,7 @@ export function DashboardShell({
   }
 
   const navOpen = mobileOpen || forceMobileNavOpen;
+  const studioLayout = isEmailTemplateEditorPath(pathname);
 
   function renderSidebar(options: { collapsed: boolean; showCollapseToggle: boolean }) {
     const { collapsed: isCollapsed, showCollapseToggle } = options;
@@ -351,8 +353,21 @@ export function DashboardShell({
           </div>
         </div>
 
-        <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-          <div className="mx-auto min-w-0 max-w-6xl px-4 py-6 sm:px-6 md:px-8 md:py-10">
+        <main
+          className={cn(
+            'min-h-0 flex-1 overscroll-contain',
+            studioLayout ? 'flex flex-col overflow-y-auto lg:overflow-hidden' : 'overflow-y-auto',
+          )}
+          data-email-studio={studioLayout ? 'true' : undefined}
+        >
+          <div
+            className={cn(
+              'min-w-0',
+              studioLayout
+                ? 'flex min-h-0 flex-1 flex-col lg:overflow-hidden'
+                : 'mx-auto max-w-6xl px-4 py-6 sm:px-6 md:px-8 md:py-10',
+            )}
+          >
             {children}
           </div>
         </main>

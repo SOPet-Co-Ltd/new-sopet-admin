@@ -164,6 +164,9 @@ export const VENDOR_ORDERS_QUERY = gql`
         guestPhone
         guestName
         guestEmail
+        shippingAddress {
+          fullName
+        }
         items {
           id
           storeId
@@ -2707,6 +2710,88 @@ export const UPDATE_SEARCH_SYNONYM = gql`
 export const DELETE_SEARCH_SYNONYM = gql`
   mutation DeleteSearchSynonym($id: String!) {
     deleteSearchSynonym(id: $id)
+  }
+`;
+
+export const SEARCH_KEYWORD_RULES_QUERY = gql`
+  query SearchKeywordRules {
+    searchKeywordRules {
+      id
+      keyword
+      matchTerms
+      isActive
+      updatedAt
+    }
+  }
+`;
+
+export const CREATE_SEARCH_KEYWORD_RULE = gql`
+  mutation CreateSearchKeywordRule($input: CreateSearchKeywordRuleInput!) {
+    createSearchKeywordRule(input: $input) {
+      id
+      keyword
+      matchTerms
+      isActive
+      updatedAt
+    }
+  }
+`;
+
+export const UPDATE_SEARCH_KEYWORD_RULE = gql`
+  mutation UpdateSearchKeywordRule($id: String!, $input: UpdateSearchKeywordRuleInput!) {
+    updateSearchKeywordRule(id: $id, input: $input) {
+      id
+      keyword
+      matchTerms
+      isActive
+      updatedAt
+    }
+  }
+`;
+
+export const DELETE_SEARCH_KEYWORD_RULE = gql`
+  mutation DeleteSearchKeywordRule($id: String!) {
+    deleteSearchKeywordRule(id: $id)
+  }
+`;
+
+export const ADMIN_PRODUCT_SEARCH_KEYWORD_LOOKUP_QUERY = gql`
+  query AdminProductSearchKeywordLookup($query: String!, $limit: Int) {
+    adminProductSearchKeywordLookup(query: $query, limit: $limit) {
+      productId
+      productName
+      searchKeywords
+      searchKeywordsManual
+      searchKeywordsExcluded
+      searchKeywordsLearned
+    }
+  }
+`;
+
+export const UPDATE_PRODUCT_SEARCH_KEYWORDS = gql`
+  mutation UpdateProductSearchKeywords($productId: String!, $keywords: [String!]!) {
+    updateProductSearchKeywords(productId: $productId, keywords: $keywords) {
+      productId
+      productName
+      searchKeywords
+      searchKeywordsManual
+      searchKeywordsExcluded
+      searchKeywordsLearned
+    }
+  }
+`;
+
+export const VENDOR_PRODUCT_LEARNED_SEARCH_KEYWORDS_QUERY = gql`
+  query VendorProductLearnedSearchKeywords($productId: String!) {
+    vendorProductLearnedSearchKeywords(productId: $productId)
+  }
+`;
+
+export const REAPPLY_SEARCH_KEYWORDS = gql`
+  mutation ReapplySearchKeywords {
+    reapplySearchKeywords {
+      updated
+    }
   }
 `;
 
