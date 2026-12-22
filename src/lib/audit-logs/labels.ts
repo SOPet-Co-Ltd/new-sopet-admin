@@ -88,6 +88,11 @@ const ACTION_LABELS: Record<string, string> = {
   'store.reactivation_rejected': 'ปฏิเสธคำขอเปิดร้านอีกครั้ง',
   'api_key.created': 'สร้างคีย์ API',
   'api_key.revoked': 'เพิกถอนคีย์ API',
+  'blog.post.created': 'สร้างบทความ',
+  'blog.post.updated': 'แก้ไขบทความ',
+  'blog.post.deleted': 'ลบบทความ',
+  'blog.post.published': 'เผยแพร่บทความ',
+  'blog.post.unpublished': 'ยกเลิกเผยแพร่บทความ',
 };
 
 const RESOURCE_LABELS: Record<string, string> = {
@@ -106,6 +111,7 @@ const RESOURCE_LABELS: Record<string, string> = {
   shipping_provider: 'ผู้ให้บริการจัดส่ง',
   reactivation_request: 'คำขอเปิดร้านอีกครั้ง',
   api_key: 'คีย์ API',
+  blog: 'บทความ',
 };
 
 const ACTOR_LABELS: Record<AuditActorType, string> = {

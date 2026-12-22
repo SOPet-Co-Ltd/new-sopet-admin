@@ -9,6 +9,7 @@ export const UPLOAD_FOLDERS = [
   'categories',
   'pet-types',
   'login-images',
+  'blog',
 ] as const;
 
 export type UploadFolder = (typeof UPLOAD_FOLDERS)[number];
@@ -75,6 +76,7 @@ export const FOLDER_UPLOAD_RULES: Record<UploadFolder, FolderUploadRules> = {
   categories: DEFAULT_RULES,
   'pet-types': DEFAULT_RULES,
   'login-images': DEFAULT_RULES,
+  blog: DEFAULT_RULES,
 };
 
 export function getFolderUploadRules(folder: UploadFolder): FolderUploadRules {
