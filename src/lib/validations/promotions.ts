@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { bangkokWallClockToUtcIso, utcIsoToBangkokWallClock } from '@/lib/datetime/bangkokDateTime';
 import {
   getPromotionTypeMeta,
   isPromotionType,
@@ -263,8 +264,8 @@ export function getPromotionFormValuesFromPromotion(promotion: {
     usagePerCustomer: promotion.usagePerCustomer,
     autoApply: promotion.autoApply,
     priority: promotion.priority,
-    startsAt: promotion.startsAt?.slice(0, 16) ?? '',
-    expiresAt: promotion.expiresAt?.slice(0, 16) ?? '',
+    startsAt: utcIsoToBangkokWallClock(promotion.startsAt),
+    expiresAt: utcIsoToBangkokWallClock(promotion.expiresAt),
     buyQuantity: conditions.buyQuantity,
     getQuantity: conditions.getQuantity,
     newCustomerOnly: conditions.newCustomerOnly ?? false,
@@ -307,6 +308,11 @@ export function parsePromotionConditions(
   } catch {
     return {};
   }
+}
+
+/** Convert DateTimePicker wall clock (Thai) to a UTC ISO instant for GraphQL DateTime. */
+export function toPromotionUtcDateTime(value: string | undefined): string | undefined {
+  return bangkokWallClockToUtcIso(value);
 }
 
 export function assertPromotionType(value: string): PromotionTypeSlug {

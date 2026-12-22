@@ -3,8 +3,10 @@ import { promotionTypeMeta } from '@/lib/promotions/metadata';
 import {
   buildPromotionConditions,
   getPromotionFormDefaults,
+  getPromotionFormValuesFromPromotion,
   parsePromotionConditions,
   promotionFormSchema,
+  toPromotionUtcDateTime,
 } from './promotions';
 
 const SAMPLE_PRODUCT_ID = '11111111-1111-4111-8111-111111111111';
@@ -525,6 +527,42 @@ describe('promotionFormSchema', () => {
       usagePerCustomer: 1,
     });
     expect(result.success).toBe(true);
+  });
+});
+
+describe('promotion schedule timezone (iss-0105 / MS-083)', () => {
+  const promotionBase = {
+    code: 'QAMSEXP',
+    name: 'QA expired coupon',
+    type: 'fixed_amount',
+    discountValue: 5,
+    usagePerCustomer: 1,
+    autoApply: false,
+    priority: 0,
+  };
+
+  /**
+   * iss-0105 / MS-083: slice(0, 16) of a UTC ISO string showed UTC wall clock in the
+   * picker, so 17 ธ.ค. 23:52 Thai (16:52Z) looked like 16:52 and listed as 18 ธ.ค.
+   */
+  it('hydrates expiry as Bangkok wall clock, not UTC ISO prefix', () => {
+    const values = getPromotionFormValuesFromPromotion({
+      ...promotionBase,
+      startsAt: '2026-12-17T02:18:00.000Z',
+      expiresAt: '2026-12-17T16:52:00.000Z',
+    });
+    expect(values.startsAt).toBe('2026-12-17T09:18');
+    expect(values.expiresAt).toBe('2026-12-17T23:52');
+  });
+
+  /**
+   * iss-0105 / MS-083: submitting 09:18 Thai must store 02:18 UTC so checkout
+   * rejects the code immediately at the admin "สิ้นสุด" time, not 7 hours later.
+   */
+  it('serializes Thai picker expiry to UTC so checkout expires at the Thai end time', () => {
+    expect(toPromotionUtcDateTime('2026-12-17T09:18')).toBe('2026-12-17T02:18:00.000Z');
+    expect(toPromotionUtcDateTime('2026-12-21T14:00')).toBe('2026-12-21T07:00:00.000Z');
+    expect(toPromotionUtcDateTime('')).toBeUndefined();
   });
 });
 
