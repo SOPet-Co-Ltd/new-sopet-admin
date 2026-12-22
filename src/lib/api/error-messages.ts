@@ -213,6 +213,7 @@ export const ERROR_MESSAGES = {
   SHIPPING_PROVIDER_NOT_FOUND: 'ไม่พบผู้ให้บริการจัดส่ง',
   SKU_EXISTS: 'รหัส SKU นี้ถูกใช้งานแล้ว',
   SKU_TOO_LONG: 'รหัส SKU ยาวเกิน 100 ตัวอักษร — แก้ในตารางหรืออัปเดตรายการตัวเลือกใหม่',
+  BARCODE_TOO_LONG: 'บาร์โค้ดยาวเกิน 64 ตัวอักษร — โปรดย่อรหัสในตารางตัวเลือก',
   SLUG_EXISTS: 'ชื่อย่อ (slug) นี้ถูกใช้งานแล้ว กรุณาใช้ชื่ออื่น',
   SMS_DELIVERY_FAILED: 'ส่ง SMS ไม่สำเร็จ',
   SMS_NOT_CONFIGURED: 'ยังไม่ได้ตั้งค่า SMS',
@@ -621,6 +622,11 @@ export const ERROR_CATALOG_DOCS: Partial<Record<ErrorMessageCode, ErrorCatalogDo
     why: 'รหัส SKU ยาวเกินขีดจำกัด 100 ตัวอักษร',
     possibleIssue: 'ชื่อสินค้ายาวทำให้ระบบสร้าง SKU จาก slug ไม่พอดี',
     howToFix: 'ย่อ SKU ในตาราง หรือกดอัปเดตรายการตัวเลือกให้ระบบสร้างใหม่',
+  },
+  BARCODE_TOO_LONG: {
+    why: 'บาร์โค้ดยาวเกินขีดจำกัด 64 ตัวอักษร',
+    possibleIssue: 'วางข้อมูลจากสเปรดชีตที่รวมคำอธิบายยาว',
+    howToFix: 'ย่อบาร์โค้ดในตารางตัวเลือกให้ไม่เกิน 64 ตัวอักษร',
   },
   VARIANTS_REQUIRED: {
     why: 'สินค้าต้องมีตัวเลือกอย่างน้อยหนึ่งรายการ',
@@ -1436,6 +1442,11 @@ const ERROR_CATALOG_BASE: Array<{ code: ErrorMessageCode; message: string; group
   },
   { code: 'SKU_EXISTS', message: ERROR_MESSAGES.SKU_EXISTS, group: 'แคตตาล็อก / อนุกรมวิธาน' },
   { code: 'SKU_TOO_LONG', message: ERROR_MESSAGES.SKU_TOO_LONG, group: 'แคตตาล็อก / อนุกรมวิธาน' },
+  {
+    code: 'BARCODE_TOO_LONG',
+    message: ERROR_MESSAGES.BARCODE_TOO_LONG,
+    group: 'แคตตาล็อก / อนุกรมวิธาน',
+  },
   {
     code: 'VARIANTS_REQUIRED',
     message: ERROR_MESSAGES.VARIANTS_REQUIRED,

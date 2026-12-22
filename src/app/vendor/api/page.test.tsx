@@ -12,7 +12,7 @@ vi.mock('next/navigation', () => ({
 }));
 
 vi.mock('@/hooks/useMembershipRole', () => ({
-  useIsStoreManager: () => ({ isManager: true, isLoading: false }),
+  useCanManageStoreApi: () => ({ canManageApi: true, isLoading: false }),
 }));
 
 vi.mock('@/components/vendor/vendor-api-keys-panel', () => ({

@@ -8,7 +8,21 @@ import type { SopetToolDefinition } from '../types.js';
  */
 export const PRODUCT_FIELDS = `
   id name slug description basePrice compareAtPrice status storeId
-  categoryId petTypeId brandId brandName warning expiryDate thumbnailUrl
+  category categoryId petTypeId brandId brandName warning expiryDate thumbnailUrl
+  tags tagIds soldCount averageRating reviewCount
+`;
+
+export const PRODUCT_DETAIL_SELECTION = `
+  ${PRODUCT_FIELDS}
+  images { id imageUrl sortOrder isThumbnail }
+  variants { id sku barcode price compareAtPrice stockQuantity optionsJson }
+`;
+
+export const PRODUCT_LIST_ITEM_SELECTION = `
+  id storeId name slug basePrice compareAtPrice thumbnailUrl status
+  category categoryId petTypeId brandId tags tagIds soldCount averageRating reviewCount
+  images { imageUrl isThumbnail }
+  variants { price compareAtPrice stockQuantity sku barcode }
 `;
 
 /** Fields that must never appear in ProductType MCP selections. */
@@ -17,7 +31,8 @@ export const PRODUCT_TYPE_FORBIDDEN_FIELDS = ['createdAt', 'updatedAt'] as const
 export const storeProductTools: SopetToolDefinition[] = [
   gqlTool({
     name: 'store_list_products',
-    description: 'List products for a store (admin: any store; vendor: session store).',
+    description:
+      'List products for a store with stock and pricing summary per variant (admin: any store; vendor: session store).',
     role: 'store',
     inputSchema: {
       storeId: storeIdField.optional(),
@@ -35,7 +50,7 @@ export const storeProductTools: SopetToolDefinition[] = [
         $limit: Int
       ) {
         vendorProducts(storeId: $storeId, search: $search, status: $status, page: $page, limit: $limit) {
-          items { ${PRODUCT_FIELDS} }
+          items { ${PRODUCT_LIST_ITEM_SELECTION} }
           pagination { page limit total totalPages }
         }
       }
@@ -51,7 +66,8 @@ export const storeProductTools: SopetToolDefinition[] = [
   }),
   gqlTool({
     name: 'store_get_product',
-    description: 'Get a vendor-visible product by id.',
+    description:
+      'Get a vendor-visible product by id including variants (sku, barcode, stock, price, compareAtPrice), images, and sales stats.',
     role: 'store',
     inputSchema: {
       id: z.string().uuid(),
@@ -59,7 +75,7 @@ export const storeProductTools: SopetToolDefinition[] = [
     },
     query: `
       query VendorProduct($id: String!) {
-        vendorProduct(id: $id) { ${PRODUCT_FIELDS} }
+        vendorProduct(id: $id) { ${PRODUCT_DETAIL_SELECTION} }
       }
     `,
     variables: (args) => ({ id: args.id }),
@@ -203,7 +219,8 @@ export const storeProductTools: SopetToolDefinition[] = [
   }),
   gqlTool({
     name: 'store_sync_product_variants',
-    description: 'Replace/sync product variants (sku, stock, price, attributes).',
+    description:
+      'Replace/sync product variants (sku, optional barcode, stock, price, optional compareAtPrice, attributes JSON).',
     role: 'store',
     writes: true,
     inputSchema: {
@@ -213,6 +230,7 @@ export const storeProductTools: SopetToolDefinition[] = [
         z.object({
           id: z.string().uuid().optional(),
           sku: z.string(),
+          barcode: z.string().nullable().optional(),
           stockQuantity: z.number().int(),
           price: z.number().optional(),
           priceModifier: z.number().optional(),
@@ -224,7 +242,7 @@ export const storeProductTools: SopetToolDefinition[] = [
     query: `
       mutation SyncProductVariants($productId: String!, $variants: [SyncProductVariantItemInput!]!) {
         syncProductVariants(productId: $productId, variants: $variants) {
-          id sku stockQuantity price compareAtPrice optionsJson
+          id sku barcode stockQuantity price compareAtPrice optionsJson
         }
       }
     `,

@@ -221,6 +221,7 @@ type GqlProductImage = {
 type GqlProductVariant = {
   id: string;
   sku: string;
+  barcode?: string | null;
   price: number;
   compareAtPrice?: number | null;
   stockQuantity: number;
@@ -295,6 +296,7 @@ export function mapProduct(product: GqlProduct): Product {
     variants: product.variants?.map((variant) => ({
       id: variant.id,
       sku: variant.sku,
+      barcode: variant.barcode ?? null,
       price: variant.price,
       compareAtPrice: variant.compareAtPrice ?? null,
       stockQuantity: variant.stockQuantity,

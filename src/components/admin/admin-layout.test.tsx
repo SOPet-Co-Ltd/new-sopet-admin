@@ -60,6 +60,14 @@ vi.mock('@/hooks/usePayouts', () => ({
   })),
 }));
 
+vi.mock('@/hooks/usePermissions', () => ({
+  useAdminPermissions: vi.fn(() => ({
+    hasPermission: () => true,
+    isOwner: true,
+    isLoading: false,
+  })),
+}));
+
 const authGuardState = vi.hoisted(() => ({ renderChildren: true }));
 
 vi.mock('@/components/auth-guard', () => ({

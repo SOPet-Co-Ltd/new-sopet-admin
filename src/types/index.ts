@@ -7,7 +7,7 @@ export type {
   Paginated,
 } from './api';
 
-export type UserRole = 'admin' | 'vendor';
+export type UserRole = 'admin' | 'admin_staff' | 'marketing' | 'vendor';
 
 export interface User {
   id: string;
@@ -186,7 +186,8 @@ export interface MyPendingStoreInvitation {
 
 export interface InviteStoreMemberInput {
   email: string;
-  role: StoreMemberRole | string;
+  role?: StoreMemberRole | string;
+  storeRoleId?: string;
 }
 
 export interface StoreInvitationPreview {
@@ -377,6 +378,7 @@ export interface ProductImage {
 export interface ProductVariant {
   id: string;
   sku: string;
+  barcode?: string | null;
   price: number;
   /** Per-SKU strikethrough price; falls back to product.compareAtPrice on storefront when null. */
   compareAtPrice?: number | null;
@@ -504,6 +506,7 @@ export interface UpdateProductImageInput {
 export interface SyncVariantInput {
   id?: string;
   sku: string;
+  barcode?: string | null;
   stockQuantity: number;
   /** Absolute THB sell price (preferred for sync). */
   price?: number;
@@ -1270,6 +1273,7 @@ export interface AdminTeamMember {
   email: string;
   fullName: string;
   isActive: boolean;
+  role: string;
   createdAt?: string;
 }
 
@@ -1277,11 +1281,14 @@ export interface AdminInvitation {
   id: string;
   email: string;
   status: string;
+  role: string;
   expiresAt: string;
 }
 
 export interface InviteAdminInput {
   email: string;
+  role?: 'admin' | 'marketing';
+  adminRoleId?: string;
 }
 
 export interface PayoutSummary {

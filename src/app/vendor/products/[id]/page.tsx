@@ -421,6 +421,9 @@ export default function VendorProductDetailPage() {
                       SKU
                     </TableHead>
                     <TableHead className="normal-case tracking-normal text-muted-foreground">
+                      บาร์โค้ด
+                    </TableHead>
+                    <TableHead className="normal-case tracking-normal text-muted-foreground">
                       ราคา
                     </TableHead>
                     <TableHead className="normal-case tracking-normal text-muted-foreground">
@@ -443,6 +446,9 @@ export default function VendorProductDetailPage() {
                         </TableCell>
                         <TableCell className="text-muted-foreground">
                           {variant.sku || '—'}
+                        </TableCell>
+                        <TableCell className="text-muted-foreground">
+                          {variant.barcode || '—'}
                         </TableCell>
                         <TableCell className="tabular-nums text-ink">
                           {formatCurrency(variant.price)}

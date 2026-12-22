@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 import { useMyStores } from '@/hooks/useMyStores';
 import { useVendorStoreId } from '@/hooks/useVendorStoreId';
+import { useStorePermissions } from '@/hooks/usePermissions';
 
 export function useCurrentMembershipRole(): string | undefined {
   const storeId = useVendorStoreId();
@@ -18,6 +19,23 @@ export function useCurrentMembershipRole(): string | undefined {
 
 export function useIsStoreOwner() {
   const storeId = useVendorStoreId();
+  const { data: stores = [], isLoading: storesLoading } = useMyStores();
+  const { isStoreOwner, isLoading: permsLoading } = useStorePermissions();
+
+  const membershipRole = useMemo(() => {
+    if (!storeId) return undefined;
+    return stores.find((entry) => entry.store.id === storeId)?.membershipRole;
+  }, [storeId, stores]);
+
+  return {
+    isOwner: isStoreOwner || membershipRole === 'owner',
+    membershipRole,
+    isLoading: storesLoading || permsLoading,
+  };
+}
+
+export function useIsStoreDeveloper() {
+  const storeId = useVendorStoreId();
   const { data: stores = [], isLoading } = useMyStores();
 
   const membershipRole = useMemo(() => {
@@ -26,9 +44,31 @@ export function useIsStoreOwner() {
   }, [storeId, stores]);
 
   return {
-    isOwner: membershipRole === 'owner',
+    isDeveloper: membershipRole === 'developer',
     membershipRole,
     isLoading,
+  };
+}
+
+export function useCanManageStoreApi() {
+  const storeId = useVendorStoreId();
+  const { data: stores = [], isLoading: storesLoading } = useMyStores();
+  const { hasPermission, isStoreOwner, isLoading: permsLoading } = useStorePermissions();
+
+  const membershipRole = useMemo(() => {
+    if (!storeId) return undefined;
+    return stores.find((entry) => entry.store.id === storeId)?.membershipRole;
+  }, [storeId, stores]);
+
+  return {
+    canManageApi:
+      isStoreOwner ||
+      hasPermission('vendor.api_keys.manage') ||
+      membershipRole === 'owner' ||
+      membershipRole === 'manager' ||
+      membershipRole === 'developer',
+    membershipRole,
+    isLoading: storesLoading || permsLoading,
   };
 }
 

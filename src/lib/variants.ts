@@ -6,6 +6,7 @@ export interface VariantOptionGroup {
 export interface VariantCombination {
   id?: string;
   sku: string;
+  barcode?: string | null;
   stockQuantity: number;
   price: number;
   /** Original / strikethrough price for this SKU; null clears. */
@@ -147,6 +148,7 @@ export function buildCombinationsFromGroups(
     return {
       id: match?.id,
       sku,
+      barcode: match?.barcode ?? null,
       stockQuantity: match?.stockQuantity ?? 0,
       price: match?.price ?? 0,
       compareAtPrice: match?.compareAtPrice ?? null,
@@ -159,6 +161,7 @@ export function variantItemsFromProduct(
   variants: Array<{
     id: string;
     sku: string;
+    barcode?: string | null;
     price: number;
     compareAtPrice?: number | null;
     stockQuantity: number;
@@ -168,6 +171,7 @@ export function variantItemsFromProduct(
   return variants.map((variant) => ({
     id: variant.id,
     sku: variant.sku,
+    barcode: variant.barcode ?? null,
     stockQuantity: variant.stockQuantity,
     price: variant.price,
     compareAtPrice: variant.compareAtPrice ?? null,
@@ -178,20 +182,25 @@ export function variantItemsFromProduct(
 export function variantItemsToSyncInput(items: VariantItem[]): Array<{
   id?: string;
   sku: string;
+  barcode: string | null;
   stockQuantity: number;
   /** Absolute THB sell price — backend recomputes basePrice on sync. */
   price: number;
   compareAtPrice: number | null;
   attributes: Record<string, string>;
 }> {
-  return items.map((item) => ({
-    id: item.id,
-    sku: item.sku.trim().slice(0, MAX_SKU_LENGTH),
-    stockQuantity: item.stockQuantity,
-    price: Number(item.price),
-    compareAtPrice: item.compareAtPrice ?? null,
-    attributes: item.options,
-  }));
+  return items.map((item) => {
+    const barcodeRaw = item.barcode?.trim() ?? '';
+    return {
+      id: item.id,
+      sku: item.sku.trim().slice(0, MAX_SKU_LENGTH),
+      barcode: barcodeRaw === '' ? null : barcodeRaw.slice(0, 64),
+      stockQuantity: item.stockQuantity,
+      price: Number(item.price),
+      compareAtPrice: item.compareAtPrice ?? null,
+      attributes: item.options,
+    };
+  });
 }
 
 /** Compare-at from sell price + discount percent (e.g. 25% off 750 → 1000). */

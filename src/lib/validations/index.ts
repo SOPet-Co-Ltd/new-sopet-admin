@@ -95,7 +95,8 @@ export type PayoutFormValues = z.infer<typeof payoutFormSchema>;
 
 export const inviteMemberSchema = z.object({
   email: z.email('กรุณากรอกอีเมลที่ถูกต้อง'),
-  role: z.enum(['manager', 'staff']),
+  role: z.enum(['manager', 'staff', 'developer']),
+  storeRoleId: z.string().uuid().optional(),
 });
 
 export type InviteMemberFormValues = z.infer<typeof inviteMemberSchema>;
@@ -334,6 +335,8 @@ export type AdFormValues = z.infer<typeof adFormSchema>;
 
 export const inviteAdminSchema = z.object({
   email: z.email('กรุณากรอกอีเมลที่ถูกต้อง'),
+  role: z.enum(['admin', 'marketing', 'staff']),
+  adminRoleId: z.string().uuid().optional(),
 });
 
 export type InviteAdminFormValues = z.infer<typeof inviteAdminSchema>;
