@@ -17,6 +17,14 @@ export type BlogPostFieldsFragment = {
   publishedAt: string | null;
   createdAt: string;
   updatedAt: string;
+  tags: Array<string>;
+  autoTags: Array<string>;
+  authorName: string;
+  seoTitle: string | null;
+  seoDescription: string | null;
+  faqs: Array<{ question: string; answer: string }>;
+  relatedLinkRefs: Array<{ type: Types.BlogRelatedLinkKind; targetId: string }>;
+  relatedLinks: Array<{ type: Types.BlogRelatedLinkKind; title: string; href: string }>;
 };
 
 export type AdminBlogPostsQueryVariables = Exact<{ [key: string]: never }>;
@@ -33,7 +41,45 @@ export type AdminBlogPostsQuery = {
     publishedAt: string | null;
     createdAt: string;
     updatedAt: string;
+    tags: Array<string>;
+    autoTags: Array<string>;
+    authorName: string;
+    seoTitle: string | null;
+    seoDescription: string | null;
+    faqs: Array<{ question: string; answer: string }>;
+    relatedLinkRefs: Array<{ type: Types.BlogRelatedLinkKind; targetId: string }>;
+    relatedLinks: Array<{ type: Types.BlogRelatedLinkKind; title: string; href: string }>;
   }>;
+};
+
+export type AdminBlogPostsConnectionQueryVariables = Exact<{
+  input?: Types.BlogPostsQueryInput | null | undefined;
+}>;
+
+export type AdminBlogPostsConnectionQuery = {
+  adminBlogPostsConnection: {
+    items: Array<{
+      id: string;
+      title: string;
+      slug: string;
+      excerpt: string;
+      bodyMarkdown: string;
+      coverImageUrl: string | null;
+      status: Types.BlogPostStatus;
+      publishedAt: string | null;
+      createdAt: string;
+      updatedAt: string;
+      tags: Array<string>;
+      autoTags: Array<string>;
+      authorName: string;
+      seoTitle: string | null;
+      seoDescription: string | null;
+      faqs: Array<{ question: string; answer: string }>;
+      relatedLinkRefs: Array<{ type: Types.BlogRelatedLinkKind; targetId: string }>;
+      relatedLinks: Array<{ type: Types.BlogRelatedLinkKind; title: string; href: string }>;
+    }>;
+    pagination: { page: number; limit: number; total: number; totalPages: number };
+  };
 };
 
 export type AdminBlogPostQueryVariables = Exact<{
@@ -52,6 +98,14 @@ export type AdminBlogPostQuery = {
     publishedAt: string | null;
     createdAt: string;
     updatedAt: string;
+    tags: Array<string>;
+    autoTags: Array<string>;
+    authorName: string;
+    seoTitle: string | null;
+    seoDescription: string | null;
+    faqs: Array<{ question: string; answer: string }>;
+    relatedLinkRefs: Array<{ type: Types.BlogRelatedLinkKind; targetId: string }>;
+    relatedLinks: Array<{ type: Types.BlogRelatedLinkKind; title: string; href: string }>;
   } | null;
 };
 
@@ -71,6 +125,14 @@ export type CreateBlogPostMutation = {
     publishedAt: string | null;
     createdAt: string;
     updatedAt: string;
+    tags: Array<string>;
+    autoTags: Array<string>;
+    authorName: string;
+    seoTitle: string | null;
+    seoDescription: string | null;
+    faqs: Array<{ question: string; answer: string }>;
+    relatedLinkRefs: Array<{ type: Types.BlogRelatedLinkKind; targetId: string }>;
+    relatedLinks: Array<{ type: Types.BlogRelatedLinkKind; title: string; href: string }>;
   };
 };
 
@@ -91,6 +153,14 @@ export type UpdateBlogPostMutation = {
     publishedAt: string | null;
     createdAt: string;
     updatedAt: string;
+    tags: Array<string>;
+    autoTags: Array<string>;
+    authorName: string;
+    seoTitle: string | null;
+    seoDescription: string | null;
+    faqs: Array<{ question: string; answer: string }>;
+    relatedLinkRefs: Array<{ type: Types.BlogRelatedLinkKind; targetId: string }>;
+    relatedLinks: Array<{ type: Types.BlogRelatedLinkKind; title: string; href: string }>;
   };
 };
 
@@ -1615,6 +1685,45 @@ export const BlogPostFieldsFragmentDoc = {
           { kind: 'Field', name: { kind: 'Name', value: 'publishedAt' } },
           { kind: 'Field', name: { kind: 'Name', value: 'createdAt' } },
           { kind: 'Field', name: { kind: 'Name', value: 'updatedAt' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'tags' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'autoTags' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'authorName' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'seoTitle' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'seoDescription' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'faqs' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'question' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'answer' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'relatedLinkRefs' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'type' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'targetId' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'relatedLinks' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'type' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'href' } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -1852,11 +1961,170 @@ export const AdminBlogPostsDocument = {
           { kind: 'Field', name: { kind: 'Name', value: 'publishedAt' } },
           { kind: 'Field', name: { kind: 'Name', value: 'createdAt' } },
           { kind: 'Field', name: { kind: 'Name', value: 'updatedAt' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'tags' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'autoTags' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'authorName' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'seoTitle' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'seoDescription' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'faqs' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'question' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'answer' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'relatedLinkRefs' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'type' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'targetId' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'relatedLinks' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'type' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'href' } },
+              ],
+            },
+          },
         ],
       },
     },
   ],
 } as unknown as DocumentNode<AdminBlogPostsQuery, AdminBlogPostsQueryVariables>;
+export const AdminBlogPostsConnectionDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'AdminBlogPostsConnection' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'input' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'BlogPostsQueryInput' } },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'adminBlogPostsConnection' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'input' } },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'items' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'FragmentSpread', name: { kind: 'Name', value: 'BlogPostFields' } },
+                    ],
+                  },
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'pagination' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'page' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'limit' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'total' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'totalPages' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'BlogPostFields' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'BlogPostType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'slug' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'excerpt' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'bodyMarkdown' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'coverImageUrl' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'status' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'publishedAt' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'createdAt' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'updatedAt' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'tags' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'autoTags' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'authorName' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'seoTitle' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'seoDescription' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'faqs' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'question' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'answer' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'relatedLinkRefs' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'type' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'targetId' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'relatedLinks' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'type' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'href' } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<AdminBlogPostsConnectionQuery, AdminBlogPostsConnectionQueryVariables>;
 export const AdminBlogPostDocument = {
   kind: 'Document',
   definitions: [
@@ -1914,6 +2182,45 @@ export const AdminBlogPostDocument = {
           { kind: 'Field', name: { kind: 'Name', value: 'publishedAt' } },
           { kind: 'Field', name: { kind: 'Name', value: 'createdAt' } },
           { kind: 'Field', name: { kind: 'Name', value: 'updatedAt' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'tags' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'autoTags' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'authorName' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'seoTitle' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'seoDescription' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'faqs' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'question' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'answer' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'relatedLinkRefs' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'type' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'targetId' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'relatedLinks' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'type' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'href' } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -1976,6 +2283,45 @@ export const CreateBlogPostDocument = {
           { kind: 'Field', name: { kind: 'Name', value: 'publishedAt' } },
           { kind: 'Field', name: { kind: 'Name', value: 'createdAt' } },
           { kind: 'Field', name: { kind: 'Name', value: 'updatedAt' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'tags' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'autoTags' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'authorName' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'seoTitle' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'seoDescription' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'faqs' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'question' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'answer' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'relatedLinkRefs' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'type' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'targetId' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'relatedLinks' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'type' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'href' } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -2051,6 +2397,45 @@ export const UpdateBlogPostDocument = {
           { kind: 'Field', name: { kind: 'Name', value: 'publishedAt' } },
           { kind: 'Field', name: { kind: 'Name', value: 'createdAt' } },
           { kind: 'Field', name: { kind: 'Name', value: 'updatedAt' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'tags' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'autoTags' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'authorName' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'seoTitle' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'seoDescription' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'faqs' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'question' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'answer' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'relatedLinkRefs' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'type' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'targetId' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'relatedLinks' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'type' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'href' } },
+              ],
+            },
+          },
         ],
       },
     },

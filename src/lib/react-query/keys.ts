@@ -263,6 +263,8 @@ export const queryKeys = {
   blog: {
     all: ['blog'] as const,
     posts: () => ['blog', 'posts'] as const,
+    postsPage: (params: { page: number; limit: number }) =>
+      ['blog', 'posts', 'page', params] as const,
     post: (id: string) => ['blog', 'post', id] as const,
   },
   emailCms: {

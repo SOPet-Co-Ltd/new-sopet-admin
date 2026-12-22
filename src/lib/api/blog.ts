@@ -1,11 +1,13 @@
 import { executeMutation, executeQuery } from '@/lib/graphql/client';
 import {
   AdminBlogPostDocument,
+  AdminBlogPostsConnectionDocument,
   AdminBlogPostsDocument,
   CreateBlogPostDocument,
   DeleteBlogPostDocument,
   UpdateBlogPostDocument,
   type AdminBlogPostQuery,
+  type AdminBlogPostsConnectionQuery,
   type AdminBlogPostsQuery,
   type CreateBlogPostInput,
   type CreateBlogPostMutation,
@@ -22,6 +24,17 @@ export function getAdminBlogPosts(): Promise<BlogPost[]> {
   return executeQuery<AdminBlogPostsQuery>(AdminBlogPostsDocument).then(
     (data) => data.adminBlogPosts,
   );
+}
+
+export type AdminBlogPostsPage = AdminBlogPostsConnectionQuery['adminBlogPostsConnection'];
+
+export function getAdminBlogPostsPage(input: {
+  page: number;
+  limit: number;
+}): Promise<AdminBlogPostsPage> {
+  return executeQuery<AdminBlogPostsConnectionQuery>(AdminBlogPostsConnectionDocument, {
+    input,
+  }).then((data) => data.adminBlogPostsConnection);
 }
 
 export function getAdminBlogPost(id: string): Promise<BlogPost | null> {

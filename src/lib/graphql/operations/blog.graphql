@@ -9,11 +9,43 @@ fragment BlogPostFields on BlogPostType {
   publishedAt
   createdAt
   updatedAt
+  tags
+  autoTags
+  authorName
+  seoTitle
+  seoDescription
+  faqs {
+    question
+    answer
+  }
+  relatedLinkRefs {
+    type
+    targetId
+  }
+  relatedLinks {
+    type
+    title
+    href
+  }
 }
 
 query AdminBlogPosts {
   adminBlogPosts {
     ...BlogPostFields
+  }
+}
+
+query AdminBlogPostsConnection($input: BlogPostsQueryInput) {
+  adminBlogPostsConnection(input: $input) {
+    items {
+      ...BlogPostFields
+    }
+    pagination {
+      page
+      limit
+      total
+      totalPages
+    }
   }
 }
 

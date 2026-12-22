@@ -6,6 +6,7 @@ import {
   deleteBlogPost,
   getAdminBlogPost,
   getAdminBlogPosts,
+  getAdminBlogPostsPage,
   updateBlogPost,
   type CreateBlogPostInput,
   type UpdateBlogPostInput,
@@ -16,6 +17,13 @@ export function useAdminBlogPosts() {
   return useQuery({
     queryKey: queryKeys.blog.posts(),
     queryFn: getAdminBlogPosts,
+  });
+}
+
+export function useAdminBlogPostsPage(params: { page: number; limit: number }) {
+  return useQuery({
+    queryKey: queryKeys.blog.postsPage(params),
+    queryFn: () => getAdminBlogPostsPage(params),
   });
 }
 

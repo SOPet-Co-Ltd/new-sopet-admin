@@ -166,7 +166,7 @@ export function BlogBodyBlockEditor({
         {headerAction ? <div className="shrink-0">{headerAction}</div> : null}
       </div>
 
-      <div className="max-h-[36rem] min-h-[160px] overflow-y-auto overscroll-contain">
+      <div className="max-h-[42rem] min-h-[200px] overflow-y-auto overscroll-contain">
         <div
           id={id}
           role="textbox"
