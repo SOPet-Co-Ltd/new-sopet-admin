@@ -1,0 +1,40 @@
+fragment BlogPostFields on BlogPostType {
+  id
+  title
+  slug
+  excerpt
+  bodyMarkdown
+  coverImageUrl
+  status
+  publishedAt
+  createdAt
+  updatedAt
+}
+
+query AdminBlogPosts {
+  adminBlogPosts {
+    ...BlogPostFields
+  }
+}
+
+query AdminBlogPost($id: ID!) {
+  adminBlogPost(id: $id) {
+    ...BlogPostFields
+  }
+}
+
+mutation CreateBlogPost($input: CreateBlogPostInput!) {
+  createBlogPost(input: $input) {
+    ...BlogPostFields
+  }
+}
+
+mutation UpdateBlogPost($id: ID!, $input: UpdateBlogPostInput!) {
+  updateBlogPost(id: $id, input: $input) {
+    ...BlogPostFields
+  }
+}
+
+mutation DeleteBlogPost($id: ID!) {
+  deleteBlogPost(id: $id)
+}

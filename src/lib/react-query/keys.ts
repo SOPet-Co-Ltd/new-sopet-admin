@@ -260,6 +260,11 @@ export const queryKeys = {
       return ['payouts', 'pendingManual', page, limit] as const;
     },
   },
+  blog: {
+    all: ['blog'] as const,
+    posts: () => ['blog', 'posts'] as const,
+    post: (id: string) => ['blog', 'post', id] as const,
+  },
   emailCms: {
     all: ['emailCms'] as const,
     containers: () => ['emailCms', 'containers'] as const,
