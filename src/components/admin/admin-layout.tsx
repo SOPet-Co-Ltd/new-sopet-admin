@@ -19,6 +19,7 @@ import {
   HiTicket,
   HiTruck,
   HiBookOpen,
+  HiNewspaper,
   HiUserCircle,
   HiUserGroup,
   HiUsers,
@@ -106,6 +107,7 @@ export function buildAdminNavSections({
         },
         { href: '/admin/shipping', label: 'การจัดส่ง', icon: HiTruck },
         { href: '/admin/marketing/emails', label: 'อีเมลการตลาด', icon: HiEnvelope },
+        { href: '/admin/blog', label: 'บทความ', icon: HiNewspaper },
       ],
     },
     {
