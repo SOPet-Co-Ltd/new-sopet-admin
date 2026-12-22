@@ -64,7 +64,7 @@ describe('role gate', () => {
 });
 
 describe('vendor store injection', () => {
-  it('forces session storeId for vendor and ignores model storeId', () => {
+  it('forces session storeId for vendor when storeId omitted', () => {
     const sessions = new SessionStore();
     const locked = '22222222-2222-2222-2222-222222222222';
     sessions.set({
@@ -77,11 +77,29 @@ describe('vendor store injection', () => {
       sessions,
       new SopetGraphqlClient(baseConfig, sessions),
     );
-    const result = withStoreId('vendor', ctx, {
-      storeId: '33333333-3333-3333-3333-333333333333',
-      name: 'x',
-    });
+    const result = withStoreId('vendor', ctx, { name: 'x' });
     expect(result.storeId).toBe(locked);
+  });
+
+  it('rejects vendor storeId that does not match session', () => {
+    const sessions = new SessionStore();
+    const locked = '22222222-2222-2222-2222-222222222222';
+    sessions.set({
+      role: 'vendor',
+      tokens: { accessToken: 'a', refreshToken: 'r' },
+      storeId: locked,
+    });
+    const ctx = createToolContext(
+      baseConfig,
+      sessions,
+      new SopetGraphqlClient(baseConfig, sessions),
+    );
+    expect(() =>
+      withStoreId('vendor', ctx, {
+        storeId: '33333333-3333-3333-3333-333333333333',
+        name: 'x',
+      }),
+    ).toThrow(/does not match the authenticated store/);
   });
 
   it('requires storeId for admin store ops', () => {

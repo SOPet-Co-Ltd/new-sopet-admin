@@ -37,6 +37,7 @@ const mockProduct: Product = {
     {
       id: 'var-1',
       sku: 'DOG-ORG-5KG',
+      barcode: '8850123456789',
       price: 590,
       compareAtPrice: 790,
       stockQuantity: 12,
@@ -131,6 +132,8 @@ describe('VendorProductDetailPage', () => {
     expect(screen.getByText('อาหารคุณภาพสูงสำหรับสุนัข')).toBeInTheDocument();
     expect(screen.getByText('เก็บในที่แห้ง')).toBeInTheDocument();
     expect(screen.getByText('DOG-ORG-5KG')).toBeInTheDocument();
+    expect(screen.getByText('8850123456789')).toBeInTheDocument();
+    expect(screen.getByText('บาร์โค้ด')).toBeInTheDocument();
     expect(screen.getAllByText('ขนาด: 5 กก.').length).toBeGreaterThan(0);
 
     expect(screen.getByText('คะแนน')).toBeInTheDocument();

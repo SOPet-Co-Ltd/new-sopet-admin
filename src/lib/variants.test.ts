@@ -115,6 +115,7 @@ describe('variantItemsToSyncInput', () => {
       {
         id: undefined,
         sku: 'A',
+        barcode: null,
         stockQuantity: 1,
         price: 100,
         compareAtPrice: 150,
@@ -123,11 +124,36 @@ describe('variantItemsToSyncInput', () => {
       {
         id: undefined,
         sku: 'B',
+        barcode: null,
         stockQuantity: 2,
         price: 200,
         compareAtPrice: null,
         attributes: { size: 'L' },
       },
+    ]);
+  });
+
+  it('normalizes barcode in sync payload (trim, empty to null, max 64)', () => {
+    expect(
+      variantItemsToSyncInput([
+        {
+          sku: 'A',
+          barcode: ' 8850123456789 ',
+          stockQuantity: 1,
+          price: 100,
+          options: { size: 'M' },
+        },
+        {
+          sku: 'B',
+          barcode: '   ',
+          stockQuantity: 1,
+          price: 100,
+          options: { size: 'L' },
+        },
+      ]),
+    ).toEqual([
+      expect.objectContaining({ sku: 'A', barcode: '8850123456789' }),
+      expect.objectContaining({ sku: 'B', barcode: null }),
     ]);
   });
 
@@ -158,6 +184,7 @@ describe('variantItemsToSyncInput', () => {
       {
         id: undefined,
         sku: 'LOW',
+        barcode: null,
         stockQuantity: 1,
         price: 400,
         compareAtPrice: null,

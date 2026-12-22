@@ -723,6 +723,7 @@ export type CreateProductInput = {
 export type CreateProductVariantInput = {
   /** JSON object of variant attributes (e.g. {"size":"M","color":"Red"}) */
   attributes?: InputMaybe<Scalars['String']['input']>;
+  barcode?: InputMaybe<Scalars['String']['input']>;
   compareAtPrice?: InputMaybe<Scalars['Float']['input']>;
   name: Scalars['String']['input'];
   priceModifier?: InputMaybe<Scalars['Float']['input']>;
@@ -2733,6 +2734,7 @@ export type ProductVariantSyncImpactType = {
 
 export type ProductVariantType = {
   __typename?: 'ProductVariantType';
+  barcode?: Maybe<Scalars['String']['output']>;
   compareAtPrice?: Maybe<Scalars['Float']['output']>;
   id: Scalars['String']['output'];
   optionsJson?: Maybe<Scalars['String']['output']>;
@@ -4092,6 +4094,7 @@ export type SwitchStoreInput = {
 export type SyncProductVariantItemInput = {
   /** JSON object of variant options (e.g. {"color":"red","size":"M"}) */
   attributes: Scalars['String']['input'];
+  barcode?: InputMaybe<Scalars['String']['input']>;
   compareAtPrice?: InputMaybe<Scalars['Float']['input']>;
   id?: InputMaybe<Scalars['String']['input']>;
   price?: InputMaybe<Scalars['Float']['input']>;
@@ -4342,6 +4345,7 @@ export type UpdateProductInput = {
 export type UpdateProductVariantInput = {
   /** JSON object of variant attributes (e.g. {"size":"M","color":"Red"}) */
   attributes?: InputMaybe<Scalars['String']['input']>;
+  barcode?: InputMaybe<Scalars['String']['input']>;
   compareAtPrice?: InputMaybe<Scalars['Float']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   priceModifier?: InputMaybe<Scalars['Float']['input']>;

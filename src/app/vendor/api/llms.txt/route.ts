@@ -60,19 +60,20 @@ UUID from ${adminOrigin}/vendor/api — use in every \`/api/v1/stores/{storeId}/
 | category / tags / petType / brand | string / string[] | no | Approved taxonomy **names** |
 | images | string[] | no | Remote URLs max 10; ≤5MB; jpeg/png/webp/gif → WebP storage |
 | variants | array | yes | Option groups (≥1); no sku/stock/price |
+| compareAtPrice | number | no | Product-level strikethrough fallback (THB) |
 | variantItems | array | yes | Combinations (≥1) with sku/stock/price/options |
 
-\`variants[].name\` + \`values[]\`; \`variantItems[].sku\`, \`stock\` (≥0), \`price\` (absolute THB), \`options\` map every group → value. basePrice = min(prices); always \`draft\`.
+\`variants[].name\` + \`values[]\`; \`variantItems[].sku\`, optional \`barcode\`, optional \`compareAtPrice\`, \`stock\` (≥0), \`price\` (absolute THB), \`options\` map every group → value. basePrice = min(prices); always \`draft\`.
 
 ### Update / delete product
 
-- \`PATCH /api/v1/stores/{storeId}/products/{productId}\` — optional \`name\`, \`description\`, \`warning\`, \`expiryDate\`, \`category\`, \`tags\`, \`petType\`, \`brand\`, \`images\` (full replace). Not stock/price/status/variants.
+- \`PATCH /api/v1/stores/{storeId}/products/{productId}\` — optional \`name\`, \`description\`, \`warning\`, \`expiryDate\`, \`category\`, \`tags\`, \`petType\`, \`brand\`, \`images\` (full replace), \`compareAtPrice\` (\`null\` clears). Not stock/price/status/variants.
 - \`DELETE /api/v1/stores/{storeId}/products/{productId}\` → \`204\` soft delete
 
 ### Update variant stock / price
 
 - \`PATCH .../products/{productId}/variants/{variantId}\` or \`PATCH .../variants/by-sku/{sku}\`
-- Body: \`stock\` and/or \`price\` (absolute THB); at least one. Stored as \`priceAdjustment = price - basePrice\`.
+- Body: \`stock\`, \`price\` (absolute THB), optional \`barcode\` (empty string clears), and/or optional \`compareAtPrice\` (\`null\` clears); at least one field. Price stored as \`priceAdjustment = price - basePrice\`.
 
 ### Configure order webhook
 
