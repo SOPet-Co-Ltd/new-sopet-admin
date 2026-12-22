@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardBody, CardHeader, PageHeader } from '@/components/ui/card';
-import { useIsStoreManager } from '@/hooks/useMembershipRole';
+import { useCanManageStoreApi } from '@/hooks/useMembershipRole';
 import { useVendorStoreId } from '@/hooks/useVendorStoreId';
 import { StoreIdField } from '@/components/vendor/store-id-field';
 
@@ -13,20 +13,20 @@ type VendorApiDocsPageProps = {
 
 export default function VendorApiDocsPage({ apiBaseUrl }: VendorApiDocsPageProps) {
   const storeId = useVendorStoreId();
-  const { isManager, isLoading } = useIsStoreManager();
+  const { canManageApi, isLoading } = useCanManageStoreApi();
 
   if (isLoading) {
     return <p className="text-muted">กำลังโหลด...</p>;
   }
 
-  if (!isManager) {
+  if (!canManageApi) {
     return (
       <div>
         <PageHeader title="เอกสาร API" description="คู่มือการเชื่อมต่อ REST API" />
         <Card>
           <CardBody>
             <p className="text-sm text-muted">
-              เฉพาะเจ้าของร้านหรือผู้จัดการเท่านั้นที่เข้าถึงเอกสาร API ได้
+              เฉพาะเจ้าของร้าน ผู้จัดการ หรือนักพัฒนาที่เข้าถึงเอกสาร API ได้
             </p>
           </CardBody>
         </Card>

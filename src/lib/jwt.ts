@@ -1,4 +1,4 @@
-export type PortalRole = 'admin' | 'vendor';
+export type PortalRole = 'admin' | 'marketing' | 'vendor';
 
 export function decodeJwtPayload(token: string): Record<string, unknown> | null {
   try {
@@ -29,7 +29,7 @@ export function getPortalRoleFromToken(token: string | undefined): PortalRole | 
   const payload = decodeJwtPayload(token);
   const role = payload?.role;
 
-  if (role === 'admin' || role === 'vendor') {
+  if (role === 'admin' || role === 'marketing' || role === 'vendor') {
     return role;
   }
 

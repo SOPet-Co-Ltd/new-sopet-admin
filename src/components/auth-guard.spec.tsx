@@ -48,7 +48,7 @@ describe('AuthGuard', () => {
     });
 
     render(
-      <AuthGuard requiredRole="admin">
+      <AuthGuard adminPortal>
         <p>Protected content</p>
       </AuthGuard>,
     );
@@ -65,7 +65,7 @@ describe('AuthGuard', () => {
     });
 
     render(
-      <AuthGuard requiredRole="admin">
+      <AuthGuard adminPortal>
         <p>Protected content</p>
       </AuthGuard>,
     );
@@ -82,7 +82,7 @@ describe('AuthGuard', () => {
     });
 
     render(
-      <AuthGuard requiredRole="admin">
+      <AuthGuard adminPortal>
         <p>Protected content</p>
       </AuthGuard>,
     );

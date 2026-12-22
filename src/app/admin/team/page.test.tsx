@@ -2,6 +2,21 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import AdminTeamPage from './page';
 
+vi.mock('next/navigation', () => ({
+  useSearchParams: () => new URLSearchParams(),
+}));
+
+vi.mock('@/hooks/usePermissions', () => ({
+  useAdminPermissions: () => ({
+    isOwner: true,
+    hasPermission: () => true,
+  }),
+}));
+
+vi.mock('@/hooks/useIamRoles', () => ({
+  useAdminRoles: () => ({ data: [], isLoading: false }),
+}));
+
 vi.mock('@/hooks/useAuth', () => ({
   useCurrentUser: () => ({
     user: { id: 'admin-1', email: 'admin@sopet.org', fullName: 'Admin User' },
@@ -16,12 +31,14 @@ vi.mock('@/hooks/useAdminTeam', () => ({
         email: 'admin@sopet.org',
         fullName: 'Admin User',
         isActive: true,
+        role: 'admin',
       },
       {
         id: 'admin-2',
         email: 'other@sopet.org',
         fullName: 'Other Admin',
         isActive: false,
+        role: 'admin',
       },
     ],
     isLoading: false,
@@ -33,6 +50,7 @@ vi.mock('@/hooks/useAdminTeam', () => ({
         email: 'new@sopet.org',
         status: 'pending',
         expiresAt: '2026-08-01T00:00:00.000Z',
+        role: 'admin',
       },
     ],
     isLoading: false,
@@ -71,6 +89,6 @@ describe('AdminTeamPage', () => {
     expect(screen.getByText('new@sopet.org')).toBeInTheDocument();
     expect(screen.getByText('คุณ')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'เปิดใช้งาน' })).toBeInTheDocument();
-    expect(screen.getByText(/อนุมัติร้านค้า จัดการข้อพิพาท ตั้งค่าแพลตฟอร์ม/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'บทบาทและสิทธิ์' })).toBeInTheDocument();
   });
 });

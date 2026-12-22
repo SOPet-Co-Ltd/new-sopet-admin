@@ -16,6 +16,7 @@ import { Label } from '@/components/ui/label';
 import { Stepper } from '@/components/ui/stepper';
 import { CreateProductGuideSpotlight } from '@/components/vendor/product-tour/create-product-guide-spotlight';
 import { ProductDescriptionEditor } from '@/components/vendor/product-description-editor';
+import { useIsStoreDeveloper } from '@/hooks/useMembershipRole';
 import { useCreateProduct } from '@/hooks/useProductMutations';
 import { countVariantItems, type VariantOptionGroup } from '@/lib/variants';
 import { savePendingVariantGroups } from '@/lib/vendor/pending-variant-groups';
@@ -37,7 +38,14 @@ function emptyGroup(): VariantOptionGroup {
 export default function NewProductPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { isDeveloper, isLoading: roleLoading } = useIsStoreDeveloper();
   const createMutation = useCreateProduct();
+
+  useEffect(() => {
+    if (!roleLoading && isDeveloper) {
+      router.replace('/vendor/products');
+    }
+  }, [isDeveloper, roleLoading, router]);
   const [step, setStep] = useState(1);
   const [groups, setGroups] = useState<VariantOptionGroup[]>([emptyGroup()]);
   const [variantError, setVariantError] = useState<string | null>(null);

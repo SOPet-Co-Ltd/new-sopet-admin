@@ -11,7 +11,7 @@ import { useVendorStore } from '@/stores/vendor.store';
 import type { LoginInput, LoginResult } from '@/types';
 import { useRouter } from 'next/navigation';
 
-const PORTAL_ROLES = new Set(['admin', 'vendor']);
+const PORTAL_ROLES = new Set(['admin', 'admin_staff', 'marketing', 'vendor']);
 
 export function useLogin() {
   const queryClient = useQueryClient();
@@ -53,6 +53,7 @@ export function useCurrentUser() {
 
 export function getDashboardPath(role?: string): string {
   if (role === 'admin') return '/admin/stores';
+  if (role === 'marketing' || role === 'admin_staff') return '/admin/analytics';
   if (role === 'vendor') return '/vendor';
   return '/login';
 }

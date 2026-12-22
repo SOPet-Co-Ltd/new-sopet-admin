@@ -183,6 +183,7 @@ export type AdminInvitationType = {
   email: Scalars['String']['output'];
   expiresAt: Scalars['String']['output'];
   id: Scalars['String']['output'];
+  role: Scalars['String']['output'];
   status: Scalars['String']['output'];
 };
 
@@ -289,6 +290,7 @@ export type AdminTeamMemberType = {
   fullName: Scalars['String']['output'];
   id: Scalars['String']['output'];
   isActive: Scalars['Boolean']['output'];
+  role: Scalars['String']['output'];
 };
 
 export type AdminVendorActivityType = {
@@ -1008,13 +1010,25 @@ export type HealthStatus = {
   timestamp: Scalars['String']['output'];
 };
 
+export type IamRoleType = {
+  __typename?: 'IamRoleType';
+  id: Scalars['String']['output'];
+  isPreset: Scalars['Boolean']['output'];
+  name: Scalars['String']['output'];
+  permissionIds: Array<Scalars['String']['output']>;
+  presetKey?: Maybe<Scalars['String']['output']>;
+};
+
 export type InviteAdminInput = {
+  adminRoleId?: InputMaybe<Scalars['String']['input']>;
   email: Scalars['String']['input'];
+  role?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type InviteStoreMemberInput = {
   email: Scalars['String']['input'];
-  role: Scalars['String']['input'];
+  role?: InputMaybe<Scalars['String']['input']>;
+  storeRoleId?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type InviteVendorInput = {
@@ -1240,6 +1254,7 @@ export type Mutation = {
   confirmGuestOrderDelivered: OrderType;
   confirmOrderDelivered: OrderType;
   createAddress: SavedAddressType;
+  createAdminRole: IamRoleType;
   createBlogPost: BlogPostType;
   createBrand: BrandType;
   createCategory: CategoryType;
@@ -1268,9 +1283,11 @@ export type Mutation = {
   createShippingProvider: ShippingProviderType;
   createStoreApiKey: CreateStoreApiKeyPayload;
   createStoreAsAdmin: AdminStoreType;
+  createStoreRole: IamRoleType;
   createTag: TagType;
   declineStoreInvitation: Scalars['Boolean']['output'];
   deleteAddress: Scalars['Boolean']['output'];
+  deleteAdminRole: Scalars['Boolean']['output'];
   deleteBlogPost: Scalars['Boolean']['output'];
   deleteBrand: DeleteTaxonomyResultType;
   deleteCategory: DeleteTaxonomyResultType;
@@ -1292,6 +1309,7 @@ export type Mutation = {
   deleteSearchSynonym: Scalars['Boolean']['output'];
   deleteShippingOption: Scalars['Boolean']['output'];
   deleteShippingProvider: Scalars['Boolean']['output'];
+  deleteStoreRole: Scalars['Boolean']['output'];
   deleteTag: DeleteTaxonomyResultType;
   inviteAdmin: AdminInvitationType;
   inviteStoreMember: StoreMemberInvitationType;
@@ -1331,8 +1349,10 @@ export type Mutation = {
   requestPasswordReset: MessagePayload;
   requestPayout: PayoutType;
   resendEmailVerification: MessagePayload;
+  resetAdminRolePreset: IamRoleType;
   resetPassword: MessagePayload;
   resetSearchAnalytics: Scalars['Boolean']['output'];
+  resetStoreRolePreset: IamRoleType;
   revokeAdminInvitation: AdminInvitationType;
   revokeStoreApiKey: Scalars['Boolean']['output'];
   revokeStoreInvitation: StoreMemberInvitationType;
@@ -1359,6 +1379,7 @@ export type Mutation = {
   triggerPayout: PayoutType;
   unsubscribeMarketingEmail: Scalars['Boolean']['output'];
   updateAddress: SavedAddressType;
+  updateAdminRole: IamRoleType;
   updateBankTransferDetails: BankTransferSettingsType;
   updateBlogPost: BlogPostType;
   updateBrand: BrandType;
@@ -1396,6 +1417,7 @@ export type Mutation = {
   updateStoreAsAdmin: AdminStoreType;
   updateStoreMemberRole: StoreMemberType;
   updateStorePayout: MyStoreType;
+  updateStoreRole: IamRoleType;
   updateStorefrontMaintenance: StorefrontMaintenanceType;
   updateTag: TagType;
   updateUserProfile: UserProfile;
@@ -1542,6 +1564,10 @@ export type MutationCreateAddressArgs = {
   input: CreateAddressInput;
 };
 
+export type MutationCreateAdminRoleArgs = {
+  input: UpsertIamRoleInput;
+};
+
 export type MutationCreateBlogPostArgs = {
   input: CreateBlogPostInput;
 };
@@ -1659,6 +1685,11 @@ export type MutationCreateStoreAsAdminArgs = {
   input: CreateStoreAsAdminInput;
 };
 
+export type MutationCreateStoreRoleArgs = {
+  input: UpsertIamRoleInput;
+  storeId?: InputMaybe<Scalars['String']['input']>;
+};
+
 export type MutationCreateTagArgs = {
   input: CreateTagInput;
 };
@@ -1669,6 +1700,10 @@ export type MutationDeclineStoreInvitationArgs = {
 
 export type MutationDeleteAddressArgs = {
   id: Scalars['String']['input'];
+};
+
+export type MutationDeleteAdminRoleArgs = {
+  roleId: Scalars['String']['input'];
 };
 
 export type MutationDeleteBlogPostArgs = {
@@ -1755,6 +1790,11 @@ export type MutationDeleteShippingOptionArgs = {
 
 export type MutationDeleteShippingProviderArgs = {
   id: Scalars['String']['input'];
+};
+
+export type MutationDeleteStoreRoleArgs = {
+  roleId: Scalars['String']['input'];
+  storeId?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type MutationDeleteTagArgs = {
@@ -1894,8 +1934,17 @@ export type MutationRequestPasswordResetArgs = {
   input: RequestPasswordResetInput;
 };
 
+export type MutationResetAdminRolePresetArgs = {
+  roleId: Scalars['String']['input'];
+};
+
 export type MutationResetPasswordArgs = {
   input: ResetPasswordInput;
+};
+
+export type MutationResetStoreRolePresetArgs = {
+  roleId: Scalars['String']['input'];
+  storeId?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type MutationRevokeAdminInvitationArgs = {
@@ -2011,6 +2060,11 @@ export type MutationUnsubscribeMarketingEmailArgs = {
 export type MutationUpdateAddressArgs = {
   id: Scalars['String']['input'];
   input: UpdateAddressInput;
+};
+
+export type MutationUpdateAdminRoleArgs = {
+  input: UpsertIamRoleInput;
+  roleId: Scalars['String']['input'];
 };
 
 export type MutationUpdateBankTransferDetailsArgs = {
@@ -2184,6 +2238,12 @@ export type MutationUpdateStorePayoutArgs = {
   storeId?: InputMaybe<Scalars['String']['input']>;
 };
 
+export type MutationUpdateStoreRoleArgs = {
+  input: UpsertIamRoleInput;
+  roleId: Scalars['String']['input'];
+  storeId?: InputMaybe<Scalars['String']['input']>;
+};
+
 export type MutationUpdateStorefrontMaintenanceArgs = {
   input: UpdateStorefrontMaintenanceInput;
 };
@@ -2234,6 +2294,12 @@ export type MyPendingStoreInvitationType = {
   storeId: Scalars['String']['output'];
   storeName: Scalars['String']['output'];
   token: Scalars['String']['output'];
+};
+
+export type MyPermissionsPayload = {
+  __typename?: 'MyPermissionsPayload';
+  isOwner: Scalars['Boolean']['output'];
+  permissions: Array<Scalars['String']['output']>;
 };
 
 export type MyStoreType = {
@@ -2520,6 +2586,26 @@ export type PendingImportedReviewIdsType = {
   __typename?: 'PendingImportedReviewIdsType';
   ids: Array<Scalars['String']['output']>;
   total: Scalars['Int']['output'];
+};
+
+export type PermissionCatalogType = {
+  __typename?: 'PermissionCatalogType';
+  domain: Scalars['String']['output'];
+  sections: Array<PermissionSectionType>;
+};
+
+export type PermissionDefinitionType = {
+  __typename?: 'PermissionDefinitionType';
+  descriptionTh?: Maybe<Scalars['String']['output']>;
+  id: Scalars['String']['output'];
+  labelTh: Scalars['String']['output'];
+};
+
+export type PermissionSectionType = {
+  __typename?: 'PermissionSectionType';
+  id: Scalars['String']['output'];
+  labelTh: Scalars['String']['output'];
+  permissions: Array<PermissionDefinitionType>;
 };
 
 export type PetTypeType = {
@@ -2813,7 +2899,10 @@ export type Query = {
   adminCustomers: AdminCustomerConnection;
   adminOrder: AdminOrder;
   adminOrders: AdminOrderConnection;
+  adminPermissionCatalog: PermissionCatalogType;
   adminProductSearchKeywordLookup: Array<ProductSearchKeywordsType>;
+  adminRole: IamRoleType;
+  adminRoles: Array<IamRoleType>;
   adminStore: AdminStoreType;
   adminStorePayoutSummary: PayoutSummaryType;
   adminStorePayouts: PayoutConnection;
@@ -2869,12 +2958,14 @@ export type Query = {
   marketingEmailTemplate: MarketingEmailTemplateType;
   marketingEmailTemplates: Array<MarketingEmailTemplateType>;
   me: MeResult;
+  myAdminPermissions: MyPermissionsPayload;
   myBrandProposals: Array<BrandType>;
   myCategoryProposals: Array<CategoryType>;
   myPendingStoreInvitations: Array<MyPendingStoreInvitationType>;
   myPetTypeProposals: Array<PetTypeType>;
   myReviews: Array<CustomerReviewType>;
   myStore: MyStoreType;
+  myStorePermissions: MyPermissionsPayload;
   myStoreRequests: Array<StoreRequestType>;
   myStoreShippingOptions: Array<StoreShippingOptionType>;
   myStores: Array<VendorStoreType>;
@@ -2946,11 +3037,13 @@ export type Query = {
   storeMembers: Array<StoreMemberType>;
   storePayoutSummary: PayoutSummaryType;
   storePayouts: PayoutConnection;
+  storePermissionCatalog: PermissionCatalogType;
   storeProductReviews: StoreProductReviewConnection;
   storePromotions: PromotionConnection;
   storeReactivationRequests: Array<StoreReactivationRequestType>;
   storeReviewSummary: StoreReviewSummaryType;
   storeReviews: Array<StoreProductReviewType>;
+  storeRoles: Array<IamRoleType>;
   storeSaleCampaigns: Array<SaleCampaignType>;
   storeShippingOptions: Array<StoreShippingOptionType>;
   storefrontMaintenance: StorefrontMaintenanceType;
@@ -3030,6 +3123,10 @@ export type QueryAdminOrdersArgs = {
 export type QueryAdminProductSearchKeywordLookupArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   query: Scalars['String']['input'];
+};
+
+export type QueryAdminRoleArgs = {
+  roleId: Scalars['String']['input'];
 };
 
 export type QueryAdminStoreArgs = {
@@ -3180,6 +3277,10 @@ export type QueryMyReviewsArgs = {
 };
 
 export type QueryMyStoreArgs = {
+  storeId?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type QueryMyStorePermissionsArgs = {
   storeId?: InputMaybe<Scalars['String']['input']>;
 };
 
@@ -3445,6 +3546,10 @@ export type QueryStoreReviewsArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   page?: InputMaybe<Scalars['Int']['input']>;
   storeId: Scalars['String']['input'];
+};
+
+export type QueryStoreRolesArgs = {
+  storeId?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type QueryStoreSaleCampaignsArgs = {
@@ -4449,7 +4554,8 @@ export type UpdateStoreAsAdminInput = {
 
 export type UpdateStoreMemberRoleInput = {
   memberId: Scalars['String']['input'];
-  role: Scalars['String']['input'];
+  role?: InputMaybe<Scalars['String']['input']>;
+  storeRoleId?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type UpdateStorePayoutInput = {
@@ -4498,6 +4604,11 @@ export type UploadResultType = {
   __typename?: 'UploadResultType';
   key: Scalars['String']['output'];
   url: Scalars['String']['output'];
+};
+
+export type UpsertIamRoleInput = {
+  name: Scalars['String']['input'];
+  permissionIds: Array<Scalars['String']['input']>;
 };
 
 export type UserProfile = {
