@@ -28,7 +28,9 @@ vi.mock('@/hooks/useMyStores', () => ({
 
 vi.mock('@/hooks/useMembershipRole', () => ({
   useIsStoreOwner: vi.fn(),
-  useIsStoreManager: vi.fn(),
+  useIsStoreManager: vi.fn(() => ({ isManager: false, isLoading: false })),
+  useIsStoreDeveloper: vi.fn(),
+  useCanManageStoreApi: vi.fn(),
 }));
 
 vi.mock('@/hooks/useVendorStoreId', () => ({
@@ -45,6 +47,14 @@ vi.mock('@/hooks/useTeam', () => ({
 
 vi.mock('@/hooks/useStoreRequests', () => ({
   useMyStoreRequests: vi.fn(),
+}));
+
+vi.mock('@/hooks/usePermissions', () => ({
+  useStorePermissions: vi.fn(() => ({
+    hasPermission: () => true,
+    isStoreOwner: true,
+    isLoading: false,
+  })),
 }));
 
 vi.mock('@/hooks/useTheme', () => ({
@@ -96,7 +106,11 @@ vi.mock('@/lib/react-query/prefetch-dashboard-nav', () => ({
 
 import { useCurrentUser, useLogout } from '@/hooks/useAuth';
 import { useMyStores } from '@/hooks/useMyStores';
-import { useIsStoreManager, useIsStoreOwner } from '@/hooks/useMembershipRole';
+import {
+  useCanManageStoreApi,
+  useIsStoreDeveloper,
+  useIsStoreOwner,
+} from '@/hooks/useMembershipRole';
 import { useStoreAnalytics } from '@/hooks/useStoreAnalytics';
 import { useMyStoreRequests } from '@/hooks/useStoreRequests';
 import { useMyPendingStoreInvitations } from '@/hooks/useTeam';
@@ -107,7 +121,8 @@ const mockedUseCurrentUser = vi.mocked(useCurrentUser);
 const mockedUseLogout = vi.mocked(useLogout);
 const mockedUseMyStores = vi.mocked(useMyStores);
 const mockedUseIsStoreOwner = vi.mocked(useIsStoreOwner);
-const mockedUseIsStoreManager = vi.mocked(useIsStoreManager);
+const mockedUseIsStoreDeveloper = vi.mocked(useIsStoreDeveloper);
+const mockedUseCanManageStoreApi = vi.mocked(useCanManageStoreApi);
 const mockedUseTheme = vi.mocked(useTheme);
 const mockedUseVendorStoreId = vi.mocked(useVendorStoreId);
 const mockedUseStoreAnalytics = vi.mocked(useStoreAnalytics);
@@ -118,14 +133,16 @@ function setupMocks({
   stores = [],
   isStoresLoading = false,
   isOwner = false,
-  isManager = false,
+  isDeveloper = false,
+  canManageApi = false,
   pendingInvitations = [],
   storeRequests = [],
 }: {
   stores?: unknown[];
   isStoresLoading?: boolean;
   isOwner?: boolean;
-  isManager?: boolean;
+  isDeveloper?: boolean;
+  canManageApi?: boolean;
   pendingInvitations?: unknown[];
   storeRequests?: unknown[];
 } = {}) {
@@ -157,9 +174,14 @@ function setupMocks({
     membershipRole: isOwner ? 'owner' : undefined,
     isLoading: false,
   });
-  mockedUseIsStoreManager.mockReturnValue({
-    isManager,
-    membershipRole: isManager ? 'manager' : undefined,
+  mockedUseIsStoreDeveloper.mockReturnValue({
+    isDeveloper,
+    membershipRole: isDeveloper ? 'developer' : undefined,
+    isLoading: false,
+  });
+  mockedUseCanManageStoreApi.mockReturnValue({
+    canManageApi,
+    membershipRole: canManageApi ? 'manager' : undefined,
     isLoading: false,
   });
   mockedUseVendorStoreId.mockReturnValue('store-1');
@@ -176,7 +198,11 @@ function setupMocks({
 
 describe('buildVendorNavSections', () => {
   it('returns เริ่มต้นตั้งค่าร้าน, ร้านค้าของฉัน, คำเชิญ / คำขอ, การแจ้งเตือน, and ตั้งค่า when vendor has no stores', () => {
-    const sections = buildVendorNavSections({ hasStores: false, isOwner: false, isManager: false });
+    const sections = buildVendorNavSections({
+      hasStores: false,
+      isOwner: false,
+      canManageApi: false,
+    });
 
     expect(sections).toHaveLength(2);
     expect(sections[0].title).toBe('ร้านค้า');
@@ -197,7 +223,7 @@ describe('buildVendorNavSections', () => {
     const sections = buildVendorNavSections({
       hasStores: true,
       isOwner: true,
-      isManager: true,
+      canManageApi: true,
       pendingRequestCount: 3,
     });
 
@@ -209,21 +235,45 @@ describe('buildVendorNavSections', () => {
   });
 
   it('includes payout nav for store owners', () => {
-    const sections = buildVendorNavSections({ hasStores: true, isOwner: true, isManager: false });
+    const sections = buildVendorNavSections({
+      hasStores: true,
+      isOwner: true,
+      canManageApi: false,
+    });
 
     const labels = sections.flatMap((section) => section.items.map((item) => item.label));
     expect(labels).toContain('รับเงิน');
   });
 
   it('omits payout nav for non-owners', () => {
-    const sections = buildVendorNavSections({ hasStores: true, isOwner: false, isManager: false });
+    const sections = buildVendorNavSections({
+      hasStores: true,
+      isOwner: false,
+      canManageApi: false,
+    });
 
     const labels = sections.flatMap((section) => section.items.map((item) => item.label));
     expect(labels).not.toContain('รับเงิน');
   });
 
+  it('returns developer nav with API and read-only sales links', () => {
+    const sections = buildVendorNavSections({
+      hasStores: true,
+      isOwner: false,
+      isDeveloper: true,
+      canManageApi: true,
+    });
+
+    const labels = sections.flatMap((section) => section.items.map((item) => item.label));
+    expect(labels).toContain('สินค้า');
+    expect(labels).toContain('คำสั่งซื้อ');
+    expect(labels).toContain('API');
+    expect(labels).not.toContain('โปรโมชัน');
+    expect(labels).not.toContain('ทีมงาน');
+  });
+
   it('returns full nav when vendor has stores', () => {
-    const sections = buildVendorNavSections({ hasStores: true, isOwner: true, isManager: true });
+    const sections = buildVendorNavSections({ hasStores: true, isOwner: true, canManageApi: true });
 
     const labels = sections.flatMap((section) => section.items.map((item) => item.label));
     expect(labels).toContain('แดชบอร์ด');
@@ -245,7 +295,7 @@ describe('buildVendorNavSections', () => {
     const sections = buildVendorNavSections({
       hasStores: true,
       isOwner: false,
-      isManager: false,
+      canManageApi: false,
       showToursLink: true,
     });
 
@@ -260,7 +310,7 @@ describe('buildVendorNavSections', () => {
     const sections = buildVendorNavSections({
       hasStores: true,
       isOwner: true,
-      isManager: true,
+      canManageApi: true,
       isSuspended: true,
       pendingRequestCount: 2,
     });
@@ -278,7 +328,11 @@ describe('buildVendorNavSections', () => {
   });
 
   it('omits team and API sections for non-owner non-manager members', () => {
-    const sections = buildVendorNavSections({ hasStores: true, isOwner: false, isManager: false });
+    const sections = buildVendorNavSections({
+      hasStores: true,
+      isOwner: false,
+      canManageApi: false,
+    });
 
     const labels = sections.flatMap((section) => section.items.map((item) => item.label));
     expect(labels).not.toContain('ทีมงาน');
@@ -357,7 +411,7 @@ describe('VendorLayout sidebar nav', () => {
     setupMocks({
       stores: [{ store: { id: 'store-1', name: 'Test Store' }, membershipRole: 'owner' }],
       isOwner: true,
-      isManager: true,
+      canManageApi: true,
     });
 
     render(
@@ -384,7 +438,7 @@ describe('VendorLayout sidebar nav', () => {
         },
       ],
       isOwner: true,
-      isManager: true,
+      canManageApi: true,
     });
 
     render(
@@ -410,7 +464,7 @@ describe('VendorLayout sidebar nav', () => {
     setupMocks({
       stores: [{ store: { id: 'store-1', name: 'Test Store' }, membershipRole: 'owner' }],
       isOwner: true,
-      isManager: true,
+      canManageApi: true,
       pendingInvitations: [{ id: 'inv-1' }],
       storeRequests: [
         { id: 'req-1', status: 'pending' },

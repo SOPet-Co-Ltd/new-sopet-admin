@@ -147,6 +147,10 @@ vi.mock('@/lib/react-query/prefetch-dashboard-nav', () => ({
   prefetchVendorProductDetail: (...args: unknown[]) => nav.prefetchMock(...args),
 }));
 
+vi.mock('@/hooks/useMembershipRole', () => ({
+  useIsStoreDeveloper: () => ({ isDeveloper: false, isLoading: false }),
+}));
+
 vi.mock('@/hooks/useAuth', () => ({
   useCurrentUser: () => ({
     user: { id: 'vendor-1', email: 'vendor@sopet.org', fullName: 'Vendor', role: 'vendor' },

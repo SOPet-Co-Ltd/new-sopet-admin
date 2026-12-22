@@ -30,6 +30,7 @@ import {
   useApprovedPetTypes,
   useApprovedTags,
 } from '@/hooks/useTaxonomy';
+import { useIsStoreDeveloper } from '@/hooks/useMembershipRole';
 import { useVendorProducts } from '@/hooks/useVendorProducts';
 import { getErrorMessage } from '@/lib/api/errors';
 import { labelProductStatus } from '@/lib/i18n/th';
@@ -163,6 +164,7 @@ export default function VendorProductsPage() {
 
   const { data, isLoading, error, refetch, isFetching } = useVendorProducts(queryParams);
   const deleteMutation = useDeleteProduct();
+  const { isDeveloper } = useIsStoreDeveloper();
 
   const petTypeNameById = useMemo(
     () => new Map(petTypes.map((item) => [item.id, item.name])),
@@ -198,8 +200,8 @@ export default function VendorProductsPage() {
     });
   };
 
-  const columns = useMemo<ColumnDef<Product>[]>(
-    () => [
+  const columns = useMemo<ColumnDef<Product>[]>(() => {
+    const allColumns: ColumnDef<Product>[] = [
       {
         accessorKey: 'name',
         header: ({ column }) => <SortableHeader column={column}>สินค้า</SortableHeader>,
@@ -327,9 +329,9 @@ export default function VendorProductsPage() {
         ),
         meta: { headerClassName: 'w-12' },
       },
-    ],
-    [brandNameById, deleteMutation, petTypeNameById, queryClient],
-  );
+    ];
+    return isDeveloper ? allColumns.filter((column) => column.id !== 'actions') : allColumns;
+  }, [brandNameById, deleteMutation, isDeveloper, petTypeNameById, queryClient]);
 
   const pagination = data?.pagination;
   const products = data?.items ?? [];
@@ -375,15 +377,19 @@ export default function VendorProductsPage() {
         action={
           <div className="flex flex-wrap items-center gap-2">
             <HelpDeepLink role="vendor" slug="products" />
-            <Button type="button" variant="outline" onClick={() => setBatchPublishOpen(true)}>
-              เผยแพร่หลายรายการ
-            </Button>
-            <Button asChild>
-              <Link href="/vendor/products/new" data-tour-id="products-add-cta">
-                <HiOutlinePlus className="size-4" aria-hidden="true" />
-                เพิ่มสินค้า
-              </Link>
-            </Button>
+            {!isDeveloper ? (
+              <>
+                <Button type="button" variant="outline" onClick={() => setBatchPublishOpen(true)}>
+                  เผยแพร่หลายรายการ
+                </Button>
+                <Button asChild>
+                  <Link href="/vendor/products/new" data-tour-id="products-add-cta">
+                    <HiOutlinePlus className="size-4" aria-hidden="true" />
+                    เพิ่มสินค้า
+                  </Link>
+                </Button>
+              </>
+            ) : null}
           </div>
         }
       />

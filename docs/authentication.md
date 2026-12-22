@@ -93,6 +93,19 @@ Vendors must verify email before submitting a **new** store request (joining via
 
 Email links use the backend `ADMIN_PANEL_URL`. Brand logo in mail is served from the API: `${API_URL}/images/email/sopet-logo-white.png`.
 
+## Platform and store roles
+
+| Kind            | JWT / membership                             | Admin UI                                                                                       | Vendor UI                                  |
+| --------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Full admin      | `role: admin`                                | Full `/admin/*`                                                                                | —                                          |
+| Marketing       | `role: marketing`                            | Subset of `/admin/*` (analytics, promotions, taxonomy, blog, marketing email, search, profile) | —                                          |
+| Vendor          | `role: vendor`                               | —                                                                                              | Full vendor dashboard per store membership |
+| Store developer | `role: vendor` + `membershipRole: developer` | —                                                                                              | API keys + read-only products/orders       |
+
+`AuthGuard` on admin layouts uses `adminPortal` (allows `admin` and `marketing`). `MarketingAdminRouteGuard` redirects marketing users away from ops routes.
+
+Store owners invite **developer** from `/vendor/team`. Full admins invite **marketing** from `/admin/team` (role picker).
+
 ## Local seed logins
 
 After backend `yarn db:seed:dev`:

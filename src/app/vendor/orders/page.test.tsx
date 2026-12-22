@@ -16,6 +16,10 @@ vi.mock('@/hooks/useVendorOrders', () => ({
   useVendorOrders: vi.fn(),
 }));
 
+vi.mock('@/hooks/useMembershipRole', () => ({
+  useIsStoreDeveloper: () => ({ isDeveloper: false, isLoading: false }),
+}));
+
 vi.mock('@/hooks/useVendorStoreId', () => ({
   useVendorStoreId: vi.fn(),
 }));
