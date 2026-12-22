@@ -377,6 +377,7 @@ export interface ProductImage {
 export interface ProductVariant {
   id: string;
   sku: string;
+  barcode?: string | null;
   price: number;
   /** Per-SKU strikethrough price; falls back to product.compareAtPrice on storefront when null. */
   compareAtPrice?: number | null;
@@ -504,6 +505,7 @@ export interface UpdateProductImageInput {
 export interface SyncVariantInput {
   id?: string;
   sku: string;
+  barcode?: string | null;
   stockQuantity: number;
   /** Absolute THB sell price (preferred for sync). */
   price?: number;

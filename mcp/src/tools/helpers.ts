@@ -56,10 +56,11 @@ export function gqlTool(opts: {
     inputSchema: opts.inputSchema,
     async execute(args, ctx) {
       const actor = assertRole(ctx, opts.role);
-      let variables = opts.variables ? opts.variables(args, ctx, actor) : { ...args };
+      let scopedArgs: Record<string, unknown> = { ...args };
       if (opts.role === 'store') {
-        variables = withStoreId(actor, ctx, variables);
+        scopedArgs = withStoreId(actor, ctx, scopedArgs);
       }
+      const variables = opts.variables ? opts.variables(scopedArgs, ctx, actor) : { ...scopedArgs };
       const data = await ctx.gql.request<Record<string, unknown>>(actor, opts.query, variables);
       if (opts.pick) {
         return data[opts.pick];

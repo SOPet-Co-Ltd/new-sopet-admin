@@ -546,6 +546,7 @@ const PRODUCT_DETAIL_FIELDS = `
   variants {
     id
     sku
+    barcode
     price
     compareAtPrice
     stockQuantity
@@ -783,6 +784,7 @@ export const SYNC_PRODUCT_VARIANTS = gql`
     syncProductVariants(productId: $productId, variants: $variants) {
       id
       sku
+      barcode
       price
       compareAtPrice
       stockQuantity
@@ -796,6 +798,7 @@ export const UPDATE_PRODUCT_VARIANT = gql`
     updateProductVariant(variantId: $variantId, input: $input) {
       id
       sku
+      barcode
       price
       compareAtPrice
       stockQuantity

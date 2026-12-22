@@ -48,12 +48,13 @@ export default function VendorApiDocsPage({ apiBaseUrl }: VendorApiDocsPageProps
     "https://cdn.example.com/catalog/cat-food-1.jpg",
     "https://cdn.example.com/catalog/cat-food-2.jpg"
   ],
+  "compareAtPrice": 599,
   "variants": [
     { "name": "รสชาติ", "values": ["ไก่", "ปลา"] },
     { "name": "ขนาด", "values": ["2kg"] }
   ],
   "variantItems": [
-    { "sku": "CAT-ORG-2KG-CHK", "stock": 120, "price": 499, "options": { "รสชาติ": "ไก่", "ขนาด": "2kg" } },
+    { "sku": "CAT-ORG-2KG-CHK", "barcode": "8850123456789", "stock": 120, "price": 499, "compareAtPrice": 599, "options": { "รสชาติ": "ไก่", "ขนาด": "2kg" } },
     { "sku": "CAT-ORG-2KG-FISH", "stock": 80, "price": 519, "options": { "รสชาติ": "ปลา", "ขนาด": "2kg" } }
   ]
 }`;
@@ -424,6 +425,15 @@ export default function VendorApiDocsPage({ apiBaseUrl }: VendorApiDocsPageProps
                     </td>
                   </tr>
                   <tr className="border-b border-border/60">
+                    <td className="px-4 py-2 font-mono text-ink">compareAtPrice</td>
+                    <td className="px-4 py-2">number</td>
+                    <td className="px-4 py-2">ไม่</td>
+                    <td className="px-4 py-2">
+                      ราคาเดิมระดับสินค้า (บาท) สำหรับขีดฆ่า เมื่อรายการไม่มี compareAtPrice
+                      ของตัวเอง
+                    </td>
+                  </tr>
+                  <tr className="border-b border-border/60">
                     <td className="px-4 py-2 font-mono text-ink">variants</td>
                     <td className="px-4 py-2">array</td>
                     <td className="px-4 py-2">ใช่</td>
@@ -499,6 +509,12 @@ export default function VendorApiDocsPage({ apiBaseUrl }: VendorApiDocsPageProps
                     <td className="px-4 py-2">รหัส SKU ต้องไม่ซ้ำกัน</td>
                   </tr>
                   <tr className="border-b border-border/60">
+                    <td className="px-4 py-2 font-mono text-ink">barcode</td>
+                    <td className="px-4 py-2">string</td>
+                    <td className="px-4 py-2">ไม่</td>
+                    <td className="px-4 py-2">บาร์โค้ดสินค้าต่อรายการ (ไม่บังคับ, ซ้ำได้)</td>
+                  </tr>
+                  <tr className="border-b border-border/60">
                     <td className="px-4 py-2 font-mono text-ink">stock</td>
                     <td className="px-4 py-2">integer</td>
                     <td className="px-4 py-2">ใช่</td>
@@ -509,6 +525,14 @@ export default function VendorApiDocsPage({ apiBaseUrl }: VendorApiDocsPageProps
                     <td className="px-4 py-2">number</td>
                     <td className="px-4 py-2">ใช่</td>
                     <td className="px-4 py-2">ราคาต่อรายการ (บาท, ราคาเต็ม ≥ 0)</td>
+                  </tr>
+                  <tr className="border-b border-border/60">
+                    <td className="px-4 py-2 font-mono text-ink">compareAtPrice</td>
+                    <td className="px-4 py-2">number</td>
+                    <td className="px-4 py-2">ไม่</td>
+                    <td className="px-4 py-2">
+                      ราคาเดิมของรายการ (บาท) สำหรับขีดฆ่า — ถ้าไม่ส่งจะใช้ compareAtPrice ของสินค้า
+                    </td>
                   </tr>
                   <tr>
                     <td className="px-4 py-2 font-mono text-ink">options</td>
@@ -1196,13 +1220,18 @@ curl -X DELETE "${apiBaseUrl}/api/v1/stores/${exampleStoreId}/imported-orders/{o
                     <td className="px-4 py-2">string</td>
                     <td className="px-4 py-2">ชื่อแบรนด์</td>
                   </tr>
-                  <tr>
+                  <tr className="border-b border-border/60">
                     <td className="px-4 py-2 font-mono text-ink">images</td>
                     <td className="px-4 py-2">string[]</td>
                     <td className="px-4 py-2">
                       แทนที่ชุดรูปทั้งหมดเมื่อส่ง (กฎเดียวกับตอนสร้าง)
                       ส่งอาร์เรย์ว่างเพื่อลบรูปทั้งหมด ไม่ส่ง = คงรูปเดิม
                     </td>
+                  </tr>
+                  <tr>
+                    <td className="px-4 py-2 font-mono text-ink">compareAtPrice</td>
+                    <td className="px-4 py-2">number | null</td>
+                    <td className="px-4 py-2">ราคาเดิมระดับสินค้า (บาท) ส่ง null เพื่อลบ</td>
                   </tr>
                 </tbody>
               </table>
@@ -1238,12 +1267,12 @@ curl -X DELETE "${apiBaseUrl}/api/v1/stores/${exampleStoreId}/imported-orders/{o
             </pre>
           </div>
           <p className="text-muted">
-            แก้เฉพาะสต็อกและราคาของรายการที่ขายได้ — ไม่แก้ชื่อสินค้าหรือหมวดหมู่ ราคาเป็นราคาเต็ม
-            (บาท) เหมือนตอนสร้างสินค้า
+            แก้สต็อก ราคา บาร์โค้ด หรือราคาเดิม (compareAtPrice) ของรายการที่ขายได้ —
+            ไม่แก้ชื่อสินค้าหรือหมวดหมู่ ราคาเป็นราคาเต็ม (บาท) เหมือนตอนสร้างสินค้า
           </p>
           <div>
             <p className="mb-2 font-medium text-ink">
-              Request Body (ต้องมีอย่างน้อย stock หรือ price)
+              Request Body (ต้องมีอย่างน้อย stock, price, barcode หรือ compareAtPrice)
             </p>
             <div className="overflow-x-auto rounded-lg border border-border">
               <table className="w-full min-w-[480px] text-left text-sm">
@@ -1259,6 +1288,16 @@ curl -X DELETE "${apiBaseUrl}/api/v1/stores/${exampleStoreId}/imported-orders/{o
                     <td className="px-4 py-2 font-mono text-ink">stock</td>
                     <td className="px-4 py-2">integer</td>
                     <td className="px-4 py-2">จำนวนสต็อก (≥ 0)</td>
+                  </tr>
+                  <tr className="border-b border-border/60">
+                    <td className="px-4 py-2 font-mono text-ink">barcode</td>
+                    <td className="px-4 py-2">string</td>
+                    <td className="px-4 py-2">บาร์โค้ด (ไม่บังคับ) ส่งค่าว่างเพื่อลบ</td>
+                  </tr>
+                  <tr className="border-b border-border/60">
+                    <td className="px-4 py-2 font-mono text-ink">compareAtPrice</td>
+                    <td className="px-4 py-2">number | null</td>
+                    <td className="px-4 py-2">ราคาเดิมของรายการ (บาท) ส่ง null เพื่อลบ</td>
                   </tr>
                   <tr>
                     <td className="px-4 py-2 font-mono text-ink">price</td>

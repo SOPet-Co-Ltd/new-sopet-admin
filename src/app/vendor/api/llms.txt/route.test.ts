@@ -70,6 +70,8 @@ describe('vendor api llms.txt route', () => {
     expect(body).toContain('persist these for later GET/PATCH/DELETE');
     expect(body).toContain('### List / get products');
     expect(body).toContain('### Create product (draft)');
+    expect(body).toContain('compareAtPrice');
+    expect(body).toContain('barcode');
     expect(body).not.toMatch(/Listing, updating, deleting/);
   });
 
