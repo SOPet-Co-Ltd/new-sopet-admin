@@ -22,7 +22,7 @@ interface VariantItemsSpreadsheetProps {
   onStockInvalidChange?: (invalid: boolean) => void;
 }
 
-type ColumnKey = 'sku' | 'stockQuantity' | 'price';
+type ColumnKey = 'sku' | 'barcode' | 'stockQuantity' | 'price';
 
 interface ColumnDef {
   key: ColumnKey;
@@ -35,10 +35,11 @@ interface ColumnDef {
   nullable?: boolean;
 }
 
-const STOCK_COL = 1;
+const STOCK_COL = 2;
 
 const COLUMNS: ColumnDef[] = [
   { key: 'sku', label: 'SKU', type: 'text', align: 'left' },
+  { key: 'barcode', label: 'บาร์โค้ด', type: 'text', align: 'left' },
   {
     key: 'stockQuantity',
     label: 'สต็อก',
@@ -413,6 +414,21 @@ export function VariantItemsSpreadsheet({
                     className="mt-1"
                   />
                 </div>
+                <div>
+                  <Label
+                    htmlFor={`mobile-barcode-${rowIndex}`}
+                    className="text-xs text-muted-foreground"
+                  >
+                    บาร์โค้ด
+                  </Label>
+                  <Input
+                    id={`mobile-barcode-${rowIndex}`}
+                    value={item.barcode ?? ''}
+                    onChange={(e) => updateItem(rowIndex, { barcode: e.target.value || null })}
+                    className="mt-1"
+                    placeholder="ไม่บังคับ"
+                  />
+                </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <Label
@@ -459,13 +475,13 @@ export function VariantItemsSpreadsheet({
                       min={0.01}
                       step="0.01"
                       aria-invalid={!isPositiveSellPrice(item.price) || undefined}
-                      value={displayNumberValue(rowIndex, 2, item.price)}
-                      onFocus={() => beginNumberDraft(rowIndex, 2, item.price)}
-                      onChange={(e) => handleNumberChange(rowIndex, 2, e.target.value)}
+                      value={displayNumberValue(rowIndex, 3, item.price)}
+                      onFocus={() => beginNumberDraft(rowIndex, 3, item.price)}
+                      onChange={(e) => handleNumberChange(rowIndex, 3, e.target.value)}
                       onBlur={() => {
-                        commitNumberCell(rowIndex, 2);
+                        commitNumberCell(rowIndex, 3);
                         setFocusedCell((current) =>
-                          current === cellKey(rowIndex, 2) ? null : current,
+                          current === cellKey(rowIndex, 3) ? null : current,
                         );
                       }}
                       className="mt-1"

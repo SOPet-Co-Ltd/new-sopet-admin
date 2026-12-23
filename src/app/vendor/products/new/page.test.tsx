@@ -40,6 +40,10 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
+vi.mock('@/hooks/useMembershipRole', () => ({
+  useIsStoreDeveloper: () => ({ isDeveloper: false, isLoading: false }),
+}));
+
 vi.mock('@/hooks/useProductMutations', () => ({
   useCreateProduct: () => ({
     mutateAsync: mockCreateMutateAsync,

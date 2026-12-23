@@ -6,7 +6,7 @@ import { VendorApiKeysPanel } from '@/components/vendor/vendor-api-keys-panel';
 import { VendorMcpPanel } from '@/components/vendor/vendor-mcp-panel';
 import { Button } from '@/components/ui/button';
 import { Card, CardBody, PageHeader } from '@/components/ui/card';
-import { useIsStoreManager } from '@/hooks/useMembershipRole';
+import { useCanManageStoreApi } from '@/hooks/useMembershipRole';
 import {
   VENDOR_API_TAB_LABELS,
   parseVendorApiTab,
@@ -21,7 +21,7 @@ function panelId(tab: VendorApiTab): string {
 }
 
 function VendorApiPageContent() {
-  const { isManager, isLoading: roleLoading } = useIsStoreManager();
+  const { canManageApi, isLoading: roleLoading } = useCanManageStoreApi();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -42,14 +42,14 @@ function VendorApiPageContent() {
     return <p className="text-muted">กำลังโหลด...</p>;
   }
 
-  if (!isManager) {
+  if (!canManageApi) {
     return (
       <div>
         <PageHeader title="API Keys" description="จัดการ API Key สำหรับเชื่อมต่อระบบภายนอก" />
         <Card>
           <CardBody>
             <p className="text-sm text-muted">
-              เฉพาะเจ้าของร้านหรือผู้จัดการเท่านั้นที่จัดการ API Key ได้
+              เฉพาะเจ้าของร้าน ผู้จัดการ หรือนักพัฒนาที่จัดการ API Key ได้
             </p>
           </CardBody>
         </Card>

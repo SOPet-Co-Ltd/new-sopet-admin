@@ -532,6 +532,7 @@ const PRODUCT_DETAIL_FIELDS = `
   basePrice
   warning
   expiryDate
+  listingKind
   thumbnailUrl
   status
   category
@@ -546,6 +547,7 @@ const PRODUCT_DETAIL_FIELDS = `
   variants {
     id
     sku
+    barcode
     price
     compareAtPrice
     stockQuantity
@@ -610,6 +612,7 @@ export const CREATE_PRODUCT = gql`
       basePrice
       warning
       expiryDate
+      listingKind
       thumbnailUrl
       status
       category
@@ -634,6 +637,7 @@ export const UPDATE_PRODUCT = gql`
       compareAtPrice
       warning
       expiryDate
+      listingKind
       thumbnailUrl
       status
       category
@@ -783,6 +787,7 @@ export const SYNC_PRODUCT_VARIANTS = gql`
     syncProductVariants(productId: $productId, variants: $variants) {
       id
       sku
+      barcode
       price
       compareAtPrice
       stockQuantity
@@ -796,6 +801,7 @@ export const UPDATE_PRODUCT_VARIANT = gql`
     updateProductVariant(variantId: $variantId, input: $input) {
       id
       sku
+      barcode
       price
       compareAtPrice
       stockQuantity
@@ -1215,6 +1221,7 @@ const PROMOTION_FIELDS = `
   usageCount
   isActive
   autoApply
+  showInPromotionList
   priority
   conditions
   startsAt
@@ -2232,6 +2239,7 @@ const ADMIN_TEAM_MEMBER_FIELDS = `
   email
   fullName
   isActive
+  role
   createdAt
 `;
 
@@ -2239,6 +2247,7 @@ const ADMIN_INVITATION_FIELDS = `
   id
   email
   status
+  role
   expiresAt
 `;
 
@@ -3043,6 +3052,142 @@ export const ORDER_AUDIT_LOG_QUERY = gql`
           storeId
         }
       }
+    }
+  }
+`;
+
+const IAM_ROLE_FIELDS = `
+  id
+  name
+  isPreset
+  presetKey
+  permissionIds
+`;
+
+export const MY_ADMIN_PERMISSIONS_QUERY = gql`
+  query MyAdminPermissions {
+    myAdminPermissions {
+      isOwner
+      permissions
+    }
+  }
+`;
+
+export const MY_STORE_PERMISSIONS_QUERY = gql`
+  query MyStorePermissions($storeId: String) {
+    myStorePermissions(storeId: $storeId) {
+      isOwner
+      permissions
+    }
+  }
+`;
+
+export const ADMIN_PERMISSION_CATALOG_QUERY = gql`
+  query AdminPermissionCatalog {
+    adminPermissionCatalog {
+      domain
+      sections {
+        id
+        labelTh
+        permissions {
+          id
+          labelTh
+          descriptionTh
+        }
+      }
+    }
+  }
+`;
+
+export const STORE_PERMISSION_CATALOG_QUERY = gql`
+  query StorePermissionCatalog {
+    storePermissionCatalog {
+      domain
+      sections {
+        id
+        labelTh
+        permissions {
+          id
+          labelTh
+          descriptionTh
+        }
+      }
+    }
+  }
+`;
+
+export const ADMIN_ROLES_QUERY = gql`
+  query AdminRoles {
+    adminRoles {
+      ${IAM_ROLE_FIELDS}
+    }
+  }
+`;
+
+export const STORE_ROLES_QUERY = gql`
+  query StoreRoles($storeId: String) {
+    storeRoles(storeId: $storeId) {
+      ${IAM_ROLE_FIELDS}
+    }
+  }
+`;
+
+export const CREATE_ADMIN_ROLE_MUTATION = gql`
+  mutation CreateAdminRole($input: UpsertIamRoleInput!) {
+    createAdminRole(input: $input) {
+      ${IAM_ROLE_FIELDS}
+    }
+  }
+`;
+
+export const UPDATE_ADMIN_ROLE_MUTATION = gql`
+  mutation UpdateAdminRole($roleId: String!, $input: UpsertIamRoleInput!) {
+    updateAdminRole(roleId: $roleId, input: $input) {
+      ${IAM_ROLE_FIELDS}
+    }
+  }
+`;
+
+export const DELETE_ADMIN_ROLE_MUTATION = gql`
+  mutation DeleteAdminRole($roleId: String!) {
+    deleteAdminRole(roleId: $roleId)
+  }
+`;
+
+export const RESET_ADMIN_ROLE_PRESET_MUTATION = gql`
+  mutation ResetAdminRolePreset($roleId: String!) {
+    resetAdminRolePreset(roleId: $roleId) {
+      ${IAM_ROLE_FIELDS}
+    }
+  }
+`;
+
+export const CREATE_STORE_ROLE_MUTATION = gql`
+  mutation CreateStoreRole($storeId: String, $input: UpsertIamRoleInput!) {
+    createStoreRole(storeId: $storeId, input: $input) {
+      ${IAM_ROLE_FIELDS}
+    }
+  }
+`;
+
+export const UPDATE_STORE_ROLE_MUTATION = gql`
+  mutation UpdateStoreRole($storeId: String, $roleId: String!, $input: UpsertIamRoleInput!) {
+    updateStoreRole(storeId: $storeId, roleId: $roleId, input: $input) {
+      ${IAM_ROLE_FIELDS}
+    }
+  }
+`;
+
+export const DELETE_STORE_ROLE_MUTATION = gql`
+  mutation DeleteStoreRole($storeId: String, $roleId: String!) {
+    deleteStoreRole(storeId: $storeId, roleId: $roleId)
+  }
+`;
+
+export const RESET_STORE_ROLE_PRESET_MUTATION = gql`
+  mutation ResetStoreRolePreset($storeId: String, $roleId: String!) {
+    resetStoreRolePreset(storeId: $storeId, roleId: $roleId) {
+      ${IAM_ROLE_FIELDS}
     }
   }
 `;

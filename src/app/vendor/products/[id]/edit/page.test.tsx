@@ -256,7 +256,8 @@ describe('EditProductPage', () => {
       screen.getByText('ชื่อและรายละเอียดสินค้าที่ลูกค้าจะเห็นบนหน้าร้าน'),
     ).toBeInTheDocument();
     expect(screen.getByText('บันทึกอัตโนมัติเมื่อมีการเปลี่ยนแปลง')).toBeInTheDocument();
-    expect(screen.getByText('คำเตือนและวันหมดอายุ (ถ้ามี)')).toBeInTheDocument();
+    expect(screen.getByLabelText('ประเภทการแสดงสินค้า')).toBeInTheDocument();
+    expect(screen.getByText('ประเภทการแสดง คำเตือน และวันหมดอายุ (ถ้ามี)')).toBeInTheDocument();
     expect(screen.getByText(/ราคาเดิมถาวรระดับสินค้า \(ไม่แยก SKU\)/)).toBeInTheDocument();
   });
 

@@ -28,7 +28,11 @@ import { EmailVerificationBanner } from '@/components/vendor/email-verification-
 import { ProductTourProvider } from '@/components/vendor/product-tour/product-tour-provider';
 import { SuspendedStoreBanner } from '@/components/vendor/suspended-store-banner';
 import { VendorStoreGuard } from '@/components/vendor/vendor-store-guard';
-import { useIsStoreManager, useIsStoreOwner } from '@/hooks/useMembershipRole';
+import {
+  useCanManageStoreApi,
+  useIsStoreDeveloper,
+  useIsStoreOwner,
+} from '@/hooks/useMembershipRole';
 import { useMyStores } from '@/hooks/useMyStores';
 import { useMyStoreRequests } from '@/hooks/useStoreRequests';
 import { useStoreAnalytics } from '@/hooks/useStoreAnalytics';
@@ -36,6 +40,8 @@ import { useMyPendingStoreInvitations } from '@/hooks/useTeam';
 import { useVendorStoreId } from '@/hooks/useVendorStoreId';
 import { isPublicErrorsMessagePath } from '@/lib/auth/proxy-auth';
 import { vendorHasStores } from '@/lib/vendor/vendor-store-access';
+import { VENDOR_NAV_PERMISSIONS, filterNavByPermissions } from '@/lib/auth/permission-nav';
+import { useStorePermissions } from '@/hooks/usePermissions';
 
 const storeSection = (pendingRequestCount?: number): DashboardNavSection => ({
   title: 'ร้านค้า',
@@ -91,10 +97,14 @@ const systemSection: DashboardNavSection = {
   items: [{ href: '/vendor/api', label: 'API', icon: HiCodeBracket, tourId: 'nav-api' }],
 };
 
-const accountSection = (isOwner: boolean, showToursLink?: boolean): DashboardNavSection => ({
+const accountSection = (
+  isOwner: boolean,
+  showToursLink?: boolean,
+  canViewPayout?: boolean,
+): DashboardNavSection => ({
   title: 'บัญชี',
   items: [
-    ...(isOwner
+    ...(isOwner || canViewPayout
       ? [
           {
             href: '/vendor/settings?tab=payout',
@@ -151,10 +161,26 @@ const suspendedAccountSection: DashboardNavSection = {
   ],
 };
 
+const developerReadOnlySalesSection: DashboardNavSection = {
+  title: 'ขาย',
+  items: [
+    { href: '/vendor/products', label: 'สินค้า', icon: HiCube, tourId: 'nav-products' },
+    {
+      href: '/vendor/orders?queue=action',
+      label: 'คำสั่งซื้อ',
+      icon: HiShoppingBag,
+      tourId: 'nav-orders',
+    },
+  ],
+};
+
 export function buildVendorNavSections({
   hasStores,
   isOwner,
-  isManager,
+  isDeveloper = false,
+  canManageApi = false,
+  canViewTeam = false,
+  canViewPayout = false,
   isSuspended = false,
   pendingOrderCount,
   pendingRequestCount,
@@ -162,28 +188,39 @@ export function buildVendorNavSections({
 }: {
   hasStores: boolean;
   isOwner: boolean;
-  isManager: boolean;
-  /** Active JWT store is suspended — hide ops the StoreStatusGuard blocks. */
+  isDeveloper?: boolean;
+  canManageApi?: boolean;
+  canViewTeam?: boolean;
+  canViewPayout?: boolean;
   isSuspended?: boolean;
   pendingOrderCount?: number;
   pendingRequestCount?: number;
   showToursLink?: boolean;
 }): DashboardNavSection[] {
   if (!hasStores) {
-    return [noStoresNavSection(pendingRequestCount), accountSection(isOwner)];
+    return [noStoresNavSection(pendingRequestCount), accountSection(isOwner, false, canViewPayout)];
   }
 
   if (isSuspended) {
     return [noStoresNavSection(pendingRequestCount), suspendedAccountSection];
   }
 
+  if (isDeveloper) {
+    return [
+      storeSection(pendingRequestCount),
+      developerReadOnlySalesSection,
+      ...(canManageApi ? [systemSection] : []),
+      accountSection(false, showToursLink, canViewPayout),
+    ];
+  }
+
   return [
     storeSection(pendingRequestCount),
     salesSection(pendingOrderCount),
     marketingSection,
-    ...(isOwner ? [teamSection] : []),
-    ...(isManager ? [systemSection] : []),
-    accountSection(isOwner, showToursLink),
+    ...(isOwner || canViewTeam ? [teamSection] : []),
+    ...(canManageApi ? [systemSection] : []),
+    accountSection(isOwner, showToursLink, canViewPayout),
   ];
 }
 
@@ -244,7 +281,9 @@ function VendorDashboardShellInner({
   const { data: pendingInvitations = [] } = useMyPendingStoreInvitations();
   const { data: storeRequests = [] } = useMyStoreRequests();
   const { isOwner } = useIsStoreOwner();
-  const { isManager } = useIsStoreManager();
+  const { isDeveloper } = useIsStoreDeveloper();
+  const { canManageApi } = useCanManageStoreApi();
+  const { hasPermission, isStoreOwner } = useStorePermissions();
 
   const hasStores = vendorHasStores(stores);
   const activeStore = stores.find((entry) => entry.store.id === storeId);
@@ -254,15 +293,23 @@ function VendorDashboardShellInner({
   ).length;
   const pendingRequestCount = pendingInvitations.length + pendingStoreRequestCount;
 
-  const navSections = buildVendorNavSections({
-    hasStores: isStoresLoading || hasStores,
-    isOwner,
-    isManager,
-    isSuspended: !isStoresLoading && isSuspended,
-    pendingOrderCount: isSuspended ? undefined : analytics?.pendingOrders,
-    pendingRequestCount: pendingRequestCount > 0 ? pendingRequestCount : undefined,
-    showToursLink: !isStoresLoading && hasStores && !isSuspended,
-  });
+  const navSections = filterNavByPermissions(
+    buildVendorNavSections({
+      hasStores: isStoresLoading || hasStores,
+      isOwner,
+      isDeveloper,
+      canManageApi,
+      canViewTeam: isOwner || hasPermission('vendor.team.read'),
+      canViewPayout: isOwner || hasPermission('vendor.settings.payout.read'),
+      isSuspended: !isStoresLoading && isSuspended,
+      pendingOrderCount: isSuspended ? undefined : analytics?.pendingOrders,
+      pendingRequestCount: pendingRequestCount > 0 ? pendingRequestCount : undefined,
+      showToursLink: !isStoresLoading && hasStores && !isSuspended,
+    }),
+    VENDOR_NAV_PERMISSIONS,
+    hasPermission,
+    isStoreOwner || isOwner,
+  );
 
   const header = (
     <div className="mt-4 rounded-lg bg-surface p-3">

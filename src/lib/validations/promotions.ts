@@ -27,6 +27,7 @@ const commonFields = {
   usageLimit: z.number().min(1, 'จำนวนคูปองทั้งหมดต้องไม่ต่ำกว่า 1').optional(),
   usagePerCustomer: z.number().min(0, 'จำนวนครั้งต่อผู้ใช้ต้องไม่ต่ำกว่า 0').optional(),
   autoApply: z.boolean().optional(),
+  showInPromotionList: z.boolean().optional(),
   priority: z.number().optional(),
   startsAt: z.string().optional(),
   expiresAt: z.string().optional(),
@@ -186,6 +187,7 @@ export function getPromotionFormDefaults(type: PromotionTypeSlug): PromotionForm
           : 0,
     usagePerCustomer: 1,
     autoApply: false,
+    showInPromotionList: true,
     priority: 0,
     buyQuantity: type === 'buy_x_get_y' ? 2 : undefined,
     getQuantity: type === 'buy_x_get_y' ? 1 : undefined,
@@ -245,6 +247,7 @@ export function getPromotionFormValuesFromPromotion(promotion: {
   usageLimit?: number;
   usagePerCustomer: number;
   autoApply: boolean;
+  showInPromotionList?: boolean;
   priority: number;
   conditions?: string | null;
   startsAt?: string | null;
@@ -262,6 +265,7 @@ export function getPromotionFormValuesFromPromotion(promotion: {
     usageLimit: promotion.usageLimit,
     usagePerCustomer: promotion.usagePerCustomer,
     autoApply: promotion.autoApply,
+    showInPromotionList: promotion.showInPromotionList ?? true,
     priority: promotion.priority,
     startsAt: promotion.startsAt?.slice(0, 16) ?? '',
     expiresAt: promotion.expiresAt?.slice(0, 16) ?? '',

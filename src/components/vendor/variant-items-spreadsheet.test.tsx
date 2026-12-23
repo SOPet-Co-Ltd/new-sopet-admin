@@ -11,7 +11,14 @@ function StatefulHarness({ initialItems }: { initialItems: VariantItem[] }) {
 }
 
 const items: VariantItem[] = [
-  { id: 'v1', sku: 'SKU-RED', stockQuantity: 5, price: 100, options: { สี: 'แดง' } },
+  {
+    id: 'v1',
+    sku: 'SKU-RED',
+    barcode: '8850111111111',
+    stockQuantity: 5,
+    price: 100,
+    options: { สี: 'แดง' },
+  },
   { id: 'v2', sku: 'SKU-BLUE', stockQuantity: 0, price: 120, options: { สี: 'น้ำเงิน' } },
 ];
 
@@ -150,6 +157,17 @@ describe('VariantItemsSpreadsheet', () => {
     await userEvent.type(skuInput, 'SKU-RED-2');
 
     expect(table.getByDisplayValue('SKU-RED-2')).toBeInTheDocument();
+  });
+
+  it('edits optional barcode from the desktop table', async () => {
+    render(<StatefulHarness initialItems={items} />);
+
+    const table = within(screen.getByRole('table'));
+    const barcodeInput = table.getByLabelText('บาร์โค้ด — สี: แดง');
+    await userEvent.clear(barcodeInput);
+    await userEvent.type(barcodeInput, '8850999888777');
+
+    expect(table.getByDisplayValue('8850999888777')).toBeInTheDocument();
   });
 
   it('edits price below the prior value and keeps it after blur', async () => {

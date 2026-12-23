@@ -14,6 +14,7 @@ fragment PromotionFields on PromotionType {
   usageCount
   isActive
   autoApply
+  showInPromotionList
   priority
   conditions
   startsAt

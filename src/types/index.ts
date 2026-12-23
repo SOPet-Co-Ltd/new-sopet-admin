@@ -7,7 +7,7 @@ export type {
   Paginated,
 } from './api';
 
-export type UserRole = 'admin' | 'vendor';
+export type UserRole = 'admin' | 'admin_staff' | 'marketing' | 'vendor';
 
 export interface User {
   id: string;
@@ -186,7 +186,8 @@ export interface MyPendingStoreInvitation {
 
 export interface InviteStoreMemberInput {
   email: string;
-  role: StoreMemberRole | string;
+  role?: StoreMemberRole | string;
+  storeRoleId?: string;
 }
 
 export interface StoreInvitationPreview {
@@ -356,6 +357,8 @@ export interface RejectStoreInput {
 
 export type ProductStatus = 'draft' | 'published' | 'archived';
 
+export type ProductListingKind = 'normal' | 'special';
+
 export interface ProductPublishChecklistItem {
   key: string;
   complete: boolean;
@@ -377,6 +380,7 @@ export interface ProductImage {
 export interface ProductVariant {
   id: string;
   sku: string;
+  barcode?: string | null;
   price: number;
   /** Per-SKU strikethrough price; falls back to product.compareAtPrice on storefront when null. */
   compareAtPrice?: number | null;
@@ -395,6 +399,7 @@ export interface Product {
   warning?: string;
   expiryDate?: string;
   thumbnailUrl?: string;
+  listingKind?: ProductListingKind | string;
   status: ProductStatus | string;
   category?: string;
   categoryId?: string;
@@ -471,6 +476,7 @@ export interface CreateProductInput {
   tagIds?: string[];
   petTypeId?: string;
   brandId?: string;
+  listingKind?: ProductListingKind;
 }
 
 export interface UpdateProductInput {
@@ -488,6 +494,7 @@ export interface UpdateProductInput {
   tagIds?: string[];
   petTypeId?: string;
   brandId?: string;
+  listingKind?: ProductListingKind;
 }
 
 export interface AddProductImageInput {
@@ -504,6 +511,7 @@ export interface UpdateProductImageInput {
 export interface SyncVariantInput {
   id?: string;
   sku: string;
+  barcode?: string | null;
   stockQuantity: number;
   /** Absolute THB sell price (preferred for sync). */
   price?: number;
@@ -601,6 +609,7 @@ export interface Promotion {
   usageCount: number;
   isActive: boolean;
   autoApply: boolean;
+  showInPromotionList: boolean;
   priority: number;
   conditions?: string;
   startsAt?: string;
@@ -620,6 +629,7 @@ export interface CreatePromotionInput {
   usageLimit?: number;
   usagePerCustomer?: number;
   autoApply?: boolean;
+  showInPromotionList?: boolean;
   priority?: number;
   conditions?: string;
   startsAt?: string;
@@ -637,6 +647,7 @@ export interface UpdatePromotionInput {
   usageLimit?: number;
   usagePerCustomer?: number;
   autoApply?: boolean;
+  showInPromotionList?: boolean;
   priority?: number;
   conditions?: string;
   startsAt?: string;
@@ -1270,6 +1281,7 @@ export interface AdminTeamMember {
   email: string;
   fullName: string;
   isActive: boolean;
+  role: string;
   createdAt?: string;
 }
 
@@ -1277,11 +1289,14 @@ export interface AdminInvitation {
   id: string;
   email: string;
   status: string;
+  role: string;
   expiresAt: string;
 }
 
 export interface InviteAdminInput {
   email: string;
+  role?: 'admin' | 'marketing';
+  adminRoleId?: string;
 }
 
 export interface PayoutSummary {

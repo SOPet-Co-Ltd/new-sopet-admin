@@ -35,6 +35,7 @@ import type {
 export function toSyncVariantGraphqlVariables(variants: SyncVariantInput[] | VariantItem[]): Array<{
   id?: string;
   sku: string;
+  barcode?: string | null;
   stockQuantity: number;
   price?: number;
   priceModifier?: number;
@@ -45,6 +46,7 @@ export function toSyncVariantGraphqlVariables(variants: SyncVariantInput[] | Var
     return variantItemsToSyncInput(variants as VariantItem[]).map((variant) => ({
       id: variant.id,
       sku: variant.sku,
+      barcode: variant.barcode ?? null,
       stockQuantity: variant.stockQuantity,
       price: variant.price,
       compareAtPrice: variant.compareAtPrice ?? null,
@@ -56,6 +58,7 @@ export function toSyncVariantGraphqlVariables(variants: SyncVariantInput[] | Var
     id: variant.id,
     sku: variant.sku,
     stockQuantity: variant.stockQuantity,
+    ...(variant.barcode !== undefined ? { barcode: variant.barcode } : {}),
     ...(variant.price !== undefined ? { price: variant.price } : {}),
     ...(variant.priceModifier !== undefined ? { priceModifier: variant.priceModifier } : {}),
     compareAtPrice: variant.compareAtPrice ?? null,
@@ -246,6 +249,7 @@ export function syncProductVariants(
     syncProductVariants: Array<{
       id: string;
       sku: string;
+      barcode?: string | null;
       price: number;
       compareAtPrice?: number | null;
       stockQuantity: number;
@@ -258,6 +262,7 @@ export function syncProductVariants(
     data.syncProductVariants.map((variant) => ({
       id: variant.id,
       sku: variant.sku,
+      barcode: variant.barcode ?? null,
       price: variant.price,
       compareAtPrice: variant.compareAtPrice ?? null,
       stockQuantity: variant.stockQuantity,
@@ -274,6 +279,7 @@ export function updateProductVariant(
     updateProductVariant: {
       id: string;
       sku: string;
+      barcode?: string | null;
       price: number;
       compareAtPrice?: number | null;
       stockQuantity: number;
@@ -285,6 +291,7 @@ export function updateProductVariant(
   }).then((data) => ({
     id: data.updateProductVariant.id,
     sku: data.updateProductVariant.sku,
+    barcode: data.updateProductVariant.barcode ?? null,
     price: data.updateProductVariant.price,
     compareAtPrice: data.updateProductVariant.compareAtPrice ?? null,
     stockQuantity: data.updateProductVariant.stockQuantity,

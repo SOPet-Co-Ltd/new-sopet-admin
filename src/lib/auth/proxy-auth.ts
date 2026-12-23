@@ -1,7 +1,7 @@
 import { ACCESS_TOKEN } from '@/lib/config';
 import { getPortalRoleFromToken } from '@/lib/jwt';
 
-export type AuthRole = 'admin' | 'vendor';
+export type AuthRole = 'admin' | 'marketing' | 'vendor';
 
 /**
  * Decode-only UX helper — never use for authorization (SOPET-M-13).
@@ -13,6 +13,7 @@ export function getRoleFromAccessToken(token: string | undefined): AuthRole | nu
 
 export function getDashboardPathForRole(role: AuthRole): string {
   if (role === 'admin') return '/admin/stores';
+  if (role === 'marketing') return '/admin/analytics';
   return '/vendor';
 }
 
@@ -30,7 +31,7 @@ export function getGuestOnlyRedirectPath(
     return null;
   }
 
-  if (role === 'admin' || role === 'vendor') {
+  if (role === 'admin' || role === 'marketing' || role === 'vendor') {
     return getDashboardPathForRole(role);
   }
 

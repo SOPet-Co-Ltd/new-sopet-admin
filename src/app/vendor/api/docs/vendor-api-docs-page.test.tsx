@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import VendorApiDocsPage from './vendor-api-docs-page';
 
 vi.mock('@/hooks/useMembershipRole', () => ({
-  useIsStoreManager: () => ({ isManager: true, isLoading: false }),
+  useCanManageStoreApi: () => ({ canManageApi: true, isLoading: false }),
 }));
 
 vi.mock('@/hooks/useVendorStoreId', () => ({

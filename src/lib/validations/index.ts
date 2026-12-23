@@ -47,6 +47,8 @@ const productNameSchema = z
   .min(1, 'กรุณากรอกชื่อสินค้า')
   .max(PRODUCT_NAME_MAX_LENGTH, PRODUCT_NAME_TOO_LONG_MESSAGE);
 
+const productListingKindSchema = z.enum(['normal', 'special']);
+
 export const productCreateSchema = z.object({
   name: productNameSchema,
   description: z.string().optional(),
@@ -54,6 +56,7 @@ export const productCreateSchema = z.object({
   petTypeId: z.string().optional(),
   brandId: z.string().optional(),
   tagIds: z.array(z.string()).optional(),
+  listingKind: productListingKindSchema.optional(),
 });
 
 export type ProductCreateFormValues = z.infer<typeof productCreateSchema>;
@@ -95,7 +98,8 @@ export type PayoutFormValues = z.infer<typeof payoutFormSchema>;
 
 export const inviteMemberSchema = z.object({
   email: z.email('กรุณากรอกอีเมลที่ถูกต้อง'),
-  role: z.enum(['manager', 'staff']),
+  role: z.enum(['manager', 'staff', 'developer']),
+  storeRoleId: z.string().uuid().optional(),
 });
 
 export type InviteMemberFormValues = z.infer<typeof inviteMemberSchema>;
@@ -144,6 +148,7 @@ export const productFormSchema = z.object({
   petTypeId: z.string().optional(),
   brandId: z.string().optional(),
   tagIds: z.array(z.string()).optional(),
+  listingKind: productListingKindSchema.optional(),
   status: z.enum(['draft', 'published', 'archived']).optional(),
   images: z.array(productImageFormSchema).optional(),
   newImageUrl: z
@@ -334,6 +339,8 @@ export type AdFormValues = z.infer<typeof adFormSchema>;
 
 export const inviteAdminSchema = z.object({
   email: z.email('กรุณากรอกอีเมลที่ถูกต้อง'),
+  role: z.enum(['admin', 'marketing', 'staff']),
+  adminRoleId: z.string().uuid().optional(),
 });
 
 export type InviteAdminFormValues = z.infer<typeof inviteAdminSchema>;

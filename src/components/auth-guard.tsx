@@ -3,14 +3,18 @@
 import { useEffect, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { hasClientSession } from '@/lib/api/client';
+import { isAdminPortalLoginRole } from '@/lib/auth/admin-portal-access';
 import { useAuthStore } from '@/stores/auth.store';
 
 interface AuthGuardProps {
   children: ReactNode;
-  requiredRole?: 'admin' | 'vendor';
+  /** Strict match for vendor portal. */
+  requiredRole?: 'vendor';
+  /** Admin dashboard: full admin or marketing staff. */
+  adminPortal?: boolean;
 }
 
-export function AuthGuard({ children, requiredRole }: AuthGuardProps) {
+export function AuthGuard({ children, requiredRole, adminPortal }: AuthGuardProps) {
   const router = useRouter();
   const hasHydrated = useAuthStore((s) => s.hasHydrated);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
@@ -27,16 +31,24 @@ export function AuthGuard({ children, requiredRole }: AuthGuardProps) {
       return;
     }
 
-    if (requiredRole && user?.role !== requiredRole) {
-      if (user?.role === 'admin') {
-        router.replace('/admin/stores');
+    const portalMismatch =
+      (adminPortal && !isAdminPortalLoginRole(user?.role)) ||
+      (requiredRole === 'vendor' && user?.role !== 'vendor');
+
+    if (portalMismatch) {
+      if (isAdminPortalLoginRole(user?.role)) {
+        router.replace(
+          user?.role === 'marketing' || user?.role === 'admin_staff'
+            ? '/admin/analytics'
+            : '/admin/stores',
+        );
       } else if (user?.role === 'vendor') {
         router.replace('/vendor');
       } else {
         router.replace('/login');
       }
     }
-  }, [hasHydrated, hasToken, isAuthenticated, requiredRole, router, user?.role]);
+  }, [adminPortal, hasHydrated, hasToken, isAuthenticated, requiredRole, router, user?.role]);
 
   // SOPET-M-14: never flash protected children before hydration.
   if (!hasHydrated) {
@@ -63,7 +75,11 @@ export function AuthGuard({ children, requiredRole }: AuthGuardProps) {
     );
   }
 
-  if (requiredRole && user?.role !== requiredRole) {
+  const portalBlocked =
+    (adminPortal && !isAdminPortalLoginRole(user?.role)) ||
+    (requiredRole === 'vendor' && user?.role !== 'vendor');
+
+  if (portalBlocked) {
     return (
       <div
         className="flex min-h-[40vh] items-center justify-center"

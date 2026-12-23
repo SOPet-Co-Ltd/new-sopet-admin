@@ -96,4 +96,78 @@ describe('mocked GraphQL tool round-trips', () => {
     expect(body.variables.storeId).toBe('22222222-2222-2222-2222-222222222222');
     expect(body.variables.input.name).toBe('Dog Food');
   });
+
+  it('store_get_product selects barcode and compareAtPrice on variants', async () => {
+    fetchMock.mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        data: {
+          vendorProduct: {
+            id: 'product-1',
+            variants: [{ id: 'var-1', sku: 'SKU-1', barcode: '8850', compareAtPrice: 599 }],
+          },
+        },
+      }),
+    });
+
+    const tool = allTools().find((t) => t.name === 'store_get_product');
+    expect(tool).toBeDefined();
+    await tool!.execute(
+      {
+        id: '11111111-1111-1111-1111-111111111111',
+        storeId: '22222222-2222-2222-2222-222222222222',
+      },
+      adminCtx(),
+    );
+
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body as string);
+    expect(body.query).toContain('barcode');
+    expect(body.query).toContain('compareAtPrice');
+    expect(body.query).toContain('optionsJson');
+  });
+
+  it('store_sync_product_variants returns barcode and compareAtPrice', async () => {
+    fetchMock.mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        data: {
+          syncProductVariants: [
+            {
+              id: 'var-1',
+              sku: 'SKU-1',
+              barcode: '8850',
+              compareAtPrice: 699,
+              stockQuantity: 5,
+              price: 499,
+              optionsJson: '{}',
+            },
+          ],
+        },
+      }),
+    });
+
+    const tool = allTools().find((t) => t.name === 'store_sync_product_variants');
+    expect(tool).toBeDefined();
+    await tool!.execute(
+      {
+        productId: '11111111-1111-1111-1111-111111111111',
+        storeId: '22222222-2222-2222-2222-222222222222',
+        variants: [
+          {
+            sku: 'SKU-1',
+            barcode: '8850',
+            stockQuantity: 5,
+            price: 499,
+            compareAtPrice: 699,
+            attributes: '{}',
+          },
+        ],
+      },
+      adminCtx(),
+    );
+
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body as string);
+    expect(body.query).toMatch(/syncProductVariants[\s\S]*barcode/);
+    expect(body.query).toMatch(/syncProductVariants[\s\S]*compareAtPrice/);
+  });
 });

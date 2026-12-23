@@ -34,7 +34,12 @@ import { usePendingVendorInvitationIds } from '@/hooks/useVendorInvitations';
 import { usePendingImportedReviews } from '@/hooks/useAdminReviews';
 import { usePendingBankTransferOrders } from '@/hooks/useAdminBankTransfers';
 import { usePendingManualPayouts } from '@/hooks/usePayouts';
+import { filterAdminNavForRole } from '@/lib/auth/admin-portal-access';
+import { ADMIN_NAV_PERMISSIONS, filterNavByPermissions } from '@/lib/auth/permission-nav';
+import { useAdminPermissions } from '@/hooks/usePermissions';
 import { isPublicErrorsMessagePath } from '@/lib/auth/proxy-auth';
+import { MarketingAdminRouteGuard } from '@/components/marketing-admin-route-guard';
+import { useCurrentUser } from '@/hooks/useAuth';
 
 export function buildAdminNavSections({
   pendingRequestCount,
@@ -155,13 +160,17 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
 
 function AdminDashboardLayout({ children }: { children: React.ReactNode }) {
   return (
-    <AuthGuard requiredRole="admin">
-      <AdminDashboardShell>{children}</AdminDashboardShell>
+    <AuthGuard adminPortal>
+      <MarketingAdminRouteGuard>
+        <AdminDashboardShell>{children}</AdminDashboardShell>
+      </MarketingAdminRouteGuard>
     </AuthGuard>
   );
 }
 
 function AdminDashboardShell({ children }: { children: React.ReactNode }) {
+  const { user } = useCurrentUser();
+  const { hasPermission, isOwner } = useAdminPermissions();
   const { data: storeRequestIds } = usePendingStoreRequestIds();
   const { data: invitationIds } = usePendingVendorInvitationIds();
   const { data: pendingTaxonomyIds } = usePendingTaxonomyIds();
@@ -181,7 +190,7 @@ function AdminDashboardShell({ children }: { children: React.ReactNode }) {
   const pendingImportedReviewCount = pendingImportedReviews?.pagination.total ?? 0;
   const pendingBankTransferCount = pendingBankTransfers?.pagination.total ?? 0;
   const pendingManualPayoutCount = pendingManualPayouts?.pagination.total ?? 0;
-  const navSections = buildAdminNavSections({
+  const baseSections = buildAdminNavSections({
     pendingRequestCount,
     pendingTaxonomyCount,
     pendingImportedReviewCount,
@@ -189,6 +198,11 @@ function AdminDashboardShell({ children }: { children: React.ReactNode }) {
     pendingManualPayoutCount,
     unreadNotificationCount,
   });
+  const marketingFiltered = filterAdminNavForRole(baseSections, user?.role);
+  const navSections =
+    user?.role === 'admin'
+      ? marketingFiltered
+      : filterNavByPermissions(marketingFiltered, ADMIN_NAV_PERMISSIONS, hasPermission, isOwner);
 
   return (
     <DashboardShell brandHref="/admin" brandLabel="Admin" navSections={navSections}>

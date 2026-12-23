@@ -37,12 +37,14 @@ export const membershipRoleLabels: Record<string, string> = {
   owner: 'เจ้าของ',
   manager: 'ผู้จัดการ',
   staff: 'พนักงาน',
+  developer: 'นักพัฒนา',
 };
 
 export const membershipRoleBadgeLabels: Record<string, string> = {
   owner: 'เจ้าของ',
   manager: 'ผู้จัดการ',
   staff: 'พนักงาน',
+  developer: 'นักพัฒนา',
 };
 
 /** Platform admin capabilities summary for admin team UI. */
@@ -54,6 +56,7 @@ export const membershipRoleDescriptions: Record<string, string> = {
   owner: 'จัดการทีม รับเงิน ตั้งค่าร้าน และสิทธิ์ทั้งหมด',
   manager: 'จัดการ API และงานขายทั่วไป — ไม่จัดการทีมหรือรับเงิน',
   staff: 'ทำงานขายทั่วไป เช่น สินค้า คำสั่งซื้อ และโปรโมชัน',
+  developer: 'จัดการ API Key และดูสินค้า/คำสั่งซื้อแบบอ่านอย่างเดียว',
 };
 
 export const invitationStatusLabels: Record<string, string> = {
@@ -145,7 +148,14 @@ export const commissionCopy = {
 
 export const userRoleLabels: Record<string, string> = {
   admin: 'ผู้ดูแลระบบ',
+  marketing: 'การตลาด',
   vendor: 'ผู้ขาย',
+};
+
+export const adminInviteRoleDescriptions: Record<string, string> = {
+  admin: adminAccessDescription,
+  marketing: 'เชิญเป็นพนักงานพร้อมบทบาท «การตลาด» — แก้ไขสิทธิ์ได้ที่แท็บบทบาทและสิทธิ์',
+  staff: 'กำหนดบทบาท IAM ที่สร้างหรือแก้ไขไว้แล้ว — สิทธิ์เป็นราย action',
 };
 
 export function labelProductStatus(status: string): string {

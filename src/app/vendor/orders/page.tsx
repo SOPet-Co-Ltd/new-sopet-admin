@@ -20,6 +20,7 @@ import { HelpDeepLink } from '@/components/help/help-deep-link';
 import { PageHeader } from '@/components/ui/card';
 import { DataTable, SortableHeader } from '@/components/ui/data-table';
 import { Input } from '@/components/ui/input';
+import { useIsStoreDeveloper } from '@/hooks/useMembershipRole';
 import { useVendorOrders } from '@/hooks/useVendorOrders';
 import { useVendorStoreId } from '@/hooks/useVendorStoreId';
 import { getErrorMessage } from '@/lib/api/errors';
@@ -184,6 +185,7 @@ export default function VendorOrdersPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const storeId = useVendorStoreId();
+  const { isDeveloper } = useIsStoreDeveloper();
   const queueParam = searchParams.get('queue');
   const queue: OrderQueueView = queueParam === 'all' ? 'all' : 'action';
   const queueFilter = queue === 'action';
@@ -272,8 +274,8 @@ export default function VendorOrdersPage() {
 
   const hasExtraFilters = Boolean(search) || statusFilter !== ALL || paymentFilter !== ALL;
 
-  const columns = useMemo<ColumnDef<Order>[]>(
-    () => [
+  const columns = useMemo<ColumnDef<Order>[]>(() => {
+    const allColumns: ColumnDef<Order>[] = [
       {
         accessorKey: 'orderNumber',
         header: ({ column }) => <SortableHeader column={column}>คำสั่งซื้อ</SortableHeader>,
@@ -305,7 +307,7 @@ export default function VendorOrdersPage() {
           const actionable = isVendorActionableOrder(row.original, storeId);
           const label = labelVendorWorkflowAction(action);
 
-          if (!actionable) {
+          if (!actionable || isDeveloper) {
             return <span className="text-sm whitespace-nowrap text-muted-foreground">{label}</span>;
           }
 
@@ -366,9 +368,9 @@ export default function VendorOrdersPage() {
         ),
         meta: { className: 'w-12' },
       },
-    ],
-    [router, storeId],
-  );
+    ];
+    return isDeveloper ? allColumns.filter((column) => column.id !== 'actions') : allColumns;
+  }, [isDeveloper, router, storeId]);
 
   const resultLabel = useMemo(() => {
     if (!pagination) return null;

@@ -221,6 +221,7 @@ type GqlProductImage = {
 type GqlProductVariant = {
   id: string;
   sku: string;
+  barcode?: string | null;
   price: number;
   compareAtPrice?: number | null;
   stockQuantity: number;
@@ -238,6 +239,7 @@ type GqlProduct = {
   warning?: string | null;
   expiryDate?: string | null;
   thumbnailUrl?: string | null;
+  listingKind?: string | null;
   status: string;
   category?: string | null;
   categoryId?: string | null;
@@ -279,6 +281,7 @@ export function mapProduct(product: GqlProduct): Product {
     warning: product.warning ?? undefined,
     expiryDate: product.expiryDate ?? undefined,
     thumbnailUrl: product.thumbnailUrl ?? undefined,
+    listingKind: product.listingKind ?? 'normal',
     status: product.status,
     category: product.category ?? undefined,
     categoryId: product.categoryId ?? undefined,
@@ -295,6 +298,7 @@ export function mapProduct(product: GqlProduct): Product {
     variants: product.variants?.map((variant) => ({
       id: variant.id,
       sku: variant.sku,
+      barcode: variant.barcode ?? null,
       price: variant.price,
       compareAtPrice: variant.compareAtPrice ?? null,
       stockQuantity: variant.stockQuantity,
@@ -405,6 +409,7 @@ type GqlPromotion = {
   usageCount: number;
   isActive: boolean;
   autoApply: boolean;
+  showInPromotionList: boolean;
   priority: number;
   conditions?: string | null;
   startsAt?: string | null;
@@ -429,6 +434,7 @@ export function mapPromotion(promotion: GqlPromotion): Promotion {
     usageCount: promotion.usageCount,
     isActive: promotion.isActive,
     autoApply: promotion.autoApply,
+    showInPromotionList: promotion.showInPromotionList ?? true,
     priority: promotion.priority,
     conditions: promotion.conditions ?? undefined,
     startsAt: promotion.startsAt ?? undefined,
