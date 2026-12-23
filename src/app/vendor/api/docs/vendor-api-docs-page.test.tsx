@@ -20,4 +20,10 @@ describe('VendorApiDocsPage', () => {
       expect(link).toHaveAttribute('href', '/vendor/errors-message');
     }
   });
+
+  it('documents listingKind on product create', () => {
+    render(<VendorApiDocsPage apiBaseUrl="https://api.example.com" />);
+    expect(screen.getAllByText('listingKind').length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/"listingKind": "normal"/).length).toBeGreaterThan(0);
+  });
 });

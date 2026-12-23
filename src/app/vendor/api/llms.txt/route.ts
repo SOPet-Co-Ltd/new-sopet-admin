@@ -61,13 +61,14 @@ UUID from ${adminOrigin}/vendor/api — use in every \`/api/v1/stores/{storeId}/
 | images | string[] | no | Remote URLs max 10; ≤5MB; jpeg/png/webp/gif → WebP storage |
 | variants | array | yes | Option groups (≥1); no sku/stock/price |
 | compareAtPrice | number | no | Product-level strikethrough fallback (THB) |
+| listingKind | string | no | \`normal\` (default) or \`special\` (search-only on storefront) |
 | variantItems | array | yes | Combinations (≥1) with sku/stock/price/options |
 
 \`variants[].name\` + \`values[]\`; \`variantItems[].sku\`, optional \`barcode\`, optional \`compareAtPrice\`, \`stock\` (≥0), \`price\` (absolute THB), \`options\` map every group → value. basePrice = min(prices); always \`draft\`.
 
 ### Update / delete product
 
-- \`PATCH /api/v1/stores/{storeId}/products/{productId}\` — optional \`name\`, \`description\`, \`warning\`, \`expiryDate\`, \`category\`, \`tags\`, \`petType\`, \`brand\`, \`images\` (full replace), \`compareAtPrice\` (\`null\` clears). Not stock/price/status/variants.
+- \`PATCH /api/v1/stores/{storeId}/products/{productId}\` — optional \`name\`, \`description\`, \`warning\`, \`expiryDate\`, \`listingKind\` (\`normal\`|\`special\`), \`category\`, \`tags\`, \`petType\`, \`brand\`, \`images\` (full replace), \`compareAtPrice\` (\`null\` clears). Not stock/price/status/variants.
 - \`DELETE /api/v1/stores/{storeId}/products/{productId}\` → \`204\` soft delete
 
 ### Update variant stock / price

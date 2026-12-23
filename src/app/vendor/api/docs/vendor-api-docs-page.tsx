@@ -49,6 +49,7 @@ export default function VendorApiDocsPage({ apiBaseUrl }: VendorApiDocsPageProps
     "https://cdn.example.com/catalog/cat-food-2.jpg"
   ],
   "compareAtPrice": 599,
+  "listingKind": "normal",
   "variants": [
     { "name": "รสชาติ", "values": ["ไก่", "ปลา"] },
     { "name": "ขนาด", "values": ["2kg"] }
@@ -431,6 +432,16 @@ export default function VendorApiDocsPage({ apiBaseUrl }: VendorApiDocsPageProps
                     <td className="px-4 py-2">
                       ราคาเดิมระดับสินค้า (บาท) สำหรับขีดฆ่า เมื่อรายการไม่มี compareAtPrice
                       ของตัวเอง
+                    </td>
+                  </tr>
+                  <tr className="border-b border-border/60">
+                    <td className="px-4 py-2 font-mono text-ink">listingKind</td>
+                    <td className="px-4 py-2">string</td>
+                    <td className="px-4 py-2">ไม่</td>
+                    <td className="px-4 py-2">
+                      ประเภทการแสดงบนหน้าร้าน: <code className="font-mono text-ink">normal</code>{' '}
+                      (ค่าเริ่มต้น แสดงบนหน้าแรกและรายการแนะนำ) หรือ{' '}
+                      <code className="font-mono text-ink">special</code> (ค้นหาเจอได้อย่างเดียว)
                     </td>
                   </tr>
                   <tr className="border-b border-border/60">
@@ -1228,10 +1239,18 @@ curl -X DELETE "${apiBaseUrl}/api/v1/stores/${exampleStoreId}/imported-orders/{o
                       ส่งอาร์เรย์ว่างเพื่อลบรูปทั้งหมด ไม่ส่ง = คงรูปเดิม
                     </td>
                   </tr>
-                  <tr>
+                  <tr className="border-b border-border/60">
                     <td className="px-4 py-2 font-mono text-ink">compareAtPrice</td>
                     <td className="px-4 py-2">number | null</td>
                     <td className="px-4 py-2">ราคาเดิมระดับสินค้า (บาท) ส่ง null เพื่อลบ</td>
+                  </tr>
+                  <tr>
+                    <td className="px-4 py-2 font-mono text-ink">listingKind</td>
+                    <td className="px-4 py-2">string</td>
+                    <td className="px-4 py-2">
+                      <code className="font-mono text-ink">normal</code> หรือ{' '}
+                      <code className="font-mono text-ink">special</code> (ค้นหาเจอได้อย่างเดียว)
+                    </td>
                   </tr>
                 </tbody>
               </table>
