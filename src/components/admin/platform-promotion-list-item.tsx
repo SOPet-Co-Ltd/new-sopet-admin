@@ -153,6 +153,7 @@ export function PlatformPromotionListItem({
           <span>{formatUsage(promo)}</span>
           {validity ? <span>{validity}</span> : null}
           {promo.autoApply ? <span>ใช้อัตโนมัติ</span> : null}
+          {promo.showInPromotionList === false ? <span>ไม่แสดงในรายการ</span> : null}
           {promo.priority > 0 ? <span>ลำดับ {promo.priority}</span> : null}
         </div>
       </div>

@@ -99,6 +99,7 @@ export function VendorPromotionListItem({
           <span>{formatUsage(promo)}</span>
           {validity ? <span>{validity}</span> : null}
           {promo.autoApply ? <span>ใช้อัตโนมัติ</span> : null}
+          {promo.showInPromotionList === false ? <span>ไม่แสดงในรายการ</span> : null}
         </div>
       </div>
 

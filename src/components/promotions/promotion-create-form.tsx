@@ -88,6 +88,7 @@ export function PromotionCreateForm({
         usageLimit: values.usageLimit,
         usagePerCustomer: values.usagePerCustomer,
         autoApply: values.autoApply,
+        showInPromotionList: values.showInPromotionList,
         priority: values.priority,
         startsAt: values.startsAt || undefined,
         expiresAt: values.expiresAt || undefined,

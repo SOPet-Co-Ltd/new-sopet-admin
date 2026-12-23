@@ -729,6 +729,7 @@ export type PromotionFieldsFragment = {
   usageCount: number;
   isActive: boolean;
   autoApply: boolean;
+  showInPromotionList: boolean;
   priority: number;
   conditions: string | null;
   startsAt: string | null;
@@ -757,6 +758,7 @@ export type PromotionQuery = {
     usageCount: number;
     isActive: boolean;
     autoApply: boolean;
+    showInPromotionList: boolean;
     priority: number;
     conditions: string | null;
     startsAt: string | null;
@@ -789,6 +791,7 @@ export type StorePromotionsQuery = {
       usageCount: number;
       isActive: boolean;
       autoApply: boolean;
+      showInPromotionList: boolean;
       priority: number;
       conditions: string | null;
       startsAt: string | null;
@@ -1869,6 +1872,7 @@ export const PromotionFieldsFragmentDoc = {
           { kind: 'Field', name: { kind: 'Name', value: 'usageCount' } },
           { kind: 'Field', name: { kind: 'Name', value: 'isActive' } },
           { kind: 'Field', name: { kind: 'Name', value: 'autoApply' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'showInPromotionList' } },
           { kind: 'Field', name: { kind: 'Name', value: 'priority' } },
           { kind: 'Field', name: { kind: 'Name', value: 'conditions' } },
           { kind: 'Field', name: { kind: 'Name', value: 'startsAt' } },
@@ -4599,6 +4603,7 @@ export const PromotionDocument = {
           { kind: 'Field', name: { kind: 'Name', value: 'usageCount' } },
           { kind: 'Field', name: { kind: 'Name', value: 'isActive' } },
           { kind: 'Field', name: { kind: 'Name', value: 'autoApply' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'showInPromotionList' } },
           { kind: 'Field', name: { kind: 'Name', value: 'priority' } },
           { kind: 'Field', name: { kind: 'Name', value: 'conditions' } },
           { kind: 'Field', name: { kind: 'Name', value: 'startsAt' } },
@@ -4719,6 +4724,7 @@ export const StorePromotionsDocument = {
           { kind: 'Field', name: { kind: 'Name', value: 'usageCount' } },
           { kind: 'Field', name: { kind: 'Name', value: 'isActive' } },
           { kind: 'Field', name: { kind: 'Name', value: 'autoApply' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'showInPromotionList' } },
           { kind: 'Field', name: { kind: 'Name', value: 'priority' } },
           { kind: 'Field', name: { kind: 'Name', value: 'conditions' } },
           { kind: 'Field', name: { kind: 'Name', value: 'startsAt' } },

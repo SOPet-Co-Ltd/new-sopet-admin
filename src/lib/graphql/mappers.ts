@@ -407,6 +407,7 @@ type GqlPromotion = {
   usageCount: number;
   isActive: boolean;
   autoApply: boolean;
+  showInPromotionList: boolean;
   priority: number;
   conditions?: string | null;
   startsAt?: string | null;
@@ -431,6 +432,7 @@ export function mapPromotion(promotion: GqlPromotion): Promotion {
     usageCount: promotion.usageCount,
     isActive: promotion.isActive,
     autoApply: promotion.autoApply,
+    showInPromotionList: promotion.showInPromotionList ?? true,
     priority: promotion.priority,
     conditions: promotion.conditions ?? undefined,
     startsAt: promotion.startsAt ?? undefined,
