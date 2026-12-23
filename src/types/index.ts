@@ -604,6 +604,7 @@ export interface Promotion {
   usageCount: number;
   isActive: boolean;
   autoApply: boolean;
+  showInPromotionList: boolean;
   priority: number;
   conditions?: string;
   startsAt?: string;
@@ -623,6 +624,7 @@ export interface CreatePromotionInput {
   usageLimit?: number;
   usagePerCustomer?: number;
   autoApply?: boolean;
+  showInPromotionList?: boolean;
   priority?: number;
   conditions?: string;
   startsAt?: string;
@@ -640,6 +642,7 @@ export interface UpdatePromotionInput {
   usageLimit?: number;
   usagePerCustomer?: number;
   autoApply?: boolean;
+  showInPromotionList?: boolean;
   priority?: number;
   conditions?: string;
   startsAt?: string;

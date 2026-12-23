@@ -1218,6 +1218,7 @@ const PROMOTION_FIELDS = `
   usageCount
   isActive
   autoApply
+  showInPromotionList
   priority
   conditions
   startsAt

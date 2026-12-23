@@ -15,6 +15,7 @@ const platformPromo: Promotion = {
   usageLimit: undefined,
   isActive: false,
   autoApply: false,
+  showInPromotionList: true,
   priority: 0,
   startsAt: undefined,
   expiresAt: undefined,

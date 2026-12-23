@@ -745,6 +745,7 @@ export type CreatePromotionInput = {
   minPurchaseAmount?: InputMaybe<Scalars['Float']['input']>;
   name: Scalars['String']['input'];
   priority?: InputMaybe<Scalars['Int']['input']>;
+  showInPromotionList?: InputMaybe<Scalars['Boolean']['input']>;
   startsAt?: InputMaybe<Scalars['DateTime']['input']>;
   storeId?: InputMaybe<Scalars['String']['input']>;
   type: Scalars['String']['input'];
@@ -2863,6 +2864,7 @@ export type PromotionType = {
   name: Scalars['String']['output'];
   priority: Scalars['Int']['output'];
   scope: Scalars['String']['output'];
+  showInPromotionList: Scalars['Boolean']['output'];
   startsAt?: Maybe<Scalars['DateTime']['output']>;
   storeId?: Maybe<Scalars['String']['output']>;
   type: Scalars['String']['output'];
@@ -4478,6 +4480,7 @@ export type UpdatePromotionInput = {
   minPurchaseAmount?: InputMaybe<Scalars['Float']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   priority?: InputMaybe<Scalars['Int']['input']>;
+  showInPromotionList?: InputMaybe<Scalars['Boolean']['input']>;
   startsAt?: InputMaybe<Scalars['DateTime']['input']>;
   type?: InputMaybe<Scalars['String']['input']>;
   usageLimit?: InputMaybe<Scalars['Int']['input']>;

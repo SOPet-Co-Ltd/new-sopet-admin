@@ -134,6 +134,7 @@ export const sampleCreatedPromotion = {
   usageCount: 0,
   isActive: true,
   autoApply: false,
+  showInPromotionList: true,
   priority: 0,
   conditions: JSON.stringify(expectedCreatePromotionConditions),
   startsAt: '2026-07-01T00:00:00.000Z',
