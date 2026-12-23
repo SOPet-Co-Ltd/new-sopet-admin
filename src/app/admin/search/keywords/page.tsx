@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { HiMagnifyingGlass } from 'react-icons/hi2';
 import { ConfirmDeleteButton } from '@/components/ui/confirm-delete-button';
 import { Badge } from '@/components/ui/badge';
@@ -20,6 +20,10 @@ import {
 } from '@/hooks/useSearchAdmin';
 import { cn } from '@/lib/utils';
 import { getErrorMessage } from '@/lib/api/errors';
+import { ProductListingKindField } from '@/components/vendor/product-listing-kind-field';
+import { useProduct } from '@/hooks/useProduct';
+import { useUpdateProduct } from '@/hooks/useProductMutations';
+import { PRODUCT_LISTING_KIND_NORMAL, type ProductListingKind } from '@/lib/products/listing-kind';
 
 export default function AdminSearchKeywordsPage() {
   const { data: rules = [], isLoading, error } = useSearchKeywordRules();
@@ -28,6 +32,7 @@ export default function AdminSearchKeywordsPage() {
   const deleteMutation = useDeleteSearchKeywordRule();
   const reapplyMutation = useReapplySearchKeywords();
   const updateProductMutation = useUpdateProductSearchKeywords();
+  const updateListingKindMutation = useUpdateProduct();
 
   const [keywordInput, setKeywordInput] = useState('');
   const [matchTermsInput, setMatchTermsInput] = useState('');
@@ -51,6 +56,19 @@ export default function AdminSearchKeywordsPage() {
   const [selectedProductLearned, setSelectedProductLearned] = useState<string[]>([]);
   const [productFormError, setProductFormError] = useState<string | null>(null);
   const [productFormSuccess, setProductFormSuccess] = useState<string | null>(null);
+  const [listingKindDraft, setListingKindDraft] = useState<ProductListingKind>(
+    PRODUCT_LISTING_KIND_NORMAL,
+  );
+  const [listingKindMessage, setListingKindMessage] = useState<string | null>(null);
+
+  const { data: selectedProductDetail } = useProduct(selectedProductId ?? '');
+
+  useEffect(() => {
+    const kind = selectedProductDetail?.listingKind;
+    setListingKindDraft(
+      kind === 'special' || kind === 'normal' ? kind : PRODUCT_LISTING_KIND_NORMAL,
+    );
+  }, [selectedProductDetail?.listingKind, selectedProductId]);
 
   const activeKeywords = useMemo(
     () => rules.filter((rule) => rule.isActive).map((rule) => rule.keyword),
@@ -155,6 +173,22 @@ export default function AdminSearchKeywordsPage() {
     setSelectedKeywords((current) =>
       current.includes(keyword) ? current.filter((k) => k !== keyword) : [...current, keyword],
     );
+  };
+
+  const handleSaveListingKind = async () => {
+    if (!selectedProductId) {
+      return;
+    }
+    setListingKindMessage(null);
+    try {
+      await updateListingKindMutation.mutateAsync({
+        id: selectedProductId,
+        input: { listingKind: listingKindDraft },
+      });
+      setListingKindMessage('บันทึกประเภทการแสดงสินค้าแล้ว');
+    } catch (mutationError) {
+      setListingKindMessage(getErrorMessage(mutationError, 'บันทึกไม่สำเร็จ'));
+    }
   };
 
   const handleSaveProductKeywords = async () => {
@@ -516,6 +550,36 @@ export default function AdminSearchKeywordsPage() {
                   </li>
                 ))}
               </ul>
+            ) : null}
+
+            {selectedProductId ? (
+              <div className="space-y-4 rounded-lg border border-border p-4">
+                <ProductListingKindField
+                  value={listingKindDraft}
+                  onChange={setListingKindDraft}
+                  disabled={updateListingKindMutation.isPending}
+                />
+                {listingKindMessage ? (
+                  <p
+                    role="status"
+                    className={cn(
+                      'text-sm',
+                      listingKindMessage.includes('ไม่สำเร็จ') ? 'text-danger' : 'text-success',
+                    )}
+                  >
+                    {listingKindMessage}
+                  </p>
+                ) : null}
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={updateListingKindMutation.isPending}
+                  aria-busy={updateListingKindMutation.isPending}
+                  onClick={() => void handleSaveListingKind()}
+                >
+                  {updateListingKindMutation.isPending ? 'กำลังบันทึก...' : 'บันทึกประเภทการแสดง'}
+                </Button>
+              </div>
             ) : null}
 
             {selectedProductId && productKeywordChoices.length > 0 ? (

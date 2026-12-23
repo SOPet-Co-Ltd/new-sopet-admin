@@ -17,6 +17,8 @@ import { DateTimePicker } from '@/components/ui/date-time-picker';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ProductDescriptionEditor } from '@/components/vendor/product-description-editor';
+import { ProductListingKindField } from '@/components/vendor/product-listing-kind-field';
+import { PRODUCT_LISTING_KIND_NORMAL, type ProductListingKind } from '@/lib/products/listing-kind';
 import { Textarea } from '@/components/ui/textarea';
 import { useProduct } from '@/hooks/useProduct';
 import { useDeleteProduct, usePublishProduct, useUpdateProduct } from '@/hooks/useProductMutations';
@@ -158,6 +160,7 @@ export default function EditProductPage() {
       petTypeId: '',
       brandId: '',
       tagIds: [],
+      listingKind: PRODUCT_LISTING_KIND_NORMAL,
       status: 'draft',
       newImageUrl: '',
     },
@@ -185,6 +188,8 @@ export default function EditProductPage() {
       petTypeId: product.petTypeId ?? '',
       brandId: product.brandId ?? '',
       tagIds: product.tagIds ?? [],
+      listingKind:
+        (product.listingKind as ProductListingKind | undefined) ?? PRODUCT_LISTING_KIND_NORMAL,
       status: (product.status as ProductFormValues['status']) ?? 'draft',
       newImageUrl: '',
     });
@@ -341,7 +346,7 @@ export default function EditProductPage() {
 
   async function saveExtras() {
     if (!product) return;
-    const valid = await form.trigger(['warning', 'expiryDate']);
+    const valid = await form.trigger(['warning', 'expiryDate', 'listingKind']);
     if (!valid) return;
     const values = form.getValues();
     setExtrasSaveState('idle');
@@ -351,6 +356,7 @@ export default function EditProductPage() {
         input: {
           warning: values.warning || undefined,
           expiryDate: values.expiryDate || undefined,
+          listingKind: values.listingKind,
         },
       });
       flashSectionSaved(setExtrasSaveState, extrasSavedTimerRef);
@@ -691,9 +697,21 @@ export default function EditProductPage() {
               <h2 className="text-balance font-display font-medium text-ink">
                 รายละเอียดเพิ่มเติม
               </h2>
-              <p className="mt-1 text-sm text-muted">คำเตือนและวันหมดอายุ (ถ้ามี)</p>
+              <p className="mt-1 text-sm text-muted">ประเภทการแสดง คำเตือน และวันหมดอายุ (ถ้ามี)</p>
             </CardHeader>
             <CardBody className="space-y-4">
+              <Controller
+                name="listingKind"
+                control={form.control}
+                render={({ field }) => (
+                  <ProductListingKindField
+                    value={field.value ?? PRODUCT_LISTING_KIND_NORMAL}
+                    onChange={field.onChange}
+                    disabled={updateExtrasMutation.isPending || deleteMutation.isPending}
+                  />
+                )}
+              />
+
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <Label htmlFor="warning">คำเตือน</Label>

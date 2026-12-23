@@ -715,6 +715,7 @@ export type CreateProductInput = {
   compareAtPrice?: InputMaybe<Scalars['Float']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
   expiryDate?: InputMaybe<Scalars['String']['input']>;
+  listingKind?: InputMaybe<ProductListingKind>;
   name: Scalars['String']['input'];
   petTypeId?: InputMaybe<Scalars['String']['input']>;
   tagIds?: InputMaybe<Array<Scalars['String']['input']>>;
@@ -2740,6 +2741,11 @@ export type ProductImageType = {
   sortOrder: Scalars['Int']['output'];
 };
 
+export enum ProductListingKind {
+  Normal = 'normal',
+  Special = 'special',
+}
+
 export type ProductPublishChecklistItemType = {
   __typename?: 'ProductPublishChecklistItemType';
   complete: Scalars['Boolean']['output'];
@@ -2784,6 +2790,7 @@ export type ProductType = {
   expiryDate?: Maybe<Scalars['String']['output']>;
   id: Scalars['String']['output'];
   images?: Maybe<Array<ProductImageType>>;
+  listingKind: Scalars['String']['output'];
   name: Scalars['String']['output'];
   petTypeId?: Maybe<Scalars['String']['output']>;
   reviewCount: Scalars['Int']['output'];
@@ -4441,6 +4448,7 @@ export type UpdateProductInput = {
   compareAtPrice?: InputMaybe<Scalars['Float']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
   expiryDate?: InputMaybe<Scalars['String']['input']>;
+  listingKind?: InputMaybe<ProductListingKind>;
   name?: InputMaybe<Scalars['String']['input']>;
   petTypeId?: InputMaybe<Scalars['String']['input']>;
   status?: InputMaybe<Scalars['String']['input']>;

@@ -19,6 +19,7 @@ import { useProduct, useVendorProductLearnedSearchKeywords } from '@/hooks/usePr
 import { useStoreProductReviews } from '@/hooks/useReviews';
 import { useApprovedBrands, useApprovedPetTypes } from '@/hooks/useTaxonomy';
 import { labelProductStatus } from '@/lib/i18n/th';
+import { labelProductListingKind, PRODUCT_LISTING_KIND_SPECIAL } from '@/lib/products/listing-kind';
 import { ProductDescriptionMarkdown } from '@/lib/markdown/product-description-markdown';
 import { cn, formatCurrency, formatDateTime } from '@/lib/utils';
 import { variantItemsFromProduct } from '@/lib/variants';
@@ -184,6 +185,11 @@ export default function VendorProductDetailPage() {
         <CardBody className="space-y-4">
           <div className="flex flex-wrap items-center gap-2">
             <Badge status={status}>{labelProductStatus(status)}</Badge>
+            {product.listingKind === PRODUCT_LISTING_KIND_SPECIAL ? (
+              <span className="rounded-md bg-surface px-2 py-1 text-xs font-medium text-ink">
+                {labelProductListingKind(product.listingKind)}
+              </span>
+            ) : null}
             {product.slug ? (
               <span className="rounded-md bg-surface px-2 py-1 font-mono text-xs text-muted-foreground">
                 {product.slug}

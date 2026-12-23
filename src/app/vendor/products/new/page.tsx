@@ -22,6 +22,8 @@ import { countVariantItems, type VariantOptionGroup } from '@/lib/variants';
 import { savePendingVariantGroups } from '@/lib/vendor/pending-variant-groups';
 import { productCreateSchema, type ProductCreateFormValues } from '@/lib/validations';
 import { PRODUCT_WIZARD_STEPS } from '@/lib/product-wizard';
+import { ProductListingKindField } from '@/components/vendor/product-listing-kind-field';
+import { PRODUCT_LISTING_KIND_NORMAL } from '@/lib/products/listing-kind';
 import { getErrorMessage } from '@/lib/api/errors';
 import {
   CREATE_PRODUCT_GUIDE_QUERY,
@@ -70,6 +72,7 @@ export default function NewProductPage() {
       petTypeId: '',
       brandId: '',
       tagIds: [],
+      listingKind: PRODUCT_LISTING_KIND_NORMAL,
     },
   });
 
@@ -117,6 +120,7 @@ export default function NewProductPage() {
         petTypeId: values.petTypeId || undefined,
         brandId: values.brandId || undefined,
         tagIds: values.tagIds?.length ? values.tagIds : undefined,
+        listingKind: values.listingKind,
       });
 
       savePendingVariantGroups(product.id, normalizedGroups);
@@ -224,6 +228,17 @@ export default function NewProductPage() {
                 <TagsField
                   value={selectedTagIds}
                   onChange={(tagIds) => form.setValue('tagIds', tagIds)}
+                />
+                <Controller
+                  name="listingKind"
+                  control={form.control}
+                  render={({ field }) => (
+                    <ProductListingKindField
+                      value={field.value ?? PRODUCT_LISTING_KIND_NORMAL}
+                      onChange={field.onChange}
+                      disabled={isPending}
+                    />
+                  )}
                 />
               </div>
             </CardBody>

@@ -29,6 +29,14 @@ vi.mock('@/hooks/useSearchAdmin', () => ({
   useUpdateProductSearchKeywords: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 
+vi.mock('@/hooks/useProduct', () => ({
+  useProduct: () => ({ data: null, isLoading: false, error: null }),
+}));
+
+vi.mock('@/hooks/useProductMutations', () => ({
+  useUpdateProduct: () => ({ mutateAsync: vi.fn(), isPending: false }),
+}));
+
 describe('AdminSearchKeywordsPage', () => {
   it('renders keyword rules and create form', () => {
     render(<AdminSearchKeywordsPage />);
