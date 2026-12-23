@@ -22,6 +22,7 @@ import {
   buildPromotionConditions,
   getPromotionFormDefaults,
   promotionFormSchema,
+  toPromotionUtcDateTime,
   type PromotionFormValues,
 } from '@/lib/validations/promotions';
 import { getPromotionTypeMeta, type PromotionTypeSlug } from '@/lib/promotions/metadata';
@@ -90,8 +91,8 @@ export function PromotionCreateForm({
         autoApply: values.autoApply,
         showInPromotionList: values.showInPromotionList,
         priority: values.priority,
-        startsAt: values.startsAt || undefined,
-        expiresAt: values.expiresAt || undefined,
+        startsAt: toPromotionUtcDateTime(values.startsAt),
+        expiresAt: toPromotionUtcDateTime(values.expiresAt),
         // Send an explicit value (even "no conditions") for symmetry with the
         // edit form - see promotion-edit-form.tsx for why omitting this field
         // is unsafe once the promotion can be edited later.
