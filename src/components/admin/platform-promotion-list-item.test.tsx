@@ -21,6 +21,7 @@ const basePromo: Promotion = {
   usageLimit: 500,
   isActive: true,
   autoApply: false,
+  showInPromotionList: true,
   priority: 2,
   startsAt: '2026-01-01T00:00:00.000Z',
   expiresAt: '2026-12-31T00:00:00.000Z',
@@ -57,6 +58,20 @@ describe('PlatformPromotionListItem', () => {
       'true',
     );
     expect(screen.getByText('ลำดับ 2')).toBeInTheDocument();
+  });
+
+  it('shows ไม่แสดงในรายการ when promo is hidden from checkout list (HC-003)', () => {
+    render(
+      <ul>
+        <PlatformPromotionListItem
+          promo={{ ...basePromo, showInPromotionList: false }}
+          onToggle={vi.fn()}
+          onDelete={vi.fn().mockResolvedValue(undefined)}
+        />
+      </ul>,
+    );
+
+    expect(screen.getByText('ไม่แสดงในรายการ')).toBeInTheDocument();
   });
 
   it('shows หมดอายุ (expired) status when isActive but expiresAt already passed (QA-hunt regression)', () => {

@@ -47,6 +47,8 @@ const productNameSchema = z
   .min(1, 'กรุณากรอกชื่อสินค้า')
   .max(PRODUCT_NAME_MAX_LENGTH, PRODUCT_NAME_TOO_LONG_MESSAGE);
 
+const productListingKindSchema = z.enum(['normal', 'special']);
+
 export const productCreateSchema = z.object({
   name: productNameSchema,
   description: z.string().optional(),
@@ -54,6 +56,7 @@ export const productCreateSchema = z.object({
   petTypeId: z.string().optional(),
   brandId: z.string().optional(),
   tagIds: z.array(z.string()).optional(),
+  listingKind: productListingKindSchema.optional(),
 });
 
 export type ProductCreateFormValues = z.infer<typeof productCreateSchema>;
@@ -145,6 +148,7 @@ export const productFormSchema = z.object({
   petTypeId: z.string().optional(),
   brandId: z.string().optional(),
   tagIds: z.array(z.string()).optional(),
+  listingKind: productListingKindSchema.optional(),
   status: z.enum(['draft', 'published', 'archived']).optional(),
   images: z.array(productImageFormSchema).optional(),
   newImageUrl: z

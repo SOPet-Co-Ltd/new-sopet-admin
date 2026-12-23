@@ -532,6 +532,7 @@ const PRODUCT_DETAIL_FIELDS = `
   basePrice
   warning
   expiryDate
+  listingKind
   thumbnailUrl
   status
   category
@@ -611,6 +612,7 @@ export const CREATE_PRODUCT = gql`
       basePrice
       warning
       expiryDate
+      listingKind
       thumbnailUrl
       status
       category
@@ -635,6 +637,7 @@ export const UPDATE_PRODUCT = gql`
       compareAtPrice
       warning
       expiryDate
+      listingKind
       thumbnailUrl
       status
       category
@@ -1218,6 +1221,7 @@ const PROMOTION_FIELDS = `
   usageCount
   isActive
   autoApply
+  showInPromotionList
   priority
   conditions
   startsAt

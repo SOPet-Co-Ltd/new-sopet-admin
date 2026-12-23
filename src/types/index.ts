@@ -357,6 +357,8 @@ export interface RejectStoreInput {
 
 export type ProductStatus = 'draft' | 'published' | 'archived';
 
+export type ProductListingKind = 'normal' | 'special';
+
 export interface ProductPublishChecklistItem {
   key: string;
   complete: boolean;
@@ -397,6 +399,7 @@ export interface Product {
   warning?: string;
   expiryDate?: string;
   thumbnailUrl?: string;
+  listingKind?: ProductListingKind | string;
   status: ProductStatus | string;
   category?: string;
   categoryId?: string;
@@ -473,6 +476,7 @@ export interface CreateProductInput {
   tagIds?: string[];
   petTypeId?: string;
   brandId?: string;
+  listingKind?: ProductListingKind;
 }
 
 export interface UpdateProductInput {
@@ -490,6 +494,7 @@ export interface UpdateProductInput {
   tagIds?: string[];
   petTypeId?: string;
   brandId?: string;
+  listingKind?: ProductListingKind;
 }
 
 export interface AddProductImageInput {
@@ -604,6 +609,7 @@ export interface Promotion {
   usageCount: number;
   isActive: boolean;
   autoApply: boolean;
+  showInPromotionList: boolean;
   priority: number;
   conditions?: string;
   startsAt?: string;
@@ -623,6 +629,7 @@ export interface CreatePromotionInput {
   usageLimit?: number;
   usagePerCustomer?: number;
   autoApply?: boolean;
+  showInPromotionList?: boolean;
   priority?: number;
   conditions?: string;
   startsAt?: string;
@@ -640,6 +647,7 @@ export interface UpdatePromotionInput {
   usageLimit?: number;
   usagePerCustomer?: number;
   autoApply?: boolean;
+  showInPromotionList?: boolean;
   priority?: number;
   conditions?: string;
   startsAt?: string;

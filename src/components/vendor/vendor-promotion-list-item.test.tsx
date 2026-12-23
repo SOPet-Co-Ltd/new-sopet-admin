@@ -17,6 +17,7 @@ const basePromo: Promotion = {
   usageLimit: 100,
   isActive: true,
   autoApply: false,
+  showInPromotionList: true,
   priority: 0,
   startsAt: '2026-01-01T00:00:00.000Z',
   expiresAt: '2026-12-31T00:00:00.000Z',

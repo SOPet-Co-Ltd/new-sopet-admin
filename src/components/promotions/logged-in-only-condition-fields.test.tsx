@@ -206,13 +206,15 @@ describe('PromotionFormFields members-only placement (UI-L-001 / UI-AA-002)', ()
     const headings = screen.getAllByRole('heading', { level: 3 }).map((el) => el.textContent);
     const usageIdx = headings.indexOf('จำกัดการใช้');
     const autoApplyIdx = headings.indexOf('ใช้อัตโนมัติ');
+    const showInListIdx = headings.indexOf('การแสดงที่หน้าชำระเงิน');
     const membersIdx = headings.indexOf('สมาชิกเท่านั้น');
     const newCustomerIdx = headings.indexOf('ลูกค้าใหม่');
     const scheduleIdx = headings.indexOf('ระยะเวลา');
 
     expect(usageIdx).toBeGreaterThanOrEqual(0);
     expect(autoApplyIdx).toBe(usageIdx + 1);
-    expect(membersIdx).toBe(autoApplyIdx + 1);
+    expect(showInListIdx).toBe(autoApplyIdx + 1);
+    expect(membersIdx).toBe(showInListIdx + 1);
     expect(newCustomerIdx).toBe(membersIdx + 1);
     expect(scheduleIdx).toBe(newCustomerIdx + 1);
   });
