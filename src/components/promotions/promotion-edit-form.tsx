@@ -16,6 +16,7 @@ import {
   getPromotionFormDefaults,
   getPromotionFormValuesFromPromotion,
   promotionFormSchema,
+  toPromotionUtcDateTime,
   type PromotionFormValues,
 } from '@/lib/validations/promotions';
 import type { CreatePromotionInput, Promotion } from '@/types';
@@ -66,8 +67,8 @@ export function PromotionEditForm({
         autoApply: values.autoApply,
         showInPromotionList: values.showInPromotionList,
         priority: values.priority,
-        startsAt: values.startsAt || undefined,
-        expiresAt: values.expiresAt || undefined,
+        startsAt: toPromotionUtcDateTime(values.startsAt),
+        expiresAt: toPromotionUtcDateTime(values.expiresAt),
         // Always send an explicit value (even "no conditions") so the backend's
         // `input.conditions !== undefined` check clears previously-saved
         // eligibility conditions when the vendor unchecks them on edit.

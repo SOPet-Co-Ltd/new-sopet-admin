@@ -29,7 +29,7 @@ yarn format
 yarn format:check    # CI
 ```
 
-Husky pre-commit → lint-staged → Prettier on staged `*.{ts,tsx,js,jsx,json,md,yml,yaml}`.  
+Husky pre-commit → lint-staged → Prettier on staged `*.{ts,tsx,js,jsx,json,md,yml,yaml}`.
 Husky pre-push → `yarn test` (unit/integration; Playwright e2e stays in CI).
 
 ## ESLint
@@ -92,6 +92,8 @@ CI checks out sibling backend schema into `sopet-backend/src/schema.gql` and set
 ## Package manager
 
 Yarn only (`preinstall`: `only-allow yarn`). `packageManager`: `yarn@1.22.22`.
+
+**Dependencies:** Single-repo clone or CI — run `yarn install` in this repo. Turbo app layout (parent `package.json` lists `sopet-admin` in `workspaces`) — run `yarn install:apps` from the new-sopet app root, not `yarn install` here.
 
 ## Related docs
 

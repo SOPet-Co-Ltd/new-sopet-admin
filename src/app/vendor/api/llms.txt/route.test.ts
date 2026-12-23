@@ -71,6 +71,8 @@ describe('vendor api llms.txt route', () => {
     expect(body).toContain('### List / get products');
     expect(body).toContain('### Create product (draft)');
     expect(body).toContain('compareAtPrice');
+    expect(body).toContain('listingKind');
+    expect(body).toContain('search-only');
     expect(body).toContain('barcode');
     expect(body).not.toMatch(/Listing, updating, deleting/);
   });
