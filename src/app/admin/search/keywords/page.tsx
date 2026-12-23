@@ -20,6 +20,8 @@ import {
 } from '@/hooks/useSearchAdmin';
 import { cn } from '@/lib/utils';
 import { getErrorMessage } from '@/lib/api/errors';
+import { AdminProductListingKindPanel } from '@/components/admin/admin-product-listing-kind-panel';
+import { useProduct } from '@/hooks/useProduct';
 
 export default function AdminSearchKeywordsPage() {
   const { data: rules = [], isLoading, error } = useSearchKeywordRules();
@@ -28,7 +30,6 @@ export default function AdminSearchKeywordsPage() {
   const deleteMutation = useDeleteSearchKeywordRule();
   const reapplyMutation = useReapplySearchKeywords();
   const updateProductMutation = useUpdateProductSearchKeywords();
-
   const [keywordInput, setKeywordInput] = useState('');
   const [matchTermsInput, setMatchTermsInput] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
@@ -51,6 +52,7 @@ export default function AdminSearchKeywordsPage() {
   const [selectedProductLearned, setSelectedProductLearned] = useState<string[]>([]);
   const [productFormError, setProductFormError] = useState<string | null>(null);
   const [productFormSuccess, setProductFormSuccess] = useState<string | null>(null);
+  const { data: selectedProductDetail } = useProduct(selectedProductId ?? '');
 
   const activeKeywords = useMemo(
     () => rules.filter((rule) => rule.isActive).map((rule) => rule.keyword),
@@ -516,6 +518,14 @@ export default function AdminSearchKeywordsPage() {
                   </li>
                 ))}
               </ul>
+            ) : null}
+
+            {selectedProductId && selectedProductDetail ? (
+              <AdminProductListingKindPanel
+                key={`${selectedProductId}-${selectedProductDetail.listingKind ?? 'normal'}`}
+                productId={selectedProductId}
+                initialListingKind={selectedProductDetail.listingKind}
+              />
             ) : null}
 
             {selectedProductId && productKeywordChoices.length > 0 ? (

@@ -239,6 +239,7 @@ type GqlProduct = {
   warning?: string | null;
   expiryDate?: string | null;
   thumbnailUrl?: string | null;
+  listingKind?: string | null;
   status: string;
   category?: string | null;
   categoryId?: string | null;
@@ -280,6 +281,7 @@ export function mapProduct(product: GqlProduct): Product {
     warning: product.warning ?? undefined,
     expiryDate: product.expiryDate ?? undefined,
     thumbnailUrl: product.thumbnailUrl ?? undefined,
+    listingKind: product.listingKind ?? 'normal',
     status: product.status,
     category: product.category ?? undefined,
     categoryId: product.categoryId ?? undefined,
