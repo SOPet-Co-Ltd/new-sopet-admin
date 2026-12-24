@@ -1,5 +1,23 @@
 export type ProductListingKind = 'normal' | 'special';
 
+/** GraphQL `ProductListingKind` enum names (schema uses NORMAL / SPECIAL on input). */
+export type GraphqlProductListingKind = 'NORMAL' | 'SPECIAL';
+
+export function toGraphqlProductListingKind(
+  kind: string | null | undefined,
+): GraphqlProductListingKind | undefined {
+  if (kind == null) {
+    return undefined;
+  }
+  if (kind === 'special' || kind === 'SPECIAL') {
+    return 'SPECIAL';
+  }
+  if (kind === 'normal' || kind === 'NORMAL') {
+    return 'NORMAL';
+  }
+  return undefined;
+}
+
 export const PRODUCT_LISTING_KIND_NORMAL: ProductListingKind = 'normal';
 export const PRODUCT_LISTING_KIND_SPECIAL: ProductListingKind = 'special';
 
