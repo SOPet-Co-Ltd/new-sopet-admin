@@ -2742,8 +2742,8 @@ export type ProductImageType = {
 };
 
 export enum ProductListingKind {
-  Normal = 'normal',
-  Special = 'special',
+  Normal = 'NORMAL',
+  Special = 'SPECIAL',
 }
 
 export type ProductPublishChecklistItemType = {

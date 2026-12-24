@@ -17,6 +17,7 @@ import {
   VENDOR_PRODUCT_LEARNED_SEARCH_KEYWORDS_QUERY,
 } from '@/lib/graphql/documents';
 import { mapPagination, mapProduct } from '@/lib/graphql/mappers';
+import { toGraphqlProductListingKind } from '@/lib/products/listing-kind';
 import { getErrorMessage } from '@/lib/api/errors';
 import { variantItemsToSyncInput, type VariantItem } from '@/lib/variants';
 import type {
@@ -209,16 +210,27 @@ export async function publishProductsBatched(
   };
 }
 
+function withGraphqlListingKind<T extends CreateProductInput | UpdateProductInput>(input: T): T {
+  if (input.listingKind === undefined) {
+    return input;
+  }
+  const listingKind = toGraphqlProductListingKind(input.listingKind);
+  if (listingKind === undefined) {
+    return input;
+  }
+  return { ...input, listingKind } as T;
+}
+
 export function createProduct(input: CreateProductInput): Promise<Product> {
   return executeMutation<{ createProduct: Parameters<typeof mapProduct>[0] }>(CREATE_PRODUCT, {
-    input,
+    input: withGraphqlListingKind(input),
   }).then((data) => mapProduct(data.createProduct));
 }
 
 export function updateProduct(id: string, input: UpdateProductInput): Promise<Product> {
   return executeMutation<{ updateProduct: Parameters<typeof mapProduct>[0] }>(UPDATE_PRODUCT, {
     id,
-    input,
+    input: withGraphqlListingKind(input),
   }).then((data) => mapProduct(data.updateProduct));
 }
 
