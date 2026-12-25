@@ -3314,6 +3314,7 @@ export type QueryOrderAuditLogArgs = {
 
 export type QueryOrderTrackingArgs = {
   orderNumber: Scalars['String']['input'];
+  phoneLast4: Scalars['String']['input'];
 };
 
 export type QueryOrdersArgs = {
