@@ -43,10 +43,46 @@ import { vendorHasStores } from '@/lib/vendor/vendor-store-access';
 import { VENDOR_NAV_PERMISSIONS, filterNavByPermissions } from '@/lib/auth/permission-nav';
 import { useStorePermissions } from '@/hooks/usePermissions';
 
-const storeSection = (pendingRequestCount?: number): DashboardNavSection => ({
-  title: 'ร้านค้า',
+const primarySection = (pendingOrderCount?: number): DashboardNavSection => ({
+  title: 'หลัก',
   items: [
     { href: '/vendor', label: 'แดชบอร์ด', exact: true, icon: HiHome, tourId: 'nav-dashboard' },
+    {
+      href: '/vendor/orders?queue=action',
+      label: 'คำสั่งซื้อ',
+      icon: HiShoppingBag,
+      badge: pendingOrderCount,
+      tourId: 'nav-orders',
+    },
+    { href: '/vendor/products', label: 'สินค้า', icon: HiCube, tourId: 'nav-products' },
+    { href: '/vendor/customers', label: 'ลูกค้า', icon: HiUsers, tourId: 'nav-customers' },
+  ],
+});
+
+const marketingAndReviewsSection: DashboardNavSection = {
+  title: 'การตลาดและบริการ',
+  items: [
+    { href: '/vendor/promotions', label: 'โปรโมชัน', icon: HiTicket, tourId: 'nav-promotions' },
+    { href: '/vendor/campaigns', label: 'แคมเปญ', icon: HiMegaphone, tourId: 'nav-campaigns' },
+    { href: '/vendor/reviews', label: 'รีวิว', icon: HiStar, tourId: 'nav-reviews' },
+  ],
+};
+
+const storeManageSection = ({
+  isOwner,
+  canViewTeam,
+  canManageApi,
+  canViewPayout,
+  pendingRequestCount,
+}: {
+  isOwner: boolean;
+  canViewTeam: boolean;
+  canManageApi: boolean;
+  canViewPayout: boolean;
+  pendingRequestCount?: number;
+}): DashboardNavSection => ({
+  title: 'จัดการร้าน',
+  items: [
     {
       href: '/vendor/stores',
       label: 'ร้านค้าของฉัน',
@@ -60,50 +96,12 @@ const storeSection = (pendingRequestCount?: number): DashboardNavSection => ({
       badge: pendingRequestCount,
       tourId: 'nav-requests',
     },
-  ],
-});
-
-const salesSection = (pendingOrderCount?: number): DashboardNavSection => ({
-  title: 'ขาย',
-  items: [
-    {
-      href: '/vendor/orders?queue=action',
-      label: 'คำสั่งซื้อ',
-      icon: HiShoppingBag,
-      badge: pendingOrderCount,
-      tourId: 'nav-orders',
-    },
-    { href: '/vendor/products', label: 'สินค้า', icon: HiCube, tourId: 'nav-products' },
-    { href: '/vendor/customers', label: 'ลูกค้า', icon: HiUsers, tourId: 'nav-customers' },
-    { href: '/vendor/reviews', label: 'รีวิว', icon: HiStar, tourId: 'nav-reviews' },
-  ],
-});
-
-const marketingSection: DashboardNavSection = {
-  title: 'การตลาด',
-  items: [
-    { href: '/vendor/promotions', label: 'โปรโมชัน', icon: HiTicket, tourId: 'nav-promotions' },
-    { href: '/vendor/campaigns', label: 'แคมเปญ', icon: HiMegaphone, tourId: 'nav-campaigns' },
-  ],
-};
-
-const teamSection: DashboardNavSection = {
-  title: 'ทีม',
-  items: [{ href: '/vendor/team', label: 'ทีมงาน', icon: HiUserGroup, tourId: 'nav-team' }],
-};
-
-const systemSection: DashboardNavSection = {
-  title: 'ระบบ',
-  items: [{ href: '/vendor/api', label: 'API', icon: HiCodeBracket, tourId: 'nav-api' }],
-};
-
-const accountSection = (
-  isOwner: boolean,
-  showToursLink?: boolean,
-  canViewPayout?: boolean,
-): DashboardNavSection => ({
-  title: 'บัญชี',
-  items: [
+    ...(isOwner || canViewTeam
+      ? [{ href: '/vendor/team', label: 'ทีมงาน', icon: HiUserGroup, tourId: 'nav-team' }]
+      : []),
+    ...(canManageApi
+      ? [{ href: '/vendor/api', label: 'API', icon: HiCodeBracket, tourId: 'nav-api' }]
+      : []),
     ...(isOwner || canViewPayout
       ? [
           {
@@ -114,6 +112,12 @@ const accountSection = (
           },
         ]
       : []),
+  ],
+});
+
+const accountSection = (showToursLink?: boolean): DashboardNavSection => ({
+  title: 'บัญชี',
+  items: [
     {
       href: '/vendor/notifications',
       label: 'การแจ้งเตือน',
@@ -161,18 +165,20 @@ const suspendedAccountSection: DashboardNavSection = {
   ],
 };
 
-const developerReadOnlySalesSection: DashboardNavSection = {
-  title: 'ขาย',
+const developerPrimarySection = (pendingOrderCount?: number): DashboardNavSection => ({
+  title: 'หลัก',
   items: [
+    { href: '/vendor', label: 'แดชบอร์ด', exact: true, icon: HiHome, tourId: 'nav-dashboard' },
     { href: '/vendor/products', label: 'สินค้า', icon: HiCube, tourId: 'nav-products' },
     {
       href: '/vendor/orders?queue=action',
       label: 'คำสั่งซื้อ',
       icon: HiShoppingBag,
+      badge: pendingOrderCount,
       tourId: 'nav-orders',
     },
   ],
-};
+});
 
 export function buildVendorNavSections({
   hasStores,
@@ -198,7 +204,7 @@ export function buildVendorNavSections({
   showToursLink?: boolean;
 }): DashboardNavSection[] {
   if (!hasStores) {
-    return [noStoresNavSection(pendingRequestCount), accountSection(isOwner, false, canViewPayout)];
+    return [noStoresNavSection(pendingRequestCount), accountSection(false)];
   }
 
   if (isSuspended) {
@@ -207,20 +213,29 @@ export function buildVendorNavSections({
 
   if (isDeveloper) {
     return [
-      storeSection(pendingRequestCount),
-      developerReadOnlySalesSection,
-      ...(canManageApi ? [systemSection] : []),
-      accountSection(false, showToursLink, canViewPayout),
+      developerPrimarySection(pendingOrderCount),
+      storeManageSection({
+        isOwner: false,
+        canViewTeam: false,
+        canManageApi,
+        canViewPayout,
+        pendingRequestCount,
+      }),
+      accountSection(showToursLink),
     ];
   }
 
   return [
-    storeSection(pendingRequestCount),
-    salesSection(pendingOrderCount),
-    marketingSection,
-    ...(isOwner || canViewTeam ? [teamSection] : []),
-    ...(canManageApi ? [systemSection] : []),
-    accountSection(isOwner, showToursLink, canViewPayout),
+    primarySection(pendingOrderCount),
+    marketingAndReviewsSection,
+    storeManageSection({
+      isOwner,
+      canViewTeam,
+      canManageApi,
+      canViewPayout,
+      pendingRequestCount,
+    }),
+    accountSection(showToursLink),
   ];
 }
 

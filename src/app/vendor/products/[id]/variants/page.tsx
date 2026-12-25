@@ -9,6 +9,7 @@ import { VariantOptionGroupsEditor } from '@/components/vendor/variant-option-gr
 import { VariantSyncImpactDialog } from '@/components/vendor/variant-sync-impact-dialog';
 import { Button } from '@/components/ui/button';
 import { Card, CardBody, CardHeader, PageHeader } from '@/components/ui/card';
+import { UnderlineTabs } from '@/components/ui/tabs';
 import { Stepper } from '@/components/ui/stepper';
 import { CreateProductGuideSpotlight } from '@/components/vendor/product-tour/create-product-guide-spotlight';
 import { useProduct } from '@/hooks/useProduct';
@@ -204,6 +205,29 @@ export default function ProductVariantsPage() {
             <HiArrowLeft className="size-3.5" aria-hidden="true" />
             กลับไปรายละเอียดสินค้า
           </Link>
+        }
+        tabs={
+          !isFromWizard ? (
+            <UnderlineTabs
+              ariaLabel="เมนูสินค้า"
+              activeId="variants"
+              tabs={[
+                { id: 'overview', label: 'ภาพรวม', href: `/vendor/products/${product.id}` },
+                { id: 'edit', label: 'แก้ไขข้อมูล', href: `/vendor/products/${product.id}/edit` },
+                {
+                  id: 'variants',
+                  label: 'ตัวเลือกสินค้า',
+                  badge: items.length,
+                  href: `/vendor/products/${product.id}/variants`,
+                },
+                {
+                  id: 'stock',
+                  label: 'จัดการสต็อก',
+                  href: `/vendor/products/${product.id}/stock`,
+                },
+              ]}
+            />
+          ) : undefined
         }
       />
 

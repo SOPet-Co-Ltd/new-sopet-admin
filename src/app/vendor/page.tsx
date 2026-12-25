@@ -51,24 +51,22 @@ export default function VendorDashboardPage() {
 
       {storeId && !isLoading ? (
         <>
-          <VendorOnboardingResumeBanner />
-
-          <VendorStoreReadinessChecklist />
-
-          <VendorActionQueue
-            orders={orders}
-            storeId={storeId}
-            actionableCount={ordersData?.actionableCount}
-          />
-
-          <VendorPayoutSnapshot />
+          <div className="space-y-4">
+            <VendorOnboardingResumeBanner />
+            <VendorStoreReadinessChecklist />
+          </div>
 
           {operational ? (
             <section aria-labelledby="vendor-ops-kpis" className="space-y-3">
-              <h2 id="vendor-ops-kpis" className="text-lg font-medium text-ink">
+              <h2 id="vendor-ops-kpis" className="sr-only">
                 ภาพรวมร้านค้า
               </h2>
-              <div className="grid min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <StatCard
+                  label="ต้องดำเนินการ"
+                  value={ordersData?.actionableCount ?? 0}
+                  href="/vendor/orders?queue=action"
+                />
                 <StatCard
                   label="คำสั่งซื้อ 7 วันล่าสุด"
                   value={operational.recentOrders}
@@ -87,6 +85,15 @@ export default function VendorDashboardPage() {
               </div>
             </section>
           ) : null}
+
+          <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,0.85fr)]">
+            <VendorActionQueue
+              orders={orders}
+              storeId={storeId}
+              actionableCount={ordersData?.actionableCount}
+            />
+            <VendorPayoutSnapshot />
+          </div>
 
           <VendorAnalyticsReport orders={orders} storeId={storeId} />
         </>

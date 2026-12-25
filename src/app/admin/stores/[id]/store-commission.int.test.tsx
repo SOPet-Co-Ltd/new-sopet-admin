@@ -62,10 +62,12 @@ const ownerState = { isOwner: true };
 const payoutsHistoryState: { items: PayoutCommissionFixture[] } = { items: [] };
 const pendingManualState: { items: AdminManualPayoutCommissionFixture[] } = { items: [] };
 
+const searchParamsState = { value: 'tab=info' };
+
 vi.mock('next/navigation', () => ({
   useParams: () => ({ id: 'store-1' }),
-  usePathname: () => '/admin/manual-payouts',
-  useSearchParams: () => new URLSearchParams(),
+  usePathname: () => '/admin/stores/store-1',
+  useSearchParams: () => new URLSearchParams(searchParamsState.value),
   useRouter: () => ({ push: mockPush, replace: vi.fn() }),
 }));
 
@@ -654,11 +656,13 @@ describe('store commission — absence locks [AC-004 / AC-005 / AC-F-003c / AC-F
   });
 
   it('sends only { status } on a status-only store update', async () => {
+    searchParamsState.value = '';
     storeState.current = nullRateStore;
     mutateAsync.mockReset();
     mutateAsync.mockResolvedValue({ ...nullRateStore, status: 'approved' });
 
     render(<AdminStoreEditPage />);
+    searchParamsState.value = 'tab=info';
     await waitFor(() => {
       expect(screen.getByRole('button', { name: 'อนุมัติเปิดใช้งาน' })).toBeInTheDocument();
     });

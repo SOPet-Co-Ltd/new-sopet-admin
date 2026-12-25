@@ -122,8 +122,8 @@ describe('VendorProductDetailPage', () => {
 
     expect(screen.getByRole('heading', { name: 'อาหารสุนัขออร์แกนิก' })).toBeInTheDocument();
     expect(screen.getByText('ยังไม่มีคำค้นที่เรียนรู้สำหรับสินค้านี้')).toBeInTheDocument();
-    expect(screen.getByText('รายละเอียดสินค้า (อ่านอย่างเดียว)')).toBeInTheDocument();
-    expect(screen.getByText('เผยแพร่')).toBeInTheDocument();
+    expect(screen.getByText('ภาพรวมข้อมูลสินค้า ตัวเลือก สต็อก และรีวิว')).toBeInTheDocument();
+    expect(screen.getAllByText('เผยแพร่').length).toBeGreaterThan(0);
     expect(screen.getByText('อาหารสุนัข')).toBeInTheDocument();
     expect(screen.getByText('สุนัข')).toBeInTheDocument();
     expect(screen.getByText('SoPet Foods')).toBeInTheDocument();
