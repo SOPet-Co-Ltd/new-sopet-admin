@@ -15,6 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { UnderlineTabs } from '@/components/ui/tabs';
 import { useProduct, useVendorProductLearnedSearchKeywords } from '@/hooks/useProduct';
 import { useStoreProductReviews } from '@/hooks/useReviews';
 import { useApprovedBrands, useApprovedPetTypes } from '@/hooks/useTaxonomy';
@@ -159,7 +160,8 @@ export default function VendorProductDetailPage() {
     <div className="space-y-6">
       <PageHeader
         title={product.name}
-        description="รายละเอียดสินค้า (อ่านอย่างเดียว)"
+        description="ภาพรวมข้อมูลสินค้า ตัวเลือก สต็อก และรีวิว"
+        badge={<Badge status={status}>{labelProductStatus(status)}</Badge>}
         back={
           <Link
             href="/vendor/products"
@@ -178,6 +180,27 @@ export default function VendorProductDetailPage() {
               <Link href={`/vendor/products/${product.id}/edit`}>แก้ไขสินค้า</Link>
             </Button>
           </div>
+        }
+        tabs={
+          <UnderlineTabs
+            ariaLabel="เมนูสินค้า"
+            activeId="overview"
+            tabs={[
+              { id: 'overview', label: 'ภาพรวม', href: `/vendor/products/${product.id}` },
+              { id: 'edit', label: 'แก้ไขข้อมูล', href: `/vendor/products/${product.id}/edit` },
+              {
+                id: 'variants',
+                label: 'ตัวเลือกสินค้า',
+                badge: variants.length,
+                href: `/vendor/products/${product.id}/variants`,
+              },
+              {
+                id: 'stock',
+                label: 'จัดการสต็อก',
+                href: `/vendor/products/${product.id}/stock`,
+              },
+            ]}
+          />
         }
       />
 

@@ -23,7 +23,9 @@ const mockStore = {
 
 vi.mock('next/navigation', () => ({
   useParams: () => ({ id: 'store-1' }),
-  useRouter: () => ({ push: mockPush }),
+  usePathname: () => '/admin/stores/store-1',
+  useSearchParams: () => new URLSearchParams(),
+  useRouter: () => ({ push: mockPush, replace: vi.fn() }),
 }));
 
 vi.mock('@/hooks/useAdminStores', () => ({

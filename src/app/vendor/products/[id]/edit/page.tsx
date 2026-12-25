@@ -13,6 +13,7 @@ import { ProductImagesManager } from '@/components/vendor/product-images-manager
 import { ConfirmDeleteButton } from '@/components/ui/confirm-delete-button';
 import { Button } from '@/components/ui/button';
 import { Card, CardBody, CardHeader, PageHeader } from '@/components/ui/card';
+import { UnderlineTabs } from '@/components/ui/tabs';
 import { DateTimePicker } from '@/components/ui/date-time-picker';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -437,7 +438,7 @@ export default function EditProductPage() {
     <div>
       <PageHeader
         title={product.name}
-        description="แก้ไขข้อมูลสินค้าและรูปภาพ"
+        description="แก้ไขข้อมูลสินค้า รูปภาพ และราคา"
         back={
           <Link
             href={`/vendor/products/${productId}`}
@@ -446,6 +447,26 @@ export default function EditProductPage() {
             <HiArrowLeft className="size-3.5" aria-hidden="true" />
             กลับไปรายละเอียดสินค้า
           </Link>
+        }
+        tabs={
+          <UnderlineTabs
+            ariaLabel="เมนูสินค้า"
+            activeId="edit"
+            tabs={[
+              { id: 'overview', label: 'ภาพรวม', href: `/vendor/products/${productId}` },
+              { id: 'edit', label: 'แก้ไขข้อมูล', href: `/vendor/products/${productId}/edit` },
+              {
+                id: 'variants',
+                label: 'ตัวเลือกสินค้า',
+                href: `/vendor/products/${productId}/variants`,
+              },
+              {
+                id: 'stock',
+                label: 'จัดการสต็อก',
+                href: `/vendor/products/${productId}/stock`,
+              },
+            ]}
+          />
         }
       />
 
@@ -692,14 +713,24 @@ export default function EditProductPage() {
             </CardBody>
           </Card>
 
-          <Card>
-            <CardHeader>
-              <h2 className="text-balance font-display font-medium text-ink">
-                รายละเอียดเพิ่มเติม
-              </h2>
-              <p className="mt-1 text-sm text-muted">ประเภทการแสดง คำเตือน และวันหมดอายุ (ถ้ามี)</p>
-            </CardHeader>
-            <CardBody className="space-y-4">
+          <details className="group rounded-xl border border-border bg-card shadow-[var(--shadow-card)]">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 transition-colors hover:bg-surface/40">
+              <div>
+                <h2 className="text-balance font-display font-medium text-ink">
+                  รายละเอียดเพิ่มเติม (ไม่บังคับ)
+                </h2>
+                <p className="mt-0.5 text-xs text-muted">
+                  ประเภทการแสดง คำเตือน และวันหมดอายุ — คลิกเพื่อเปิดแก้ไข
+                </p>
+              </div>
+              <span className="shrink-0 text-xs font-medium text-muted group-open:hidden">
+                แสดง
+              </span>
+              <span className="hidden shrink-0 text-xs font-medium text-muted group-open:inline">
+                ซ่อน
+              </span>
+            </summary>
+            <div className="space-y-4 border-t border-border p-5">
               <Controller
                 name="listingKind"
                 control={form.control}
@@ -770,8 +801,8 @@ export default function EditProductPage() {
                   {updateExtrasMutation.isPending ? 'กำลังบันทึก...' : 'บันทึกส่วนนี้'}
                 </Button>
               </div>
-            </CardBody>
-          </Card>
+            </div>
+          </details>
         </div>
 
         <div className="space-y-6 lg:sticky lg:top-4 lg:order-2 lg:self-start">
@@ -787,11 +818,13 @@ export default function EditProductPage() {
             statusDisabled={updateStatusMutation.isPending || deleteMutation.isPending}
           />
 
-          <Card className="border-danger/30 bg-danger-bg/30">
-            <CardHeader>
-              <h2 className="text-balance font-display font-medium text-danger">โซนอันตราย</h2>
-            </CardHeader>
-            <CardBody className="space-y-3">
+          <details className="group rounded-xl border border-danger/25 bg-card">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-3.5 text-sm font-medium text-danger transition-colors hover:bg-danger-bg/30">
+              <span>โซนอันตราย</span>
+              <span className="text-xs font-normal text-muted group-open:hidden">เปิดดู</span>
+              <span className="hidden text-xs font-normal text-muted group-open:inline">ซ่อน</span>
+            </summary>
+            <div className="space-y-3 border-t border-danger/20 p-5">
               <p className="text-sm text-muted">
                 การลบสินค้าไม่สามารถย้อนกลับได้ ตัวเลือก รูปภาพ และข้อมูลที่เกี่ยวข้องจะถูกลบไปด้วย
               </p>
@@ -810,8 +843,8 @@ export default function EditProductPage() {
               >
                 ลบสินค้า
               </ConfirmDeleteButton>
-            </CardBody>
-          </Card>
+            </div>
+          </details>
         </div>
       </div>
 

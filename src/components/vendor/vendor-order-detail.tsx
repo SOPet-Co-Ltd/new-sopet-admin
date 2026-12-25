@@ -161,97 +161,116 @@ export function VendorOrderDetail({ order, storeId }: VendorOrderDetailProps) {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Next action first — Trust Desk: fulfillment before read-only facts */}
-      <VendorOrderWorkflow order={order} storeId={storeId} />
+    <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,0.85fr)]">
+      <div className="min-w-0 space-y-6">
+        {/* Next action first — Trust Desk: fulfillment before read-only facts */}
+        <VendorOrderWorkflow order={order} storeId={storeId} />
 
-      <Card>
-        <CardHeader className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="font-display text-lg font-semibold text-ink">สินค้าในร้านของคุณ</h2>
-            <p className="mt-0.5 text-sm text-muted">
-              {storeItems.length} รายการ · สถานะคำสั่งซื้อ {labelOrderStatus(order.status)}
-            </p>
-          </div>
-        </CardHeader>
-        <CardBody className="p-0">
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow className="hover:bg-transparent">
-                  <TableHead className="pl-5">สินค้า</TableHead>
-                  <TableHead className="text-right">ราคา</TableHead>
-                  <TableHead className="text-right">จำนวน</TableHead>
-                  <TableHead>สถานะ</TableHead>
-                  <TableHead className="pr-5 text-right">รวม</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {storeItems.map((item) => {
-                  const optionsLabel =
-                    item.variantOptions && Object.keys(item.variantOptions).length > 0
-                      ? formatCombinationLabel(item.variantOptions)
-                      : '';
-                  return (
-                    <TableRow key={item.id}>
-                      <TableCell className="pl-5 font-medium text-ink">
-                        <div>
-                          <div className="text-wrap">{item.productName}</div>
-                          {optionsLabel ? (
-                            <div className="text-xs font-normal text-muted">{optionsLabel}</div>
-                          ) : null}
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums text-muted">
-                        {formatCurrency(item.unitPrice)}
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums text-muted">
-                        {item.quantity}
-                      </TableCell>
-                      <TableCell>
-                        <Badge status={item.fulfillmentStatus}>
-                          {labelFulfillmentStatus(item.fulfillmentStatus)}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="pr-5 text-right font-medium tabular-nums text-ink">
-                        {formatCurrency(item.subtotal)}
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </div>
-        </CardBody>
-      </Card>
+        <Card>
+          <CardHeader className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-display text-lg font-semibold text-ink">สินค้าในร้านของคุณ</h2>
+              <p className="mt-0.5 text-sm text-muted">
+                {storeItems.length} รายการ · สถานะคำสั่งซื้อ {labelOrderStatus(order.status)}
+              </p>
+            </div>
+          </CardHeader>
+          <CardBody className="p-0">
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead className="pl-5">สินค้า</TableHead>
+                    <TableHead className="text-right">ราคา</TableHead>
+                    <TableHead className="text-right">จำนวน</TableHead>
+                    <TableHead>สถานะ</TableHead>
+                    <TableHead className="pr-5 text-right">รวม</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {storeItems.map((item) => {
+                    const optionsLabel =
+                      item.variantOptions && Object.keys(item.variantOptions).length > 0
+                        ? formatCombinationLabel(item.variantOptions)
+                        : '';
+                    return (
+                      <TableRow key={item.id}>
+                        <TableCell className="pl-5 font-medium text-ink">
+                          <div>
+                            <div className="text-wrap">{item.productName}</div>
+                            {optionsLabel ? (
+                              <div className="text-xs font-normal text-muted">{optionsLabel}</div>
+                            ) : null}
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums text-muted">
+                          {formatCurrency(item.unitPrice)}
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums text-muted">
+                          {item.quantity}
+                        </TableCell>
+                        <TableCell>
+                          <Badge status={item.fulfillmentStatus}>
+                            {labelFulfillmentStatus(item.fulfillmentStatus)}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="pr-5 text-right font-medium tabular-nums text-ink">
+                          {formatCurrency(item.subtotal)}
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </div>
+          </CardBody>
+        </Card>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+        <VendorOrderAuditLog orderId={order.id} storeId={storeId} />
+      </div>
+
+      <div className="min-w-0 space-y-6 lg:sticky lg:top-4">
         <Card>
           <CardHeader>
-            <h2 className="font-display text-lg font-semibold text-ink">ลูกค้า</h2>
+            <h2 className="font-display text-lg font-semibold text-ink">สรุปยอดร้านของคุณ</h2>
           </CardHeader>
-          <CardBody className="space-y-3">
-            <DetailRow label="ชื่อ" copyText={customerName} onCopy={copyText}>
-              <span className="inline-flex flex-wrap items-center justify-end gap-2">
-                {customerName}
-                {isGuestOrder(order) ? (
-                  <Badge status="draft" className="font-normal">
-                    ลูกค้าทั่วไป
-                  </Badge>
-                ) : (
-                  <Badge status="published" className="font-normal">
-                    สมาชิก
-                  </Badge>
-                )}
-              </span>
-            </DetailRow>
-            <DetailRow label="เบอร์โทรศัพท์" copyText={customerPhone} onCopy={copyText}>
-              {customerPhone ?? '—'}
-            </DetailRow>
-            {customerEmail ? (
-              <DetailRow label="อีเมล" copyText={customerEmail} onCopy={copyText}>
-                {customerEmail}
-              </DetailRow>
+          <CardBody className="space-y-2.5">
+            <MoneyRow label="ยอดสินค้า" amount={formatCurrency(storeSubtotal)} />
+            {storeShipping ? (
+              <MoneyRow label="ค่าจัดส่ง" amount={formatCurrency(storeShipping.shippingFee)} />
+            ) : null}
+            {order.promotionApplications &&
+            order.promotionApplications.length > 0 ? null : storePromotionUsages.length > 0 ? (
+              storePromotionUsages.map((usage) => (
+                <MoneyRow
+                  key={usage.promotionId ?? usage.code}
+                  label={`ส่วนลด (${usage.name ?? usage.code})`}
+                  amount={`-${formatCurrency(usage.discountAmount)}`}
+                  tone="success"
+                />
+              ))
+            ) : storeDiscount > 0 ? (
+              <MoneyRow
+                label="ส่วนลด"
+                amount={`-${formatCurrency(storeDiscount)}`}
+                tone="success"
+              />
+            ) : null}
+            <PromotionApplicationRows applications={order.promotionApplications} />
+            <MoneyRow label="รวมสุทธิ" amount={formatCurrency(storeTotal)} tone="total" />
+            {hasMultipleStores ? (
+              <p className="pt-1 text-xs text-muted text-pretty">
+                คำสั่งซื้อนี้มีสินค้าจากหลายร้าน ยอดรวมทั้งคำสั่งซื้อ{' '}
+                <span className="tabular-nums font-medium text-ink">
+                  {formatCurrency(order.total)}
+                </span>
+                {order.discountAmount > 0
+                  ? ` (ส่วนลดทั้งคำสั่งซื้อ ${formatCurrency(order.discountAmount)})`
+                  : null}
+                {storeDiscount > 0 && order.discountAmount > storeDiscount
+                  ? ' — ส่วนลดแพลตฟอร์มแบ่งตามสัดส่วนยอดสินค้า'
+                  : null}
+              </p>
             ) : null}
           </CardBody>
         </Card>
@@ -297,50 +316,37 @@ export function VendorOrderDetail({ order, storeId }: VendorOrderDetailProps) {
             ) : null}
           </CardBody>
         </Card>
-      </div>
 
-      <Card>
-        <CardHeader>
-          <h2 className="font-display text-lg font-semibold text-ink">สรุปยอดร้านของคุณ</h2>
-        </CardHeader>
-        <CardBody className="space-y-2.5">
-          <MoneyRow label="ยอดสินค้า" amount={formatCurrency(storeSubtotal)} />
-          {storeShipping ? (
-            <MoneyRow label="ค่าจัดส่ง" amount={formatCurrency(storeShipping.shippingFee)} />
-          ) : null}
-          {order.promotionApplications &&
-          order.promotionApplications.length > 0 ? null : storePromotionUsages.length > 0 ? (
-            storePromotionUsages.map((usage) => (
-              <MoneyRow
-                key={usage.promotionId ?? usage.code}
-                label={`ส่วนลด (${usage.name ?? usage.code})`}
-                amount={`-${formatCurrency(usage.discountAmount)}`}
-                tone="success"
-              />
-            ))
-          ) : storeDiscount > 0 ? (
-            <MoneyRow label="ส่วนลด" amount={`-${formatCurrency(storeDiscount)}`} tone="success" />
-          ) : null}
-          <PromotionApplicationRows applications={order.promotionApplications} />
-          <MoneyRow label="รวมสุทธิ" amount={formatCurrency(storeTotal)} tone="total" />
-          {hasMultipleStores ? (
-            <p className="pt-1 text-xs text-muted text-pretty">
-              คำสั่งซื้อนี้มีสินค้าจากหลายร้าน ยอดรวมทั้งคำสั่งซื้อ{' '}
-              <span className="tabular-nums font-medium text-ink">
-                {formatCurrency(order.total)}
+        <Card>
+          <CardHeader>
+            <h2 className="font-display text-lg font-semibold text-ink">ลูกค้า</h2>
+          </CardHeader>
+          <CardBody className="space-y-3">
+            <DetailRow label="ชื่อ" copyText={customerName} onCopy={copyText}>
+              <span className="inline-flex flex-wrap items-center justify-end gap-2">
+                {customerName}
+                {isGuestOrder(order) ? (
+                  <Badge status="draft" className="font-normal">
+                    ลูกค้าทั่วไป
+                  </Badge>
+                ) : (
+                  <Badge status="published" className="font-normal">
+                    สมาชิก
+                  </Badge>
+                )}
               </span>
-              {order.discountAmount > 0
-                ? ` (ส่วนลดทั้งคำสั่งซื้อ ${formatCurrency(order.discountAmount)})`
-                : null}
-              {storeDiscount > 0 && order.discountAmount > storeDiscount
-                ? ' — ส่วนลดแพลตฟอร์มแบ่งตามสัดส่วนยอดสินค้า'
-                : null}
-            </p>
-          ) : null}
-        </CardBody>
-      </Card>
-
-      <VendorOrderAuditLog orderId={order.id} storeId={storeId} />
+            </DetailRow>
+            <DetailRow label="เบอร์โทรศัพท์" copyText={customerPhone} onCopy={copyText}>
+              {customerPhone ?? '—'}
+            </DetailRow>
+            {customerEmail ? (
+              <DetailRow label="อีเมล" copyText={customerEmail} onCopy={copyText}>
+                {customerEmail}
+              </DetailRow>
+            ) : null}
+          </CardBody>
+        </Card>
+      </div>
     </div>
   );
 }

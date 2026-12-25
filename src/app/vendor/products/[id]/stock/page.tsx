@@ -6,6 +6,7 @@ import { useMemo, useState } from 'react';
 import { HiArrowLeft } from 'react-icons/hi2';
 import { Button } from '@/components/ui/button';
 import { Card, CardBody, CardHeader, PageHeader } from '@/components/ui/card';
+import { UnderlineTabs } from '@/components/ui/tabs';
 import { useProduct } from '@/hooks/useProduct';
 import { useUpdateProductVariantStocks } from '@/hooks/useProductMutations';
 import { getErrorMessage } from '@/lib/api/errors';
@@ -139,6 +140,27 @@ export default function ProductStockPage() {
             <HiArrowLeft className="size-3.5" aria-hidden="true" />
             กลับไปรายละเอียดสินค้า
           </Link>
+        }
+        tabs={
+          <UnderlineTabs
+            ariaLabel="เมนูสินค้า"
+            activeId="stock"
+            tabs={[
+              { id: 'overview', label: 'ภาพรวม', href: `/vendor/products/${productId}` },
+              { id: 'edit', label: 'แก้ไขข้อมูล', href: `/vendor/products/${productId}/edit` },
+              {
+                id: 'variants',
+                label: 'ตัวเลือกสินค้า',
+                badge: rows.length,
+                href: `/vendor/products/${productId}/variants`,
+              },
+              {
+                id: 'stock',
+                label: 'จัดการสต็อก',
+                href: `/vendor/products/${productId}/stock`,
+              },
+            ]}
+          />
         }
       />
 

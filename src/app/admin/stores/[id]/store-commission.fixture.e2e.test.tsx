@@ -51,8 +51,8 @@ const pendingManualState: { items: AdminManualPayoutCommissionFixture[] } = { it
 
 vi.mock('next/navigation', () => ({
   useParams: () => ({ id: 'store-1' }),
-  usePathname: () => '/admin/manual-payouts',
-  useSearchParams: () => new URLSearchParams(),
+  usePathname: () => '/admin/stores/store-1',
+  useSearchParams: () => new URLSearchParams('tab=info'),
   useRouter: () => ({ push: mockPush, replace: vi.fn() }),
 }));
 

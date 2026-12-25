@@ -50,26 +50,34 @@ export function PageHeader({
   description,
   action,
   back,
+  badge,
+  tabs,
 }: {
   title: string;
   description?: string;
   action?: React.ReactNode;
   back?: React.ReactNode;
+  badge?: React.ReactNode;
+  tabs?: React.ReactNode;
 }) {
   return (
-    <div className="mb-8">
-      {back ? <div className="mb-3">{back}</div> : null}
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className={cn('mb-6', tabs && 'border-b border-border')}>
+      {back ? <div className="mb-2.5">{back}</div> : null}
+      <div className={cn('flex flex-wrap items-end justify-between gap-4', tabs && 'pb-4')}>
         <div className="min-w-0">
-          <h1 className="font-display text-2xl font-semibold text-balance break-words text-ink">
-            {title}
-          </h1>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="font-display text-2xl font-semibold text-balance break-words text-ink">
+              {title}
+            </h1>
+            {badge ? <div className="shrink-0">{badge}</div> : null}
+          </div>
           {description ? (
-            <p className="mt-1.5 text-sm text-muted-foreground text-pretty">{description}</p>
+            <p className="mt-1 text-sm text-muted-foreground text-pretty">{description}</p>
           ) : null}
         </div>
-        {action ? <div className="shrink-0">{action}</div> : null}
+        {action ? <div className="flex shrink-0 flex-wrap items-center gap-2">{action}</div> : null}
       </div>
+      {tabs ? <div className="-mb-px">{tabs}</div> : null}
     </div>
   );
 }
