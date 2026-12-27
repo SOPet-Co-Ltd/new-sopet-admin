@@ -1,5 +1,6 @@
 import { executeMutation, executeQuery } from '@/lib/graphql/client';
 import {
+  ADMIN_MARK_ORDER_PAID_MANUAL,
   ADMIN_ORDER_QUERY,
   ADMIN_ORDERS_QUERY,
   UPDATE_ORDER_SHIPPING_ADDRESS_AS_ADMIN,
@@ -7,6 +8,7 @@ import {
 } from '@/lib/graphql/documents';
 import { mapOrder, mapPagination } from '@/lib/graphql/mappers';
 import type {
+  AdminMarkOrderPaidManualInput,
   Order,
   Paginated,
   UpdateOrderShippingAddressAsAdminInput,
@@ -89,6 +91,13 @@ export function updateAdminOrderStatus(input: UpdateOrderStatusInput): Promise<O
     UPDATE_ORDER_STATUS,
     { input },
   ).then((data) => mapOrder(data.updateOrderStatus));
+}
+
+export function markAdminOrderPaidManual(input: AdminMarkOrderPaidManualInput): Promise<Order> {
+  return executeMutation<{ adminMarkOrderPaidManual: Parameters<typeof mapOrder>[0] }>(
+    ADMIN_MARK_ORDER_PAID_MANUAL,
+    { input },
+  ).then((data) => mapOrder(data.adminMarkOrderPaidManual));
 }
 
 export function updateAdminOrderShippingAddress(

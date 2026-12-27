@@ -10,6 +10,7 @@ const ACTION_LABELS: Record<string, string> = {
   'vendor.updated': 'แก้ไขผู้ขาย',
   'customer.updated': 'แก้ไขลูกค้า',
   'customer.status_changed': 'เปลี่ยนสถานะลูกค้า',
+  'order.payment_marked_paid_manual': 'ยืนยันการชำระเงินด้วยตนเอง (Manual)',
   'store.created': 'สร้างร้านค้า',
   'store.updated': 'แก้ไขร้านค้า',
   'store.owner_changed': 'เปลี่ยนเจ้าของร้าน',

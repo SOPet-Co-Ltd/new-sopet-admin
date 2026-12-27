@@ -137,6 +137,34 @@ describe('AdminOrderDetail', () => {
     await waitFor(() => {
       expect(screen.getByRole('button', { name: 'แก้ไขสถานะ' })).toBeInTheDocument();
     });
+    expect(
+      screen.queryByRole('button', { name: 'ยืนยันการชำระเงิน (Manual)' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('shows manual pay button only in admin-debug mode for pending_payment orders', async () => {
+    const pendingRecord = {
+      ...multiStoreOrder,
+      order: {
+        ...multiStoreOrder.order,
+        status: 'pending_payment',
+        paymentMethod: 'promptpay',
+      },
+    };
+    const { unmount } = render(<AdminOrderDetail record={pendingRecord} />);
+    expect(
+      screen.queryByRole('button', { name: 'ยืนยันการชำระเงิน (Manual)' }),
+    ).not.toBeInTheDocument();
+    unmount();
+
+    window.localStorage.setItem(ADMIN_DEBUG_STORAGE_KEY, ADMIN_DEBUG_STORAGE_VALUE);
+    render(<AdminOrderDetail record={pendingRecord} />);
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('button', { name: 'ยืนยันการชำระเงิน (Manual)' }),
+      ).toBeInTheDocument();
+    });
   });
 
   it('shows guest contact without a customer link', () => {

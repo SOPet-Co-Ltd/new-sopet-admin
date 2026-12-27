@@ -338,6 +338,12 @@ export interface UpdateOrderStatusInput {
   trackingUrl?: string | null;
 }
 
+export interface AdminMarkOrderPaidManualInput {
+  orderId: string;
+  note: string;
+  externalReference?: string | null;
+}
+
 export interface UpdateOrderShippingAddressAsAdminInput {
   orderId: string;
   fullName: string;
