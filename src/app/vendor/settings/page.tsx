@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardBody, CardHeader, PageHeader } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { UnderlineTabs } from '@/components/ui/tabs';
 import { THAI_BANKS } from '@/lib/constants/thai-banks';
 import { useCurrentUser } from '@/hooks/useAuth';
 import { useIsStoreOwner } from '@/hooks/useMembershipRole';
@@ -260,38 +261,35 @@ function VendorSettingsPageContent() {
   });
 
   return (
-    <div>
+    <div className="space-y-6">
       <PageHeader
         title="ตั้งค่า"
-        description="ข้อมูลบัญชีและร้านค้า"
-        action={<HelpDeepLink role="vendor" slug="settings" />}
+        description="จัดการข้อมูลบัญชี ร้านค้า บัญชีรับเงิน และการจัดส่ง"
+        action={
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href="/vendor/errors-message"
+              className="text-xs font-medium text-muted-foreground transition-colors hover:text-brand"
+            >
+              รหัสข้อผิดพลาด
+            </Link>
+            <HelpDeepLink role="vendor" slug="settings" />
+          </div>
+        }
+        tabs={
+          <UnderlineTabs
+            ariaLabel="หมวดตั้งค่า"
+            activeId={tab}
+            onChange={selectTab}
+            tabs={visibleTabs.map((key) => ({
+              id: key,
+              label: settingsTabLabels[key],
+              domId: `settings-tab-${key}`,
+              controls: TAB_PANEL_IDS[key],
+            }))}
+          />
+        }
       />
-
-      <Card className="mb-6">
-        <CardBody className="text-sm text-pretty text-muted-foreground">
-          ดูรายการรหัสข้อผิดพลาดและข้อความภาษาไทยที่ระบบใช้ได้ที่{' '}
-          <Link href="/vendor/errors-message" className="text-brand hover:underline">
-            รหัสข้อผิดพลาด
-          </Link>
-        </CardBody>
-      </Card>
-
-      <div className="mb-6 flex flex-wrap gap-2" role="tablist" aria-label="หมวดตั้งค่า">
-        {visibleTabs.map((key) => (
-          <Button
-            key={key}
-            type="button"
-            role="tab"
-            id={`settings-tab-${key}`}
-            aria-selected={tab === key}
-            aria-controls={TAB_PANEL_IDS[key]}
-            variant={tab === key ? 'default' : 'outline'}
-            onClick={() => selectTab(key)}
-          >
-            {settingsTabLabels[key]}
-          </Button>
-        ))}
-      </div>
 
       {tab === 'profile' ? (
         <div

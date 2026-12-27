@@ -2,8 +2,8 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
-import { useParams, useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { Suspense, useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { AdminStoreBankVerificationPanel } from '@/components/admin/admin-store-bank-verification-panel';
 import { AdminStoreCustomerSummaryCard } from '@/components/admin/admin-store-customer-summary-card';
@@ -35,10 +35,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { UnderlineTabs } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { useAdminStore, useUpdateStoreAsAdmin } from '@/hooks/useAdminStores';
 import { useAdminVendor } from '@/hooks/useAdminVendors';
 import { buildUpdateStoreAsAdminInput } from '@/lib/api/admin-stores';
+import { getErrorMessage } from '@/lib/api/errors';
 import { labelStoreStatus } from '@/lib/i18n/th';
 import {
   DEFAULT_COMMISSION_RATE_PERCENT,
@@ -47,11 +49,21 @@ import {
 import { formatDateTime } from '@/lib/utils';
 import { adminStoreEditFormSchema, type AdminStoreEditFormValues } from '@/lib/validations';
 import type { StoreStatus } from '@/types';
-import { getErrorMessage } from '@/lib/api/errors';
 
-export default function AdminStoreEditPage() {
+type StoreDetailTab = 'overview' | 'info' | 'payout' | 'status';
+
+function parseTab(value: string | null): StoreDetailTab {
+  if (value === 'info' || value === 'payout' || value === 'status') return value;
+  return 'overview';
+}
+
+function AdminStoreEditPageContent() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const activeTab = parseTab(searchParams.get('tab'));
+
   const { data: store, isLoading, error } = useAdminStore(params.id);
   const updateMutation = useUpdateStoreAsAdmin();
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -93,6 +105,17 @@ export default function AdminStoreEditPage() {
       { keepDirtyValues: true },
     );
   }, [store, form]);
+
+  function selectTab(next: StoreDetailTab) {
+    const nextParams = new URLSearchParams(searchParams.toString());
+    if (next === 'overview') {
+      nextParams.delete('tab');
+    } else {
+      nextParams.set('tab', next);
+    }
+    const query = nextParams.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  }
 
   async function onSubmit(values: AdminStoreEditFormValues) {
     try {
@@ -142,7 +165,7 @@ export default function AdminStoreEditPage() {
       : (store.ownerFullName ?? store.ownerEmail);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <BackToStoresLink />
 
       <StoreIdentityCard
@@ -154,27 +177,74 @@ export default function AdminStoreEditPage() {
         ownerEmail={store.ownerEmail}
       />
 
-      <AdminStoreStatusPanel
-        status={currentStatus}
-        isPending={mutationPending}
-        onStatusChange={handleStatusChange}
-        statusMessage={statusMessage}
+      <UnderlineTabs<StoreDetailTab>
+        ariaLabel="หมวดข้อมูลร้านค้า"
+        activeId={activeTab}
+        onChange={selectTab}
+        tabs={[
+          { id: 'overview', label: 'ภาพรวม' },
+          { id: 'info', label: 'ข้อมูลร้านและคอมมิชชัน' },
+          { id: 'payout', label: 'บัญชีธนาคารและการจ่ายเงิน' },
+          { id: 'status', label: 'สถานะและการระงับ' },
+        ]}
       />
 
-      <AdminStoreCustomerSummaryCard storeId={params.id} storeCreatedAt={store.createdAt} />
+      {activeTab === 'overview' ? (
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.65fr)]">
+          <div className="min-w-0 space-y-6">
+            <AdminStoreCustomerSummaryCard storeId={params.id} storeCreatedAt={store.createdAt} />
+            <AdminStoreStatusPanel
+              status={currentStatus}
+              isPending={mutationPending}
+              onStatusChange={handleStatusChange}
+              statusMessage={statusMessage}
+            />
+          </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
+          <Card>
+            <CardHeader>
+              <h2 className="font-display text-base font-semibold text-ink">ข้อมูลระบบ</h2>
+              <p className="mt-0.5 text-sm text-muted-foreground">ข้อมูลหลักที่บันทึกในแพลตฟอร์ม</p>
+            </CardHeader>
+            <CardBody className="space-y-3 text-sm">
+              <StoreDetailRow label="สร้างเมื่อ">
+                {store.createdAt ? formatDateTime(store.createdAt) : '—'}
+              </StoreDetailRow>
+              <StoreDetailRow label="Slug">
+                <span className="font-mono text-xs">{store.slug}</span>
+              </StoreDetailRow>
+              <StoreDetailRow label="เจ้าของ">
+                {store.ownerId ? (
+                  <Link
+                    href={`/admin/vendors/${store.ownerId}`}
+                    className="text-brand transition-colors hover:text-brand-hover"
+                  >
+                    {ownerDisplay ?? store.ownerId}
+                  </Link>
+                ) : (
+                  '—'
+                )}
+              </StoreDetailRow>
+              <StoreDetailRow label="สถานะ">
+                <StoreStatusBadge status={currentStatus} />
+              </StoreDetailRow>
+            </CardBody>
+          </Card>
+        </div>
+      ) : null}
+
+      {activeTab === 'info' ? (
         <Card>
           <CardHeader>
             <h2 className="font-display text-lg font-semibold text-balance text-ink">
-              ข้อมูลร้านค้า
+              ข้อมูลร้านค้าและอัตราคอมมิชชัน
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              แก้ไขชื่อ รายละเอียด และข้อมูลติดต่อของร้าน
+              แก้ไขชื่อ รายละเอียด ข้อมูลติดต่อ เจ้าของร้าน และอัตราค่าคอมมิชชัน
             </p>
           </CardHeader>
           <CardBody>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="max-w-3xl space-y-4" noValidate>
               <div>
                 <Label htmlFor="name" required>
                   ชื่อร้านค้า
@@ -324,88 +394,67 @@ export default function AdminStoreEditPage() {
             </form>
           </CardBody>
         </Card>
+      ) : null}
 
+      {activeTab === 'payout' ? (
         <div className="space-y-6">
-          <Card>
-            <CardHeader>
-              <h2 className="font-display text-lg font-semibold text-balance text-ink">
-                ข้อมูลระบบ
-              </h2>
-              <p className="mt-1 text-sm text-muted-foreground">ข้อมูลที่บันทึกในแพลตฟอร์ม</p>
-            </CardHeader>
-            <CardBody className="space-y-3 text-sm">
-              <StoreDetailRow label="สร้างเมื่อ">
-                {store.createdAt ? formatDateTime(store.createdAt) : '—'}
-              </StoreDetailRow>
-              <StoreDetailRow label="Slug">
-                <span className="font-mono text-xs">{store.slug}</span>
-              </StoreDetailRow>
-              <StoreDetailRow label="เจ้าของ">
-                {store.ownerId ? (
-                  <Link
-                    href={`/admin/vendors/${store.ownerId}`}
-                    className="text-brand transition-colors hover:text-brand-hover focus-visible:text-brand-hover motion-reduce:transition-none"
-                  >
-                    {ownerDisplay ?? store.ownerId}
-                  </Link>
-                ) : (
-                  '—'
-                )}
-              </StoreDetailRow>
-              <StoreDetailRow label="สถานะ">
-                <StoreStatusBadge status={currentStatus} />
-              </StoreDetailRow>
-            </CardBody>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <h2 className="font-display text-lg font-semibold text-balance text-ink">
-                การดำเนินการสถานะ
-              </h2>
-              <p className="mt-1 text-sm text-muted-foreground">เปลี่ยนสถานะร้านหรือระงับการขาย</p>
-            </CardHeader>
-            <CardBody className="space-y-4">
-              <AdminStoreStatusActions
-                status={currentStatus}
-                isPending={mutationPending}
-                onStatusChange={handleStatusChange}
-              />
-
-              <div>
-                <Label htmlFor="status-manual">เปลี่ยนสถานะด้วยตนเอง</Label>
-                <Select
-                  value={currentStatus}
-                  onValueChange={(v) => void handleStatusChange(v as StoreStatus)}
-                >
-                  <SelectTrigger id="status-manual" className="mt-1.5">
-                    <SelectValue placeholder="เลือกสถานะ" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {(['pending', 'approved', 'rejected', 'suspended'] as const).map((value) => (
-                      <SelectItem key={value} value={value}>
-                        {labelStoreStatus(value)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  การเปลี่ยนสถานะมีผลทันที ไม่ต้องกดบันทึกข้อมูลร้าน
-                </p>
-              </div>
-
-              {statusMessage ? (
-                <p className="text-sm text-muted-foreground" role="status">
-                  {statusMessage}
-                </p>
-              ) : null}
-            </CardBody>
-          </Card>
+          <AdminStoreBankVerificationPanel store={store} />
+          <AdminStorePayoutPanel storeId={params.id} />
         </div>
-      </div>
+      ) : null}
 
-      <AdminStoreBankVerificationPanel store={store} />
-      <AdminStorePayoutPanel storeId={params.id} />
+      {activeTab === 'status' ? (
+        <Card className="max-w-2xl">
+          <CardHeader>
+            <h2 className="font-display text-lg font-semibold text-balance text-ink">
+              การดำเนินการสถานะ
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              เปลี่ยนสถานะร้านค้าหรือระงับการขาย — มีผลทันทีโดยไม่ต้องกดบันทึกข้อมูลร้าน
+            </p>
+          </CardHeader>
+          <CardBody className="space-y-4">
+            <AdminStoreStatusActions
+              status={currentStatus}
+              isPending={mutationPending}
+              onStatusChange={handleStatusChange}
+            />
+
+            <div>
+              <Label htmlFor="status-manual">เปลี่ยนสถานะด้วยตนเอง</Label>
+              <Select
+                value={currentStatus}
+                onValueChange={(v) => void handleStatusChange(v as StoreStatus)}
+              >
+                <SelectTrigger id="status-manual" className="mt-1.5">
+                  <SelectValue placeholder="เลือกสถานะ" />
+                </SelectTrigger>
+                <SelectContent>
+                  {(['pending', 'approved', 'rejected', 'suspended'] as const).map((value) => (
+                    <SelectItem key={value} value={value}>
+                      {labelStoreStatus(value)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {statusMessage ? (
+              <p className="text-sm text-muted-foreground" role="status">
+                {statusMessage}
+              </p>
+            ) : null}
+          </CardBody>
+        </Card>
+      ) : null}
     </div>
+  );
+}
+
+export default function AdminStoreEditPage() {
+  return (
+    <Suspense fallback={<StoreDetailSkeleton />}>
+      <AdminStoreEditPageContent />
+    </Suspense>
   );
 }

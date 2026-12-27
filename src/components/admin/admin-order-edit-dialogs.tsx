@@ -23,6 +23,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import {
+  useMarkAdminOrderPaidManual,
   useUpdateAdminOrderShippingAddress,
   useUpdateAdminOrderStatus,
 } from '@/hooks/useAdminOrders';
@@ -31,6 +32,7 @@ import { getErrorMessage, isApiError } from '@/lib/api/errors';
 import { ORDER_STATUSES } from '@/lib/config';
 import { labelOrderStatus, labelPaymentMethod } from '@/lib/i18n/th';
 import { isBeamPaymentMethod } from '@/lib/orders/payment-method';
+import { formatCurrency } from '@/lib/utils';
 import {
   adminOrderShippingFormSchema,
   normalizeThaiPhoneInput,
@@ -491,6 +493,129 @@ export function AdminOrderShippingEditDialog({
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         {open ? (
           <AdminOrderShippingEditForm
+            key={order.id}
+            order={order}
+            onClose={() => onOpenChange(false)}
+          />
+        ) : null}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+type AdminOrderManualPayDialogProps = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  order: Order;
+};
+
+function AdminOrderManualPayForm({ order, onClose }: { order: Order; onClose: () => void }) {
+  const manualPayMutation = useMarkAdminOrderPaidManual();
+  const [note, setNote] = useState('');
+  const [externalReference, setExternalReference] = useState('');
+  const canSubmit = note.trim().length > 0 && !manualPayMutation.isPending;
+
+  async function handleConfirm() {
+    try {
+      await manualPayMutation.mutateAsync({
+        orderId: order.id,
+        note: note.trim(),
+        externalReference: externalReference.trim() || null,
+      });
+      onClose();
+    } catch {
+      // surfaced via mutation state
+    }
+  }
+
+  return (
+    <>
+      <DialogHeader>
+        <DialogTitle>ยืนยันการชำระเงิน (Manual)</DialogTitle>
+        <DialogDescription>
+          สำหรับออเดอร์ที่ลูกค้าชำระเงินนอกระบบเว็บไซต์
+          ระบบจะอัปเดตทั้งสถานะการชำระเงินและคำสั่งซื้อเป็น &ldquo;ชำระแล้ว&rdquo;
+          พร้อมบันทึกประวัติการตรวจสอบ
+        </DialogDescription>
+      </DialogHeader>
+      <div className="space-y-3">
+        <div className="space-y-1.5 rounded-lg border border-border bg-surface/50 p-3 text-sm">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-muted">เลขคำสั่งซื้อ</span>
+            <span className="font-medium text-ink">{order.orderNumber}</span>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-muted">ช่องทางชำระเงิน</span>
+            <span className="font-medium text-ink">{labelPaymentMethod(order.paymentMethod)}</span>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-muted">ยอดรวมสุทธิ</span>
+            <span className="font-semibold tabular-nums text-ink">
+              {formatCurrency(order.total)}
+            </span>
+          </div>
+        </div>
+        <div>
+          <Label htmlFor="manual-pay-note" required>
+            เหตุผล / หมายเหตุ
+          </Label>
+          <Input
+            id="manual-pay-note"
+            className="mt-1.5"
+            type="text"
+            placeholder="เช่น ลูกค้าโอนนอกระบบ ตรวจสอบสลิปแล้ว"
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+            maxLength={500}
+            autoComplete="off"
+          />
+        </div>
+        <div>
+          <Label htmlFor="manual-pay-ref">เลขอ้างอิง (ไม่บังคับ)</Label>
+          <Input
+            id="manual-pay-ref"
+            className="mt-1.5"
+            type="text"
+            placeholder="เช่น เลขสลิปหรือหมายเลขอ้างอิงการโอน"
+            value={externalReference}
+            onChange={(event) => setExternalReference(event.target.value)}
+            maxLength={120}
+            autoComplete="off"
+          />
+        </div>
+        {manualPayMutation.isError ? (
+          <p className="text-sm text-danger" role="alert">
+            {getErrorMessage(manualPayMutation.error, 'ยืนยันการชำระเงินไม่สำเร็จ')}
+          </p>
+        ) : null}
+      </div>
+      <DialogFooter>
+        <Button type="button" variant="outline" onClick={onClose}>
+          ยกเลิก
+        </Button>
+        <Button
+          type="button"
+          disabled={!canSubmit}
+          aria-busy={manualPayMutation.isPending}
+          onClick={() => void handleConfirm()}
+        >
+          {manualPayMutation.isPending ? 'กำลังบันทึก...' : 'ยืนยันชำระเงินแล้ว'}
+        </Button>
+      </DialogFooter>
+    </>
+  );
+}
+
+export function AdminOrderManualPayDialog({
+  open,
+  onOpenChange,
+  order,
+}: AdminOrderManualPayDialogProps) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        {open ? (
+          <AdminOrderManualPayForm
             key={order.id}
             order={order}
             onClose={() => onOpenChange(false)}

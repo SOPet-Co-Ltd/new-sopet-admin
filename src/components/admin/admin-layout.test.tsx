@@ -211,13 +211,13 @@ describe('buildAdminNavSections', () => {
     expect(reviewsItem).toEqual(expect.objectContaining({ label: 'รีวิวนำเข้า', badge: 2 }));
   });
 
-  it('adds a badge to Payout Manual when pending manual payouts exist', () => {
+  it('adds a badge to จ่ายเงินร้านค้า when pending manual payouts exist', () => {
     const sections = buildAdminNavSections({ pendingManualPayoutCount: 3 });
     const item = sections
       .flatMap((section) => section.items)
       .find((navItem) => navItem.href === '/admin/manual-payouts');
 
-    expect(item).toEqual(expect.objectContaining({ label: 'Payout Manual', badge: 3 }));
+    expect(item).toEqual(expect.objectContaining({ label: 'จ่ายเงินร้านค้า', badge: 3 }));
   });
 });
 

@@ -154,16 +154,21 @@ export function DashboardShell({
           {!isCollapsed && header ? <div className="min-w-0">{header}</div> : null}
         </div>
 
-        <nav className={cn('flex-1 overflow-y-auto', isCollapsed ? 'p-2' : 'p-4')}>
+        <nav className={cn('flex-1 overflow-y-auto', isCollapsed ? 'p-2' : 'px-3 py-3')}>
           {navSections.map((section, sectionIndex) => (
             <div
               key={section.title ?? `section-${sectionIndex}`}
-              className={cn(sectionIndex > 0 && (isCollapsed ? 'mt-2' : 'mt-3'))}
+              className={cn(
+                sectionIndex > 0 &&
+                  (isCollapsed ? 'mt-2 border-t border-border/70 pt-2' : 'mt-4 pt-1'),
+              )}
             >
               {section.title && !isCollapsed ? (
-                <p className="px-3 pb-1 pt-1 text-sm font-medium text-muted">{section.title}</p>
+                <p className="px-3 pb-1.5 text-[11px] font-semibold tracking-wide text-muted">
+                  {section.title}
+                </p>
               ) : null}
-              <div className="space-y-1">
+              <div className="space-y-0.5">
                 {section.items.map((item) => {
                   const active = item.onClick
                     ? false
@@ -175,20 +180,20 @@ export function DashboardShell({
                     ? null
                     : createDashboardNavPrefetchHandlers(queryClient, item.href);
                   const className = cn(
-                    'flex items-center rounded-lg text-sm font-medium transition-all',
-                    isCollapsed ? 'justify-center px-2 py-2.5' : 'gap-2.5 px-3 py-2.5',
+                    'flex items-center rounded-lg text-[13px] font-medium transition-colors',
+                    isCollapsed ? 'justify-center px-2 py-2' : 'gap-2.5 px-3 py-2',
                     item.disabled
                       ? 'cursor-not-allowed text-muted/60'
                       : active
-                        ? 'bg-brand-tint font-semibold text-brand'
-                        : 'text-muted hover:bg-surface hover:text-ink',
+                        ? 'bg-primary-tint font-semibold text-primary-deep'
+                        : 'text-muted-foreground hover:bg-surface hover:text-ink',
                   );
                   const itemKey = item.onClick ? `action:${item.label}` : item.href;
                   const badge =
                     item.badge && item.badge > 0 ? (
                       <span
                         className={cn(
-                          'inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 py-0.5 text-xs font-semibold text-primary-foreground',
+                          'inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 py-0.5 text-[11px] font-semibold tabular-nums leading-none text-primary-foreground',
                           isCollapsed && 'absolute -right-1 -top-1 min-w-4 px-1 py-0 text-[10px]',
                         )}
                       >
@@ -365,7 +370,7 @@ export function DashboardShell({
               'min-w-0',
               studioLayout
                 ? 'flex min-h-0 flex-1 flex-col lg:overflow-hidden'
-                : 'mx-auto max-w-6xl px-4 py-6 sm:px-6 md:px-8 md:py-10',
+                : 'mx-auto max-w-7xl px-4 py-6 sm:px-6 md:px-8 md:py-7',
             )}
           >
             {children}

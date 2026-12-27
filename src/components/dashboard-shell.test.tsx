@@ -156,7 +156,7 @@ describe('DashboardShell email studio layout', () => {
 
     const main = screen.getByRole('main');
     expect(main).not.toHaveAttribute('data-email-studio', 'true');
-    expect(main.querySelector('.max-w-6xl')).toBeInTheDocument();
+    expect(main.querySelector('.max-w-7xl')).toBeInTheDocument();
   });
 
   it('uses full-height studio on template editor routes', () => {
