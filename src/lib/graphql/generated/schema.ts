@@ -217,6 +217,12 @@ export type AdminManualPayoutType = {
   storeName: Scalars['String']['output'];
 };
 
+export type AdminMarkOrderPaidManualInput = {
+  externalReference?: InputMaybe<Scalars['String']['input']>;
+  note: Scalars['String']['input'];
+  orderId: Scalars['String']['input'];
+};
+
 export type AdminOrder = {
   __typename?: 'AdminOrder';
   beamChargeId?: Maybe<Scalars['String']['output']>;
@@ -1233,6 +1239,7 @@ export type Mutation = {
   adminCreateStoreShippingOption: StoreShippingOptionType;
   adminDeleteStoreShippingOption: Scalars['Boolean']['output'];
   adminLogin: VendorAuthPayload;
+  adminMarkOrderPaidManual: OrderType;
   adminResendVendorEmailVerification: MessagePayload;
   adminTriggerVendorPasswordReset: MessagePayload;
   adminUpdateStoreShippingOption: StoreShippingOptionType;
@@ -1481,6 +1488,10 @@ export type MutationAdminDeleteStoreShippingOptionArgs = {
 
 export type MutationAdminLoginArgs = {
   input: VendorLoginInput;
+};
+
+export type MutationAdminMarkOrderPaidManualArgs = {
+  input: AdminMarkOrderPaidManualInput;
 };
 
 export type MutationAdminResendVendorEmailVerificationArgs = {
@@ -3314,6 +3325,7 @@ export type QueryOrderAuditLogArgs = {
 
 export type QueryOrderTrackingArgs = {
   orderNumber: Scalars['String']['input'];
+  phoneLast4: Scalars['String']['input'];
 };
 
 export type QueryOrdersArgs = {

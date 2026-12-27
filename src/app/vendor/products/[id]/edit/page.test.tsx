@@ -135,7 +135,7 @@ describe('EditProductPage', () => {
     renderWithQueryClient(<EditProductPage />);
 
     expect(screen.getByRole('heading', { name: 'อาหารสุนัขออร์แกนิก' })).toBeInTheDocument();
-    expect(screen.getByText('แก้ไขข้อมูลสินค้าและรูปภาพ')).toBeInTheDocument();
+    expect(screen.getByText('แก้ไขข้อมูลสินค้า รูปภาพ และราคา')).toBeInTheDocument();
     expect(screen.queryByText(/จัดการตัวเลือกได้ที่หน้ารายการตัวเลือก/)).not.toBeInTheDocument();
 
     expect(screen.getByRole('heading', { name: 'ข้อมูลพื้นฐาน' })).toBeInTheDocument();
@@ -143,9 +143,11 @@ describe('EditProductPage', () => {
     expect(screen.getByRole('heading', { name: 'ราคาขีดฆ่า' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'การจัดหมวดหมู่' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'ราคา' })).not.toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'รายละเอียดเพิ่มเติม' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'รายละเอียดเพิ่มเติม (ไม่บังคับ)' }),
+    ).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'การเผยแพร่' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'โซนอันตราย' })).toBeInTheDocument();
+    expect(screen.getByText('โซนอันตราย')).toBeInTheDocument();
   });
 
   it('shows a single, obvious publish control with the checklist alongside it', () => {
@@ -257,7 +259,9 @@ describe('EditProductPage', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('บันทึกอัตโนมัติเมื่อมีการเปลี่ยนแปลง')).toBeInTheDocument();
     expect(screen.getByLabelText('ประเภทการแสดงสินค้า')).toBeInTheDocument();
-    expect(screen.getByText('ประเภทการแสดง คำเตือน และวันหมดอายุ (ถ้ามี)')).toBeInTheDocument();
+    expect(
+      screen.getByText('ประเภทการแสดง คำเตือน และวันหมดอายุ — คลิกเพื่อเปิดแก้ไข'),
+    ).toBeInTheDocument();
     expect(screen.getByText(/ราคาเดิมถาวรระดับสินค้า \(ไม่แยก SKU\)/)).toBeInTheDocument();
   });
 

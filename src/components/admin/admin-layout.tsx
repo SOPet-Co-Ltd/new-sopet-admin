@@ -1,25 +1,28 @@
 'use client';
 
 import {
+  HiAdjustmentsHorizontal,
   HiArrowPath,
+  HiArrowsRightLeft,
   HiBanknotes,
   HiBell,
+  HiBookOpen,
   HiBuildingStorefront,
+  HiChartBar,
   HiChartBarSquare,
+  HiChatBubbleLeftRight,
   HiClipboardDocumentList,
   HiCog6Tooth,
-  HiChatBubbleLeftRight,
   HiEnvelope,
+  HiHashtag,
   HiInboxArrowDown,
-  HiMagnifyingGlass,
+  HiNewspaper,
   HiRectangleGroup,
   HiShieldCheck,
   HiShoppingBag,
   HiTag,
   HiTicket,
   HiTruck,
-  HiBookOpen,
-  HiNewspaper,
   HiUserCircle,
   HiUserGroup,
   HiUsers,
@@ -71,7 +74,7 @@ export function buildAdminNavSections({
       ],
     },
     {
-      title: 'คำขอ',
+      title: 'คำขอและการเงิน',
       items: [
         {
           href: '/admin/requests',
@@ -88,22 +91,21 @@ export function buildAdminNavSections({
         },
         {
           href: '/admin/bank-transfers',
-          label: 'โอนเงินเข้าบัญชี',
+          label: 'ตรวจโอนเงิน',
           icon: HiBanknotes,
           badge: pendingBankTransferCount,
         },
         {
           href: '/admin/manual-payouts',
-          label: 'Payout Manual',
+          label: 'จ่ายเงินร้านค้า',
           icon: HiTicket,
           badge: pendingManualPayoutCount,
         },
       ],
     },
     {
-      title: 'การตลาด',
+      title: 'แคตตาล็อกและค้นหา',
       items: [
-        { href: '/admin/promotions', label: 'โปรโมชัน', icon: HiTicket },
         {
           href: '/admin/taxonomy',
           label: 'หมวดหมู่และแท็ก',
@@ -111,38 +113,39 @@ export function buildAdminNavSections({
           badge: pendingTaxonomyCount,
         },
         { href: '/admin/shipping', label: 'การจัดส่ง', icon: HiTruck },
+        { href: '/admin/search/synonyms', label: 'ขยายคำค้น', icon: HiArrowsRightLeft },
+        { href: '/admin/search/keywords', label: 'ติดคำบนสินค้า', icon: HiHashtag },
+        { href: '/admin/search/tuning', label: 'ปรับการจัดอันดับ', icon: HiAdjustmentsHorizontal },
+        { href: '/admin/search/analytics', label: 'วิเคราะห์การค้นหา', icon: HiChartBar },
+      ],
+    },
+    {
+      title: 'การตลาดและเนื้อหา',
+      items: [
+        { href: '/admin/promotions', label: 'โปรโมชัน', icon: HiTicket },
         { href: '/admin/marketing/emails', label: 'อีเมลการตลาด', icon: HiEnvelope },
         { href: '/admin/blog', label: 'บทความ', icon: HiNewspaper },
       ],
     },
     {
-      title: 'การค้นหา',
-      items: [
-        { href: '/admin/search/synonyms', label: 'ขยายคำค้น', icon: HiMagnifyingGlass },
-        { href: '/admin/search/keywords', label: 'ติดคำบนสินค้า', icon: HiMagnifyingGlass },
-        { href: '/admin/search/tuning', label: 'ปรับการจัดอันดับ', icon: HiMagnifyingGlass },
-        { href: '/admin/search/analytics', label: 'วิเคราะห์การค้นหา', icon: HiMagnifyingGlass },
-      ],
-    },
-    {
-      title: 'ระบบ',
+      title: 'ระบบและตั้งค่า',
       items: [
         { href: '/admin/email/templates', label: 'เทมเพลตอีเมล', icon: HiEnvelope },
         { href: '/admin/email/containers', label: 'คอนเทนเนอร์อีเมล', icon: HiRectangleGroup },
+        { href: '/admin/audit-logs', label: 'บันทึกการใช้งาน', icon: HiClipboardDocumentList },
+        { href: '/admin/team', label: 'ทีมผู้ดูแล', icon: HiShieldCheck },
+        { href: '/admin/settings', label: 'ตั้งค่าแพลตฟอร์ม', icon: HiCog6Tooth },
       ],
     },
     {
-      title: 'บัญชี',
+      title: 'บัญชีและช่วยเหลือ',
       items: [
-        { href: '/admin/audit-logs', label: 'บันทึกการใช้งาน', icon: HiClipboardDocumentList },
         {
           href: '/admin/notifications',
           label: 'การแจ้งเตือน',
           icon: HiBell,
           badge: unreadNotificationCount,
         },
-        { href: '/admin/settings', label: 'ตั้งค่าแพลตฟอร์ม', icon: HiCog6Tooth },
-        { href: '/admin/team', label: 'ทีมผู้ดูแล', icon: HiShieldCheck },
         { href: '/admin/profile', label: 'โปรไฟล์', icon: HiUserCircle },
         { href: '/guide/admin', label: 'คู่มือการใช้งาน', icon: HiBookOpen },
       ],

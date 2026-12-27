@@ -13,6 +13,8 @@ export const ERROR_MESSAGES = {
   BANK_TRANSFER_FIELD_TOO_LONG: 'ข้อมูลการโอนเงินยาวเกินไป',
   BANK_TRANSFER_NOT_CONFIGURED: 'ยังไม่ได้ตั้งค่าการโอนเงินเข้าบัญชี',
   BANNER_NOT_FOUND: 'ไม่พบบันเนอร์',
+  BEAM_PAYMENT_NOT_MANUAL:
+    'การชำระเงินผ่าน Beam จะอัปเดตอัตโนมัติจากระบบชำระเงิน ไม่สามารถเปลี่ยนเป็นชำระแล้วโดยตรง',
   BRAND_NOT_APPROVED: 'แบรนด์ยังไม่ได้รับการอนุมัติ',
   BRAND_NOT_FOUND: 'ไม่พบแบรนด์',
   CANNOT_CHANGE_OWNER: 'ไม่สามารถเปลี่ยนบทบาทเจ้าของร้านได้',
@@ -90,6 +92,7 @@ export const ERROR_MESSAGES = {
   INVALID_IMAGE_URL: 'URL รูปภาพไม่ถูกต้อง',
   INVALID_LOGGED_IN_ONLY_CONDITIONS: 'เงื่อนไขสำหรับสมาชิกที่เข้าสู่ระบบไม่ถูกต้อง',
   INVALID_NEW_CUSTOMER_CONDITIONS: 'เงื่อนไขลูกค้าใหม่ไม่ถูกต้อง',
+  INVALID_NOTE: 'กรุณาระบุเหตุผลหรือหมายเหตุ',
   INVALID_ORDER_STATUS: 'สถานะคำสั่งซื้อไม่ถูกต้อง',
   INVALID_OTP: 'รหัส OTP ไม่ถูกต้องหรือหมดอายุ',
   INVALID_PASSWORD: 'รหัสผ่านไม่ถูกต้อง',
@@ -158,6 +161,7 @@ export const ERROR_MESSAGES = {
   PAYMENT_METHOD_NOT_FOUND: 'ไม่พบวิธีชำระเงิน',
   PAYMENT_NOT_CONFIRMABLE: 'ไม่สามารถยืนยันการชำระเงินได้',
   PAYMENT_NOT_FOUND: 'ไม่พบการชำระเงิน',
+  PAYMENT_NOT_SUCCESSFUL: 'ไม่สามารถเปลี่ยนสถานะได้ เนื่องจากคำสั่งซื้อนี้ยังไม่ได้ชำระเงินสำเร็จ',
   PAYMENT_SUBSCRIPTION_TARGET_REQUIRED: 'ต้องระบุเป้าหมายการติดตามสถานะการชำระเงิน',
   PAYOUT_ALREADY_PENDING: 'มีคำขอโอนเงินที่รออยู่แล้ว',
   PAYOUT_BELOW_MINIMUM: 'จำนวนเงินโอนต่ำกว่าขั้นต่ำ',
@@ -1068,6 +1072,11 @@ const ERROR_CATALOG_BASE: Array<{ code: ErrorMessageCode; message: string; group
     group: 'คำสั่งซื้อ / การชำระเงิน / โอนเงิน',
   },
   {
+    code: 'INVALID_NOTE',
+    message: ERROR_MESSAGES.INVALID_NOTE,
+    group: 'คำสั่งซื้อ / การชำระเงิน / โอนเงิน',
+  },
+  {
     code: 'INVALID_ORDER_STATUS',
     message: ERROR_MESSAGES.INVALID_ORDER_STATUS,
     group: 'คำสั่งซื้อ / การชำระเงิน / โอนเงิน',
@@ -1130,6 +1139,16 @@ const ERROR_CATALOG_BASE: Array<{ code: ErrorMessageCode; message: string; group
   {
     code: 'PAYMENT_NOT_CONFIRMABLE',
     message: ERROR_MESSAGES.PAYMENT_NOT_CONFIRMABLE,
+    group: 'คำสั่งซื้อ / การชำระเงิน / โอนเงิน',
+  },
+  {
+    code: 'PAYMENT_NOT_SUCCESSFUL',
+    message: ERROR_MESSAGES.PAYMENT_NOT_SUCCESSFUL,
+    group: 'คำสั่งซื้อ / การชำระเงิน / โอนเงิน',
+  },
+  {
+    code: 'BEAM_PAYMENT_NOT_MANUAL',
+    message: ERROR_MESSAGES.BEAM_PAYMENT_NOT_MANUAL,
     group: 'คำสั่งซื้อ / การชำระเงิน / โอนเงิน',
   },
   {

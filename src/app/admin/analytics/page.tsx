@@ -73,7 +73,7 @@ export default function AdminAnalyticsPage() {
   } = usePlatformTopStores(10);
 
   return (
-    <div className="min-w-0 space-y-10">
+    <div className="min-w-0 space-y-7">
       <PageHeader
         title="ภาพรวมแพลตฟอร์ม"
         description="ตัวเลขยอดขาย คำสั่งซื้อ และประสิทธิภาพร้านค้า — อัปเดตทุก 30 วินาที"
@@ -88,20 +88,20 @@ export default function AdminAnalyticsPage() {
         </p>
       ) : null}
 
-      <section aria-labelledby="commerce-metrics-heading" className="min-w-0">
-        <div className="mb-4">
-          <h2 id="commerce-metrics-heading" className="text-lg font-medium text-ink">
-            ยอดขายและลูกค้า
+      <section aria-labelledby="commerce-metrics-heading" className="min-w-0 space-y-4">
+        <div>
+          <h2 id="commerce-metrics-heading" className="text-base font-semibold text-ink">
+            ตัวชี้วัดหลัก
           </h2>
-          <p className="mt-0.5 text-sm text-pretty text-muted-foreground">
+          <p className="mt-0.5 text-xs text-pretty text-muted-foreground">
             ข้อมูลสะสมทั้งแพลตฟอร์ม · ไม่รวมคำสั่งซื้อที่ยกเลิกหรือคืนเงิน
           </p>
         </div>
 
         {summaryLoading ? (
-          <PlatformStatGridSkeleton count={4} />
+          <PlatformStatGridSkeleton count={6} />
         ) : summary ? (
-          <div className="grid min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <PlatformStatCard label="รายได้รวม" value={formatCurrency(summary.totalRevenue)} />
             <PlatformStatCard
               label="คำสั่งซื้อทั้งหมด"
@@ -115,24 +115,6 @@ export default function AdminAnalyticsPage() {
               label="ลูกค้าทั้งหมด"
               value={summary.totalCustomers.toLocaleString('th-TH')}
             />
-          </div>
-        ) : null}
-      </section>
-
-      <section aria-labelledby="store-metrics-heading" className="min-w-0">
-        <div className="mb-4">
-          <h2 id="store-metrics-heading" className="text-lg font-medium text-ink">
-            ร้านค้าในแพลตฟอร์ม
-          </h2>
-          <p className="mt-0.5 text-sm text-pretty text-muted-foreground">
-            สถานะร้านค้าที่ลงทะเบียน — คลิกเพื่อดูรายละเอียดหรือจัดการคำขอ
-          </p>
-        </div>
-
-        {summaryLoading ? (
-          <PlatformStatGridSkeleton count={2} />
-        ) : summary ? (
-          <div className="grid min-w-0 gap-4 sm:grid-cols-2">
             <PlatformStatCard
               label="ร้านค้าที่อนุมัติแล้ว"
               value={summary.totalStores.toLocaleString('th-TH')}

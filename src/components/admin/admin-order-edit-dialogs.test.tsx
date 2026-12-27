@@ -3,6 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  AdminOrderManualPayDialog,
   AdminOrderShippingEditDialog,
   AdminOrderStatusEditDialog,
 } from './admin-order-edit-dialogs';
@@ -13,6 +14,7 @@ Element.prototype.scrollIntoView = vi.fn();
 
 const mutateStatus = vi.fn();
 const mutateShipping = vi.fn();
+const mutateManualPay = vi.fn();
 
 vi.mock('@/hooks/useShipping', () => ({
   useShippingProviders: () => ({
@@ -30,6 +32,13 @@ vi.mock('@/hooks/useAdminOrders', () => ({
   }),
   useUpdateAdminOrderShippingAddress: () => ({
     mutateAsync: mutateShipping,
+    isPending: false,
+    isError: false,
+    error: null,
+    reset: vi.fn(),
+  }),
+  useMarkAdminOrderPaidManual: () => ({
+    mutateAsync: mutateManualPay,
     isPending: false,
     isError: false,
     error: null,
@@ -71,6 +80,7 @@ describe('AdminOrder edit dialogs', () => {
     vi.clearAllMocks();
     mutateStatus.mockResolvedValue({});
     mutateShipping.mockResolvedValue({});
+    mutateManualPay.mockResolvedValue({});
   });
 
   it('saves a new order status from the status dialog', async () => {
@@ -268,6 +278,36 @@ describe('AdminOrder edit dialogs', () => {
           phone: '0812345678',
         }),
       );
+    });
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it('requires a note and submits manual payment confirmation', async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    wrap(
+      <AdminOrderManualPayDialog
+        open
+        onOpenChange={onOpenChange}
+        order={{ ...order, status: 'pending_payment', paymentMethod: 'promptpay' }}
+      />,
+    );
+
+    const submitButton = screen.getByRole('button', { name: 'ยืนยันชำระเงินแล้ว' });
+    expect(submitButton).toBeDisabled();
+
+    await user.type(screen.getByLabelText(/เหตุผล \/ หมายเหตุ/), 'ลูกค้าโอนนอกระบบ ตรวจสลิปแล้ว');
+    await user.type(screen.getByLabelText(/เลขอ้างอิง/), 'SLIP-123');
+    expect(submitButton).toBeEnabled();
+
+    await user.click(submitButton);
+
+    await waitFor(() => {
+      expect(mutateManualPay).toHaveBeenCalledWith({
+        orderId: 'order-1',
+        note: 'ลูกค้าโอนนอกระบบ ตรวจสลิปแล้ว',
+        externalReference: 'SLIP-123',
+      });
     });
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
