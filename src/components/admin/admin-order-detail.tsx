@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import {
+  AdminOrderManualPayDialog,
   AdminOrderShippingEditDialog,
   AdminOrderStatusEditDialog,
 } from '@/components/admin/admin-order-edit-dialogs';
@@ -105,12 +106,14 @@ function MoneyRow({
 export function AdminOrderDetail({ record }: AdminOrderDetailProps) {
   const { order, stores, customer, beamChargeId, beamTransactionUrl } = record;
   const [statusDialogOpen, setStatusDialogOpen] = useState(false);
+  const [manualPayDialogOpen, setManualPayDialogOpen] = useState(false);
   const [shippingDialogOpen, setShippingDialogOpen] = useState(false);
   const adminDebug = useSyncExternalStore(
     subscribeAdminDebug,
     readAdminDebugEnabled,
     getAdminDebugServerSnapshot,
   );
+  const canManualMarkPaid = adminDebug && order.status === 'pending_payment';
   const storeNameById = new Map(stores.map((store) => [store.id, store.name || store.id]));
   const storeIds = [...new Set(order.items.map((item) => item.storeId))];
   const customerName = customer?.fullName || getOrderCustomerName(order);
@@ -128,6 +131,13 @@ export function AdminOrderDetail({ record }: AdminOrderDetailProps) {
           orderId={order.id}
           currentStatus={order.status}
           paymentMethod={order.paymentMethod}
+        />
+      ) : null}
+      {canManualMarkPaid ? (
+        <AdminOrderManualPayDialog
+          open={manualPayDialogOpen}
+          onOpenChange={setManualPayDialogOpen}
+          order={order}
         />
       ) : null}
       <AdminOrderShippingEditDialog
@@ -148,6 +158,16 @@ export function AdminOrderDetail({ record }: AdminOrderDetailProps) {
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <Badge status={order.status}>{labelOrderStatus(order.status)}</Badge>
+                {canManualMarkPaid ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setManualPayDialogOpen(true)}
+                  >
+                    ยืนยันการชำระเงิน (Manual)
+                  </Button>
+                ) : null}
                 {adminDebug ? (
                   <Button
                     type="button"

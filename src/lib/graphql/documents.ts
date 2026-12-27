@@ -381,6 +381,16 @@ export const UPDATE_ORDER_STATUS = gql`
   }
 `;
 
+export const ADMIN_MARK_ORDER_PAID_MANUAL = gql`
+  mutation AdminMarkOrderPaidManual($input: AdminMarkOrderPaidManualInput!) {
+    adminMarkOrderPaidManual(input: $input) {
+      id
+      orderNumber
+      status
+    }
+  }
+`;
+
 export const UPDATE_ORDER_SHIPPING_ADDRESS_AS_ADMIN = gql`
   mutation UpdateOrderShippingAddressAsAdmin($input: UpdateOrderShippingAddressAsAdminInput!) {
     updateOrderShippingAddressAsAdmin(input: $input) {

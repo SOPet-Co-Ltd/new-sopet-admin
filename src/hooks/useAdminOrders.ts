@@ -5,11 +5,16 @@ import {
   ADMIN_ORDERS_PAGE_SIZE,
   getAdminOrder,
   getAdminOrders,
+  markAdminOrderPaidManual,
   updateAdminOrderShippingAddress,
   updateAdminOrderStatus,
 } from '@/lib/api/admin-orders';
 import { queryKeys } from '@/lib/react-query/keys';
-import type { UpdateOrderShippingAddressAsAdminInput, UpdateOrderStatusInput } from '@/types';
+import type {
+  AdminMarkOrderPaidManualInput,
+  UpdateOrderShippingAddressAsAdminInput,
+  UpdateOrderStatusInput,
+} from '@/types';
 
 export function useAdminOrders(params: { page?: number; search?: string; status?: string }) {
   const page = params.page ?? 1;
@@ -45,6 +50,16 @@ export function useUpdateAdminOrderStatus() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: UpdateOrderStatusInput) => updateAdminOrderStatus(input),
+    onSuccess: (_data, variables) => {
+      invalidateAdminOrder(queryClient, variables.orderId);
+    },
+  });
+}
+
+export function useMarkAdminOrderPaidManual() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: AdminMarkOrderPaidManualInput) => markAdminOrderPaidManual(input),
     onSuccess: (_data, variables) => {
       invalidateAdminOrder(queryClient, variables.orderId);
     },
