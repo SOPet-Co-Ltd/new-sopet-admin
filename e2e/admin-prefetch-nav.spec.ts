@@ -32,7 +32,7 @@ test.describe('admin nav prefetch', () => {
     await page.goto('/admin/analytics');
     await page.waitForLoadState('networkidle');
 
-    const storesLink = page.getByRole('link', { name: 'ร้านค้า' });
+    const storesLink = page.getByRole('link', { name: 'ร้านค้า', exact: true });
     const classNameBefore = await storesLink.evaluate((node) => node.className);
 
     await storesLink.hover();
