@@ -55,7 +55,7 @@ function AcceptVendorInviteForm() {
   }, [form, token]);
 
   if (!hasHydrated || isRedirecting) {
-    return <p className="text-muted">กำลังเปลี่ยนหน้า...</p>;
+    return <p className="text-muted-foreground">กำลังเปลี่ยนหน้า...</p>;
   }
 
   async function onSubmit(values: FormValues) {
@@ -80,7 +80,9 @@ function AcceptVendorInviteForm() {
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           <div>
             <h1 className="font-display text-xl font-semibold text-ink">คำเชิญเข้าร่วมแพลตฟอร์ม</h1>
-            <p className="mt-1 text-sm text-muted">ตั้งรหัสผ่านและชื่อเพื่อสร้างบัญชีผู้ขาย</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              ตั้งรหัสผ่านและชื่อเพื่อสร้างบัญชีผู้ขาย
+            </p>
           </div>
 
           <div>
@@ -151,7 +153,7 @@ function AcceptVendorInviteForm() {
 export default function AcceptVendorInvitePage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-cream px-4 py-12">
-      <Suspense fallback={<p className="text-muted">กำลังโหลด...</p>}>
+      <Suspense fallback={<p className="text-muted-foreground">กำลังโหลด...</p>}>
         <AcceptVendorInviteForm />
       </Suspense>
     </div>

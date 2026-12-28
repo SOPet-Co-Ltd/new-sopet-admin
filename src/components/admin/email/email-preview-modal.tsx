@@ -137,7 +137,7 @@ export function EmailPreviewModal({
           </div>
         </DialogHeader>
 
-        <div className="min-h-0 flex-1 space-y-3 overflow-auto bg-[#F4F1F8] px-4 py-4 sm:px-6 sm:py-5">
+        <div className="min-h-0 flex-1 space-y-3 overflow-auto bg-primary-tint px-4 py-4 sm:px-6 sm:py-5">
           {subject ? (
             <div className="rounded-lg border border-border bg-white px-4 py-2.5 text-sm">
               <span className="text-muted-foreground">หัวข้อ: </span>

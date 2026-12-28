@@ -16,7 +16,7 @@ export function NotFoundFallback({
     <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 px-6 text-center">
       <div>
         <h2 className="font-display text-2xl text-ink">{title}</h2>
-        <p className="mt-2 max-w-md text-muted">{message}</p>
+        <p className="mt-2 max-w-md text-muted-foreground">{message}</p>
       </div>
       <Button asChild>
         <Link href="/">กลับหน้าหลัก</Link>

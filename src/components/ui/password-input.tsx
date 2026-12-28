@@ -20,7 +20,7 @@ export const PasswordInput = React.forwardRef<HTMLInputElement, InputProps>(
         />
         <button
           type="button"
-          className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-1 text-muted hover:text-ink"
+          className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-ink"
           onClick={() => setVisible((current) => !current)}
           aria-label={visible ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'}
           aria-pressed={visible}

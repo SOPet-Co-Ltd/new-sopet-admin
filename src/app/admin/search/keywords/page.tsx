@@ -196,7 +196,7 @@ export default function AdminSearchKeywordsPage() {
         คำที่ลูกค้าพิมพ์เป็นคนละคำกับชื่อสินค้าทั้งร้าน →{' '}
         <Link
           href="/admin/search/synonyms"
-          className="font-medium text-secondary transition-colors hover:text-secondary-hover focus-visible:outline-none focus-visible:underline"
+          className="rounded-sm font-medium text-secondary transition-colors hover:text-secondary-hover focus-visible:outline-none focus-visible:underline focus-visible:ring-2 focus-visible:ring-brand/40"
         >
           ขยายคำค้น
         </Link>

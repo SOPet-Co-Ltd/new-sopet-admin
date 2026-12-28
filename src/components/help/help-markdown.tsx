@@ -153,7 +153,7 @@ const helpMarkdownComponents: Components = {
     return (
       <figure className="my-6 overflow-hidden rounded-xl border border-border bg-surface ring-1 ring-black/5">
         <div className="flex items-center gap-2 border-b border-border bg-card px-3 py-2">
-          <span className="rounded-md bg-brand/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-brand">
+          <span className="rounded-md bg-brand/10 px-2 py-0.5 text-[10px] font-semibold text-brand">
             ภาพหน้าจอ
           </span>
         </div>

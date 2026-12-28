@@ -23,7 +23,7 @@ export default function HomePage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center">
-      <p className="text-muted">กำลังเปลี่ยนหน้า...</p>
+      <p className="text-muted-foreground">กำลังเปลี่ยนหน้า...</p>
     </div>
   );
 }

@@ -43,7 +43,7 @@ export default function RegisterPage() {
   if (!hasHydrated || isRedirecting) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-cream">
-        <p className="text-muted">กำลังเปลี่ยนหน้า...</p>
+        <p className="text-muted-foreground">กำลังเปลี่ยนหน้า...</p>
       </div>
     );
   }
@@ -67,7 +67,7 @@ export default function RegisterPage() {
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
             <div>
               <h1 className="font-display text-xl font-semibold text-ink">ลงทะเบียนผู้ขาย</h1>
-              <p className="mt-1 text-sm text-muted">
+              <p className="mt-1 text-sm text-muted-foreground">
                 สร้างบัญชีเพื่อขอเปิดร้านค้าบน SOPet — เราจะส่งอีเมลยืนยันไปที่อีเมลของคุณ
               </p>
             </div>
@@ -170,7 +170,7 @@ export default function RegisterPage() {
               {register.isPending ? 'กำลังลงทะเบียน...' : 'ลงทะเบียน'}
             </Button>
 
-            <p className="text-center text-sm text-muted">
+            <p className="text-center text-sm text-muted-foreground">
               มีบัญชีแล้ว?{' '}
               <Link href="/login" className="text-brand hover:underline">
                 เข้าสู่ระบบ

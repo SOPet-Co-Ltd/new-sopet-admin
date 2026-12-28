@@ -126,7 +126,7 @@ export function BlogPostForm({
         back={
           <Link
             href="/admin/blog"
-            className="inline-flex items-center gap-1 text-sm text-muted transition-colors hover:text-brand focus-visible:rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+            className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-brand focus-visible:rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
           >
             <HiArrowLeft className="size-3.5" aria-hidden="true" />
             กลับไปรายการบทความ
@@ -243,7 +243,7 @@ export function BlogPostForm({
                     <p
                       id="blog-excerpt-count"
                       className={cn(
-                        'shrink-0 text-xs text-muted',
+                        'shrink-0 text-xs text-muted-foreground',
                         excerptLength > EXCERPT_MAX && 'text-danger',
                       )}
                       aria-live="polite"
@@ -355,7 +355,10 @@ export function BlogPostForm({
                       {errors.slug.message}
                     </p>
                   ) : (
-                    <p id="blog-slug-hint" className="mt-1 text-xs text-muted text-pretty">
+                    <p
+                      id="blog-slug-hint"
+                      className="mt-1 text-xs text-muted-foreground text-pretty"
+                    >
                       {slugValue
                         ? `เส้นทางบนหน้าร้าน: /blog/${slugValue}`
                         : 'ปล่อยว่างเพื่อสร้าง slug อัตโนมัติจากหัวข้อ'}
@@ -399,7 +402,7 @@ export function BlogPostForm({
                   <h2 className="text-balance font-display font-medium text-danger">โซนอันตราย</h2>
                 </CardHeader>
                 <CardBody className="space-y-3">
-                  <p className="text-sm text-muted text-pretty">
+                  <p className="text-sm text-muted-foreground text-pretty">
                     การลบบทความไม่สามารถย้อนกลับได้ บทความจะหายจากหน้าร้านทันทีหากเคยเผยแพร่
                   </p>
                   <ConfirmDeleteButton

@@ -112,7 +112,7 @@ export function MonthPicker({
         className="h-10 min-w-[11rem] justify-between bg-white px-3 text-sm font-normal shadow-sm hover:bg-white focus-visible:border-brand focus-visible:ring-brand/20"
       >
         <span className="min-w-0 truncate">{displayLabel}</span>
-        <HiCalendar className="size-4 shrink-0 text-muted" aria-hidden="true" />
+        <HiCalendar className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       </Button>
 
       {open ? (
@@ -144,7 +144,7 @@ export function MonthPicker({
               </select>
               <HiChevronDown
                 aria-hidden
-                className="pointer-events-none absolute top-1/2 right-2.5 size-3.5 -translate-y-1/2 text-muted"
+                className="pointer-events-none absolute top-1/2 right-2.5 size-3.5 -translate-y-1/2 text-muted-foreground"
               />
             </div>
           </div>
@@ -167,7 +167,7 @@ export function MonthPicker({
                     isSelected
                       ? 'bg-brand text-white hover:bg-brand'
                       : 'text-ink hover:bg-brand-tint',
-                    isDisabled && 'cursor-not-allowed text-muted hover:bg-transparent',
+                    isDisabled && 'cursor-not-allowed text-muted-foreground hover:bg-transparent',
                   )}
                   onClick={() => {
                     onChange(clampYearMonth({ year: viewYear, month }, resolvedMin, resolvedMax));

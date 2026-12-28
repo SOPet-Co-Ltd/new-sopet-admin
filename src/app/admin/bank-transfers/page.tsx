@@ -53,7 +53,7 @@ export default function AdminBankTransfersPage() {
           <h2 className="font-display font-medium text-ink">
             รอตรวจสอบ
             {!isLoading && pagination ? (
-              <span className="ml-1.5 text-base font-normal text-muted tabular-nums">
+              <span className="ml-1.5 text-base font-normal text-muted-foreground tabular-nums">
                 ({pagination.total.toLocaleString('th-TH')})
               </span>
             ) : null}
@@ -61,11 +61,11 @@ export default function AdminBankTransfersPage() {
         </CardHeader>
         <CardBody className="space-y-4">
           {isLoading ? (
-            <p className="text-sm text-muted">กำลังโหลด...</p>
+            <p className="text-sm text-muted-foreground">กำลังโหลด...</p>
           ) : isError ? (
             <p className="text-sm text-destructive">โหลดรายการไม่สำเร็จ</p>
           ) : items.length === 0 ? (
-            <p className="text-sm text-muted">ไม่มีคำสั่งซื้อรอโอนเงิน</p>
+            <p className="text-sm text-muted-foreground">ไม่มีคำสั่งซื้อรอโอนเงิน</p>
           ) : (
             <ul className="divide-y divide-border">
               {items.map((order) => {
@@ -82,13 +82,13 @@ export default function AdminBankTransfersPage() {
                   >
                     <div className="min-w-0 space-y-1 text-sm">
                       <p className="font-medium text-ink">{order.orderNumber}</p>
-                      <p className="text-muted">
+                      <p className="text-muted-foreground">
                         {customerLabel} · {formatDate(order.createdAt)}
                       </p>
                       <p className="font-medium tabular-nums text-ink">
                         {formatMoney(order.total)}
                       </p>
-                      {itemSummary ? <p className="text-muted">{itemSummary}</p> : null}
+                      {itemSummary ? <p className="text-muted-foreground">{itemSummary}</p> : null}
                     </div>
                     <div className="flex shrink-0 gap-2">
                       <Button
@@ -120,7 +120,7 @@ export default function AdminBankTransfersPage() {
               >
                 ก่อนหน้า
               </Button>
-              <p className="text-sm text-muted">
+              <p className="text-sm text-muted-foreground">
                 หน้า {pagination.page} / {pagination.totalPages}
               </p>
               <Button

@@ -147,7 +147,7 @@ function IdentityFields({ log, metadataSlot }: { log: AdminAuditLog; metadataSlo
     action: (
       <span className="flex flex-col gap-0.5">
         <span>{actionLabel}</span>
-        <span className="font-mono text-xs text-muted">{log.action}</span>
+        <span className="font-mono text-xs text-muted-foreground">{log.action}</span>
       </span>
     ),
     resourceId: displayOrDash(log.resourceId),
@@ -161,7 +161,7 @@ function IdentityFields({ log, metadataSlot }: { log: AdminAuditLog; metadataSlo
     <dl className="grid gap-2 text-sm">
       {IDENTITY_FIELDS.map((field) => (
         <div key={field.key} className="grid gap-0.5 sm:grid-cols-[8.5rem_minmax(0,1fr)] sm:gap-3">
-          <dt className="text-xs text-muted">{field.label}</dt>
+          <dt className="text-xs text-muted-foreground">{field.label}</dt>
           <dd className="min-w-0 break-all text-ink">{values[field.key]}</dd>
         </div>
       ))}
@@ -187,11 +187,11 @@ function ComparableDiff({
       {keys.map((key) => (
         <div key={key} className="grid grid-cols-2 border-t border-border text-xs">
           <div className="border-r border-border px-3 py-1.5 font-mono break-all">
-            <span className="block text-[10px] text-muted">{key}</span>
+            <span className="block text-[10px] text-muted-foreground">{key}</span>
             {formatDiffValue(before[key])}
           </div>
           <div className="px-3 py-1.5 font-mono break-all">
-            <span className="block text-[10px] text-muted">{key}</span>
+            <span className="block text-[10px] text-muted-foreground">{key}</span>
             {formatDiffValue(after[key])}
           </div>
         </div>
@@ -320,7 +320,7 @@ function AuditLogConsoleRow({
       >
         <div className="flex min-w-0 flex-1 flex-col gap-1 md:flex-row md:items-center md:gap-2">
           <time
-            className="shrink-0 whitespace-nowrap font-mono text-xs tabular-nums text-muted"
+            className="shrink-0 whitespace-nowrap font-mono text-xs tabular-nums text-muted-foreground"
             dateTime={log.createdAt}
             title={timestamp}
           >
@@ -334,11 +334,14 @@ function AuditLogConsoleRow({
             >
               {actionLabel}
             </span>
-            <span className="min-w-0 break-words text-xs text-muted md:truncate" title={actor}>
+            <span
+              className="min-w-0 break-words text-xs text-muted-foreground md:truncate"
+              title={actor}
+            >
               {actor}
             </span>
             <span
-              className="min-w-0 max-w-full break-all text-xs text-muted md:ml-auto md:max-w-[28%] md:truncate md:break-normal"
+              className="min-w-0 max-w-full break-all text-xs text-muted-foreground md:ml-auto md:max-w-[28%] md:truncate md:break-normal"
               title={resourceTitle}
             >
               {resourceLabel}
@@ -348,7 +351,7 @@ function AuditLogConsoleRow({
         </div>
         <HiChevronDown
           className={cn(
-            'mt-0.5 size-4 shrink-0 text-muted transition-transform md:mt-0',
+            'mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform md:mt-0',
             expanded && 'rotate-180',
           )}
           aria-hidden="true"
@@ -424,7 +427,11 @@ export function AdminAuditLogsConsole({
       {isLoading ? <ConsoleSkeletons /> : null}
 
       {!isLoading && items.length === 0 ? (
-        <p className="px-4 py-10 text-center text-sm text-muted" role="status" aria-live="polite">
+        <p
+          className="px-4 py-10 text-center text-sm text-muted-foreground"
+          role="status"
+          aria-live="polite"
+        >
           {emptyMessage}
         </p>
       ) : null}

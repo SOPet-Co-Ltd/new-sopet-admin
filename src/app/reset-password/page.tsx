@@ -70,7 +70,7 @@ function ResetPasswordForm() {
   }
 
   if (isCheckingToken) {
-    return <p className="text-muted">กำลังตรวจสอบลิงก์...</p>;
+    return <p className="text-muted-foreground">กำลังตรวจสอบลิงก์...</p>;
   }
 
   return (
@@ -79,7 +79,7 @@ function ResetPasswordForm() {
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
           <div>
             <h1 className="font-display text-xl font-semibold text-ink">ตั้งรหัสผ่านใหม่</h1>
-            <p className="mt-1 text-sm text-muted">กรอกรหัสผ่านใหม่สำหรับบัญชีของคุณ</p>
+            <p className="mt-1 text-sm text-muted-foreground">กรอกรหัสผ่านใหม่สำหรับบัญชีของคุณ</p>
           </div>
           <div>
             <Label htmlFor="password" required>
@@ -145,7 +145,7 @@ function ResetPasswordForm() {
 export default function ResetPasswordPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-cream px-4 py-12">
-      <Suspense fallback={<p className="text-muted">กำลังโหลด...</p>}>
+      <Suspense fallback={<p className="text-muted-foreground">กำลังโหลด...</p>}>
         <ResetPasswordForm />
       </Suspense>
     </div>

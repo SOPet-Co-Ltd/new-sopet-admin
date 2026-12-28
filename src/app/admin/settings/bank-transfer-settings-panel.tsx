@@ -103,7 +103,7 @@ export function BankTransferSettingsPanel() {
     <Card>
       <CardHeader>
         <h2 className="font-display font-medium text-ink">บัญชีรับโอนเงิน</h2>
-        <p className="text-sm text-muted">
+        <p className="text-sm text-muted-foreground">
           เมื่อปิดใช้งาน ตัวเลือกโอนเงินจะถูกซ่อนจากหน้า Checkout ของลูกค้า
         </p>
       </CardHeader>
@@ -128,7 +128,7 @@ export function BankTransferSettingsPanel() {
                 <span className="block text-sm font-medium text-ink">
                   เปิดใช้งานโอนเงินเข้าบัญชีบน Checkout
                 </span>
-                <span className="mt-0.5 block text-sm text-muted">
+                <span className="mt-0.5 block text-sm text-muted-foreground">
                   {enabled
                     ? 'ลูกค้าจะเห็นตัวเลือกนี้เมื่อกรอกบัญชีครบ'
                     : 'ซ่อนจาก Checkout (ค่าเริ่มต้น)'}
