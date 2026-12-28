@@ -27,7 +27,7 @@ function MoneyRow({
         className={cn(
           'text-sm',
           tone === 'total' && 'font-semibold text-ink',
-          tone === 'muted' && 'text-muted',
+          tone === 'muted' && 'text-muted-foreground',
           tone === 'success' && 'text-success',
           tone === 'debit' && 'text-danger',
         )}

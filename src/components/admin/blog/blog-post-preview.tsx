@@ -84,12 +84,12 @@ export function BlogPostPreviewDialog({ open, onOpenChange, post }: BlogPostPrev
 
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto py-2">
           <div className="rounded-lg border border-border bg-surface/50 p-3 text-sm">
-            <p className="text-xs font-medium text-muted">SEO</p>
+            <p className="text-xs font-medium text-muted-foreground">SEO</p>
             <p className="mt-1 font-medium text-ink">{metaTitle || '—'}</p>
             <p className="mt-1 text-muted-foreground">{metaDescription || '—'}</p>
           </div>
 
-          <p className="text-xs text-muted">
+          <p className="text-xs text-muted-foreground">
             ผู้เขียน: <span className="text-ink">Sopet</span>
           </p>
 
@@ -106,7 +106,7 @@ export function BlogPostPreviewDialog({ open, onOpenChange, post }: BlogPostPrev
           {title ? (
             <h2 className="font-display text-2xl font-semibold text-ink text-balance">{title}</h2>
           ) : (
-            <p className="text-sm text-muted">ยังไม่มีหัวข้อ</p>
+            <p className="text-sm text-muted-foreground">ยังไม่มีหัวข้อ</p>
           )}
           {excerpt ? (
             <p className="text-base text-muted-foreground text-pretty">{excerpt}</p>
@@ -118,7 +118,7 @@ export function BlogPostPreviewDialog({ open, onOpenChange, post }: BlogPostPrev
             </div>
           ) : null}
           {bodyEmpty ? (
-            <p className="py-4 text-center text-sm text-muted">ยังไม่มีเนื้อหา</p>
+            <p className="py-4 text-center text-sm text-muted-foreground">ยังไม่มีเนื้อหา</p>
           ) : (
             <ProductDescriptionMarkdown description={post.bodyMarkdown} />
           )}
@@ -126,7 +126,7 @@ export function BlogPostPreviewDialog({ open, onOpenChange, post }: BlogPostPrev
           {relatedLabels.length > 0 ? (
             <div>
               <p className="text-sm font-medium text-ink">ลิงก์ที่เกี่ยวข้อง</p>
-              <ul className="mt-1 list-disc pl-5 text-sm text-muted">
+              <ul className="mt-1 list-disc pl-5 text-sm text-muted-foreground">
                 {relatedLabels.map((label, index) => (
                   <li key={index}>{label}</li>
                 ))}

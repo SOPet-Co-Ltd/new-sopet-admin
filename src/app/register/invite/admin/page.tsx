@@ -60,7 +60,7 @@ function AcceptAdminInviteForm() {
   }, [form, token]);
 
   if (!hasHydrated || isRedirecting) {
-    return <p className="text-muted">กำลังเปลี่ยนหน้า...</p>;
+    return <p className="text-muted-foreground">กำลังเปลี่ยนหน้า...</p>;
   }
 
   async function onSubmit(values: FormValues) {
@@ -84,7 +84,7 @@ function AcceptAdminInviteForm() {
       <Card className="w-full max-w-lg">
         <CardBody className="space-y-3">
           <h1 className="font-display text-xl font-semibold text-ink">ลิงก์คำเชิญไม่ถูกต้อง</h1>
-          <p className="text-sm text-muted">
+          <p className="text-sm text-muted-foreground">
             ลิงก์คำเชิญนี้อาจถูกใช้ไปแล้ว ถูกยกเลิก หรือหมดอายุ
             กรุณาติดต่อผู้ดูแลระบบเพื่อขอคำเชิญใหม่
           </p>
@@ -97,7 +97,7 @@ function AcceptAdminInviteForm() {
   }
 
   if (loadingInvitation) {
-    return <p className="text-muted">กำลังโหลด...</p>;
+    return <p className="text-muted-foreground">กำลังโหลด...</p>;
   }
 
   if (invitation && invitation.status !== 'pending') {
@@ -105,7 +105,7 @@ function AcceptAdminInviteForm() {
       <Card className="w-full max-w-lg">
         <CardBody className="space-y-3">
           <h1 className="font-display text-xl font-semibold text-ink">คำเชิญนี้ถูกใช้ไปแล้ว</h1>
-          <p className="text-sm text-muted">
+          <p className="text-sm text-muted-foreground">
             คำเชิญสำหรับ {invitation.email} ไม่สามารถใช้งานได้อีก
             กรุณาติดต่อผู้ดูแลระบบเพื่อขอคำเชิญใหม่
           </p>
@@ -123,7 +123,7 @@ function AcceptAdminInviteForm() {
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           <div>
             <h1 className="font-display text-xl font-semibold text-ink">คำเชิญเป็นผู้ดูแลระบบ</h1>
-            <p className="mt-1 text-sm text-muted">
+            <p className="mt-1 text-sm text-muted-foreground">
               ตั้งรหัสผ่านและชื่อเพื่อสร้างบัญชีผู้ดูแลระบบสำหรับ{' '}
               <span className="font-medium text-ink">{invitation?.email}</span>
             </p>
@@ -197,7 +197,7 @@ function AcceptAdminInviteForm() {
 export default function AcceptAdminInvitePage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-cream px-4 py-12">
-      <Suspense fallback={<p className="text-muted">กำลังโหลด...</p>}>
+      <Suspense fallback={<p className="text-muted-foreground">กำลังโหลด...</p>}>
         <AcceptAdminInviteForm />
       </Suspense>
     </div>

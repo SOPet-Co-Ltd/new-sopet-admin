@@ -30,7 +30,7 @@ export function StarRating({
           <Icon
             key={index}
             aria-hidden
-            className={cn(iconClassName, filled ? 'text-brand' : 'text-muted')}
+            className={cn(iconClassName, filled ? 'text-brand' : 'text-muted-foreground')}
           />
         );
       })}

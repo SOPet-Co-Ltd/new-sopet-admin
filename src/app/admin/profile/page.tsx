@@ -109,7 +109,7 @@ export default function AdminProfilePage() {
                     {profileForm.formState.errors.email.message}
                   </p>
                 ) : (
-                  <p id="email-hint" className="mt-1 text-xs text-muted">
+                  <p id="email-hint" className="mt-1 text-xs text-muted-foreground">
                     ไม่สามารถเปลี่ยนอีเมลได้ในขณะนี้
                   </p>
                 )}
@@ -193,7 +193,11 @@ export default function AdminProfilePage() {
                   />
                 </div>
                 {passwordMessage ? (
-                  <p id="password-form-message" role="alert" className="text-sm text-muted">
+                  <p
+                    id="password-form-message"
+                    role="alert"
+                    className="text-sm text-muted-foreground"
+                  >
                     {passwordMessage}
                   </p>
                 ) : null}
@@ -208,7 +212,7 @@ export default function AdminProfilePage() {
             </CardBody>
           ) : (
             <CardBody>
-              <p className="text-sm text-muted">
+              <p className="text-sm text-muted-foreground">
                 คลิก &quot;เปลี่ยนรหัสผ่าน&quot; เพื่ออัปเดตรหัสผ่าน
               </p>
             </CardBody>

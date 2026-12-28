@@ -47,7 +47,7 @@ export function Stepper({ steps, currentStep, className }: StepperProps) {
               <span
                 aria-current={status === 'current' ? 'step' : undefined}
                 className={cn(
-                  'max-w-20 text-center text-xs leading-tight font-medium text-pretty sm:max-w-28 sm:text-sm sm:leading-snug',
+                  'max-w-20 text-center text-xs leading-normal font-medium text-pretty sm:max-w-28 sm:text-sm sm:leading-normal',
                   status === 'upcoming' && 'text-muted-foreground',
                   status === 'complete' && 'text-ink',
                   status === 'current' && 'font-semibold text-ink',

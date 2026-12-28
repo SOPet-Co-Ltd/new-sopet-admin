@@ -4,7 +4,7 @@ import { NotFoundFallback } from './not-found-fallback';
 
 const OUTER_SHELL = 'flex min-h-[50vh] flex-col items-center justify-center gap-4 px-6 text-center';
 const TITLE_CLASSES = 'font-display text-2xl text-ink';
-const MESSAGE_CLASSES = 'mt-2 max-w-md text-muted';
+const MESSAGE_CLASSES = 'mt-2 max-w-md text-muted-foreground';
 
 describe('NotFoundFallback', () => {
   it('shows Thai default title ไม่พบหน้า and message หน้าที่คุณต้องการไม่มีอยู่ในระบบ (AC-003/008)', () => {

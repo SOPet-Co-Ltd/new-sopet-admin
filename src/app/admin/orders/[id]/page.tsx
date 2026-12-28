@@ -43,7 +43,7 @@ export default function AdminOrderDetailPage() {
       <div className="space-y-4">
         <Link
           href="/admin/orders"
-          className="inline-flex items-center gap-1 text-sm text-muted transition-colors hover:text-brand"
+          className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-brand"
         >
           <HiArrowLeft className="size-3.5" aria-hidden="true" />
           กลับรายการคำสั่งซื้อ
@@ -60,7 +60,7 @@ export default function AdminOrderDetailPage() {
       <div className="space-y-4">
         <Link
           href="/admin/orders"
-          className="inline-flex items-center gap-1 text-sm text-muted transition-colors hover:text-brand"
+          className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-brand"
         >
           <HiArrowLeft className="size-3.5" aria-hidden="true" />
           กลับรายการคำสั่งซื้อ
@@ -82,7 +82,7 @@ export default function AdminOrderDetailPage() {
         back={
           <Link
             href="/admin/orders"
-            className="inline-flex items-center gap-1 text-sm text-muted transition-colors hover:text-brand"
+            className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-brand"
           >
             <HiArrowLeft className="size-3.5" aria-hidden="true" />
             กลับรายการคำสั่งซื้อ

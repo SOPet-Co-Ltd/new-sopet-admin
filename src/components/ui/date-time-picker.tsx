@@ -234,7 +234,7 @@ export function DateTimePicker({
         aria-describedby={ariaDescribedBy}
         className={cn(
           'h-10 w-full justify-start bg-white px-3 text-sm font-normal shadow-sm hover:bg-white focus-visible:border-brand focus-visible:ring-brand/20',
-          !display && 'text-muted',
+          !display && 'text-muted-foreground',
         )}
         onClick={() => setOpen((prev) => !prev)}
       >
@@ -273,7 +273,7 @@ export function DateTimePicker({
             </Button>
           </div>
 
-          <div className="mb-1 grid grid-cols-7 gap-1 text-center text-xs text-muted">
+          <div className="mb-1 grid grid-cols-7 gap-1 text-center text-xs text-muted-foreground">
             {THAI_WEEKDAYS.map((day) => (
               <span key={day} className="py-1">
                 {day}
@@ -297,7 +297,7 @@ export function DateTimePicker({
                         'h-8 rounded-md text-sm transition-colors hover:bg-brand-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30',
                         selectedDay === day && 'bg-brand text-white hover:bg-brand',
                         dayDisabled &&
-                          'cursor-not-allowed text-muted opacity-40 hover:bg-transparent',
+                          'cursor-not-allowed text-muted-foreground opacity-40 hover:bg-transparent',
                       )}
                       aria-label={`${day} ${THAI_MONTHS[viewMonth - 1]} ${viewYear + 543}`}
                       aria-pressed={selectedDay === day}
@@ -315,7 +315,10 @@ export function DateTimePicker({
           {mode === 'datetime' ? (
             <div className="mt-3 grid grid-cols-2 gap-2 border-t border-border pt-3">
               <div>
-                <label htmlFor={`${pickerId}-hour`} className="mb-1 block text-xs text-muted">
+                <label
+                  htmlFor={`${pickerId}-hour`}
+                  className="mb-1 block text-xs text-muted-foreground"
+                >
                   ชั่วโมง
                 </label>
                 <Input
@@ -332,7 +335,10 @@ export function DateTimePicker({
                 />
               </div>
               <div>
-                <label htmlFor={`${pickerId}-minute`} className="mb-1 block text-xs text-muted">
+                <label
+                  htmlFor={`${pickerId}-minute`}
+                  className="mb-1 block text-xs text-muted-foreground"
+                >
                   นาที
                 </label>
                 <Input

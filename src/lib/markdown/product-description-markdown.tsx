@@ -51,12 +51,12 @@ function isImageOnlyParagraph(children: ReactNode): boolean {
 
 const productDescriptionMarkdownComponents: Components = {
   h2: ({ children }) => (
-    <h2 className="mt-5 mb-2 text-xl font-semibold leading-snug text-ink first:mt-0 md:col-span-2">
+    <h2 className="mt-5 mb-2 text-xl font-semibold leading-normal text-ink first:mt-0 md:col-span-2">
       {children}
     </h2>
   ),
   h3: ({ children }) => (
-    <h3 className="mt-4 mb-1.5 text-lg font-semibold leading-snug text-ink first:mt-0 md:col-span-2">
+    <h3 className="mt-4 mb-1.5 text-lg font-semibold leading-normal text-ink first:mt-0 md:col-span-2">
       {children}
     </h3>
   ),

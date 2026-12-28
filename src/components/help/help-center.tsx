@@ -72,9 +72,7 @@ export function HelpCenter({ role, article, markdown }: HelpCenterProps) {
       </div>
 
       <header className="mb-6">
-        <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-brand">
-          {article.section}
-        </p>
+        <p className="mb-1 text-xs font-semibold text-brand">{article.section}</p>
         <h1 className="font-display text-2xl font-semibold text-balance text-ink">
           {article.title}
         </h1>

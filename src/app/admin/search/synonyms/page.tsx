@@ -116,7 +116,7 @@ export default function AdminSearchSynonymsPage() {
         ต้องการติดคำนี้เฉพาะสินค้าที่ชื่อไม่มีคำนั้น →{' '}
         <Link
           href="/admin/search/keywords"
-          className="font-medium text-secondary transition-colors hover:text-secondary-hover focus-visible:outline-none focus-visible:underline"
+          className="rounded-sm font-medium text-secondary transition-colors hover:text-secondary-hover focus-visible:outline-none focus-visible:underline focus-visible:ring-2 focus-visible:ring-brand/40"
         >
           ติดคำบนสินค้า
         </Link>

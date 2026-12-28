@@ -164,13 +164,27 @@ body {
 h1,
 h2 {
   font-family: var(--font-mitr), ui-sans-serif, system-ui, sans-serif;
-  letter-spacing: -0.015em;
+  letter-spacing: 0;
 }
 
 h3,
 h4 {
   font-family: var(--font-ibm-plex-thai), ui-sans-serif, system-ui, sans-serif;
-  letter-spacing: -0.005em;
+  letter-spacing: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 *:focus-visible {

@@ -96,7 +96,7 @@ export function IamRoleEditor({
                       checked={selected.has(perm.id)}
                       onChange={(e) => toggle(perm.id, e.target.checked)}
                     />
-                    <label htmlFor={perm.id} className="cursor-pointer text-sm leading-snug">
+                    <label htmlFor={perm.id} className="cursor-pointer text-sm leading-normal">
                       {perm.labelTh}
                     </label>
                   </li>

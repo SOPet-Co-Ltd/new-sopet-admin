@@ -150,13 +150,13 @@ export function VendorCombobox({
       {open ? (
         <div className="absolute z-20 mt-1 max-h-60 w-full overflow-auto rounded-lg border border-border bg-white shadow-[var(--shadow-elevated)]">
           {isLoadingResults ? (
-            <p className="px-3 py-2 text-sm text-muted">กำลังค้นหา...</p>
+            <p className="px-3 py-2 text-sm text-muted-foreground">กำลังค้นหา...</p>
           ) : error ? (
             <p className="px-3 py-2 text-sm text-danger">
               {getErrorMessage(error, 'โหลดรายชื่อผู้ขายไม่สำเร็จ')}
             </p>
           ) : vendors.length === 0 ? (
-            <p className="px-3 py-2 text-sm text-muted">
+            <p className="px-3 py-2 text-sm text-muted-foreground">
               {isActiveSearch ? 'ไม่พบผู้ขาย' : 'ไม่มีผู้ขายในระบบ'}
             </p>
           ) : (

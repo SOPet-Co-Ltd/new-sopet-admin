@@ -37,7 +37,7 @@ export function MarketingAdminRouteGuard({ children }: { children: React.ReactNo
         role="status"
         aria-live="polite"
       >
-        <p className="text-muted">กำลังโหลด...</p>
+        <p className="text-muted-foreground">กำลังโหลด...</p>
       </div>
     );
   }

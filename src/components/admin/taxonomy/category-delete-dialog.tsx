@@ -112,13 +112,13 @@ export function CategoryDeleteDialog({
         <DialogHeader>
           <DialogTitle id="category-delete-title">{stepTitle}</DialogTitle>
           <DialogDescription className="sr-only">ขั้นตอนที่ {step} จาก 3</DialogDescription>
-          <p aria-live="polite" className="text-xs text-muted">
+          <p aria-live="polite" className="text-xs text-muted-foreground">
             ขั้นตอนที่ {step} จาก 3
           </p>
         </DialogHeader>
 
         {isLoadingImpact ? (
-          <p className="text-sm text-muted">กำลังตรวจสอบผลกระทบ...</p>
+          <p className="text-sm text-muted-foreground">กำลังตรวจสอบผลกระทบ...</p>
         ) : isImpactError ? (
           <div className="space-y-3">
             <p role="alert" className="text-sm text-danger">
@@ -129,7 +129,7 @@ export function CategoryDeleteDialog({
             </Button>
           </div>
         ) : step === 1 ? (
-          <div className="space-y-3 text-sm text-muted">
+          <div className="space-y-3 text-sm text-muted-foreground">
             {productCount > 0 ? (
               <>
                 <p>หมวดหมู่นี้มีสินค้า {productCount} รายการ</p>
@@ -139,7 +139,7 @@ export function CategoryDeleteDialog({
                   ))}
                 </ul>
                 {overflowCount > 0 ? (
-                  <p className="text-muted">และอีก {overflowCount} รายการ</p>
+                  <p className="text-muted-foreground">และอีก {overflowCount} รายการ</p>
                 ) : null}
               </>
             ) : (
@@ -149,7 +149,7 @@ export function CategoryDeleteDialog({
         ) : step === 2 ? (
           <div className="space-y-3">
             {replacementOptions.length === 0 ? (
-              <p className="text-sm text-muted">ไม่มีหมวดหมู่ทดแทนที่ใช้ได้</p>
+              <p className="text-sm text-muted-foreground">ไม่มีหมวดหมู่ทดแทนที่ใช้ได้</p>
             ) : (
               <div className="space-y-2">
                 <Label htmlFor="replacement-category-select" required>
@@ -182,7 +182,7 @@ export function CategoryDeleteDialog({
             ) : null}
           </div>
         ) : (
-          <div className="space-y-2 text-sm text-muted">
+          <div className="space-y-2 text-sm text-muted-foreground">
             {productCount > 0 ? (
               <p>
                 ยืนยันการลบและย้ายสินค้า {productCount} รายการจาก &quot;{category.name}&quot;

@@ -141,7 +141,7 @@ export function DashboardShell({
                 aria-label={isCollapsed ? 'ขยายเมนู' : 'ย่อเมนู'}
                 aria-expanded={!isCollapsed}
                 onClick={() => setSidebarCollapsedPreference(!isCollapsed)}
-                className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-border text-muted transition-colors hover:bg-surface hover:text-ink"
+                className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-surface hover:text-ink"
               >
                 {isCollapsed ? (
                   <HiChevronRight className="size-4" aria-hidden="true" />
@@ -164,7 +164,7 @@ export function DashboardShell({
               )}
             >
               {section.title && !isCollapsed ? (
-                <p className="px-3 pb-1.5 text-[11px] font-semibold tracking-wide text-muted">
+                <p className="px-3 pb-1.5 text-[11px] font-semibold text-muted-foreground">
                   {section.title}
                 </p>
               ) : null}
@@ -183,7 +183,7 @@ export function DashboardShell({
                     'flex items-center rounded-lg text-[13px] font-medium transition-colors',
                     isCollapsed ? 'justify-center px-2 py-2' : 'gap-2.5 px-3 py-2',
                     item.disabled
-                      ? 'cursor-not-allowed text-muted/60'
+                      ? 'cursor-not-allowed text-muted-foreground/60'
                       : active
                         ? 'bg-primary-tint font-semibold text-primary-deep'
                         : 'text-muted-foreground hover:bg-surface hover:text-ink',
@@ -281,7 +281,7 @@ export function DashboardShell({
                   {!isCollapsed ? (
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium text-ink">{user.fullName}</p>
-                      <p className="truncate text-xs text-muted">{user.email}</p>
+                      <p className="truncate text-xs text-muted-foreground">{user.email}</p>
                     </div>
                   ) : null}
                 </div>
@@ -296,7 +296,7 @@ export function DashboardShell({
                 aria-label="ออกจากระบบ"
                 title="ออกจากระบบ"
                 className={cn(
-                  'flex items-center rounded-lg text-sm font-medium text-muted transition-all hover:bg-danger/10 hover:text-danger',
+                  'flex items-center rounded-lg text-sm font-medium text-muted-foreground transition-all hover:bg-danger/10 hover:text-danger',
                   isCollapsed ? 'size-9 justify-center' : 'w-full gap-2.5 px-3 py-2.5',
                 )}
               >

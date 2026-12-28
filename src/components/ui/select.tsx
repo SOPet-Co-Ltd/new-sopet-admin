@@ -25,7 +25,7 @@ export const SelectTrigger = React.forwardRef<
     {...props}
   >
     {children}
-    <SelectPrimitive.Icon className="ml-2 shrink-0 text-muted">
+    <SelectPrimitive.Icon className="ml-2 shrink-0 text-muted-foreground">
       <HiChevronDown className="size-4" aria-hidden="true" />
     </SelectPrimitive.Icon>
   </SelectPrimitive.Trigger>
@@ -53,11 +53,11 @@ export const SelectContent = React.forwardRef<
       }}
       {...props}
     >
-      <SelectPrimitive.ScrollUpButton className="flex h-6 cursor-default items-center justify-center text-muted">
+      <SelectPrimitive.ScrollUpButton className="flex h-6 cursor-default items-center justify-center text-muted-foreground">
         <HiChevronUp className="size-4" aria-hidden="true" />
       </SelectPrimitive.ScrollUpButton>
       <SelectPrimitive.Viewport className="p-1">{children}</SelectPrimitive.Viewport>
-      <SelectPrimitive.ScrollDownButton className="flex h-6 cursor-default items-center justify-center text-muted">
+      <SelectPrimitive.ScrollDownButton className="flex h-6 cursor-default items-center justify-center text-muted-foreground">
         <HiChevronDown className="size-4" aria-hidden="true" />
       </SelectPrimitive.ScrollDownButton>
     </SelectPrimitive.Content>
