@@ -11,13 +11,18 @@ import {
 } from '@/lib/api/admin-reviews';
 import { queryKeys } from '@/lib/react-query/keys';
 
-export function usePendingImportedReviews(page = 1, limit = ADMIN_IMPORTED_REVIEWS_PAGE_SIZE) {
+export function usePendingImportedReviews(
+  page = 1,
+  limit = ADMIN_IMPORTED_REVIEWS_PAGE_SIZE,
+  enabled = true,
+) {
   return useQuery({
     queryKey: queryKeys.reviews.pendingImported(
       page,
       limit === ADMIN_IMPORTED_REVIEWS_PAGE_SIZE ? undefined : limit,
     ),
     queryFn: () => getPendingImportedReviews(page, limit),
+    enabled,
   });
 }
 

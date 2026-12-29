@@ -8,6 +8,7 @@ import {
   inviteVendor,
 } from '@/lib/api/vendor-invitations';
 import { applyAuthenticatedSession } from '@/lib/auth/apply-session';
+import { resetSessionCaches } from '@/lib/auth-session';
 import { queryKeys } from '@/lib/react-query/keys';
 import type { InviteVendorInput, LoginResult } from '@/types';
 
@@ -18,10 +19,11 @@ export function usePendingVendorInvitations() {
   });
 }
 
-export function usePendingVendorInvitationIds() {
+export function usePendingVendorInvitationIds(enabled = true) {
   return useQuery({
     queryKey: [...queryKeys.vendorInvitations.pending(), 'ids'] as const,
     queryFn: getPendingVendorInvitationIds,
+    enabled,
   });
 }
 
@@ -36,10 +38,12 @@ export function useInviteVendor() {
 }
 
 export function useAcceptVendorInvitation() {
+  const queryClient = useQueryClient();
   return useMutation<LoginResult, Error, { token: string; password: string; fullName: string }>({
     mutationFn: acceptVendorInvitation,
     onSuccess: async (result) => {
       await applyAuthenticatedSession(result.user);
+      resetSessionCaches(queryClient);
     },
   });
 }

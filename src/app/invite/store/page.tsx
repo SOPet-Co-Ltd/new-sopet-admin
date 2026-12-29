@@ -1,9 +1,10 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Suspense, useMemo } from 'react';
+import { Suspense, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import { Card, CardBody } from '@/components/ui/card';
@@ -15,6 +16,7 @@ import {
   useAcceptStoreMemberInvitation,
   useStoreInvitationPreview,
 } from '@/hooks/useTeam';
+import { clearAuthSessionAsync } from '@/lib/auth-session';
 import { useSecretTokenParam } from '@/lib/auth/useSecretTokenParam';
 import { getErrorMessage } from '@/lib/api/errors';
 import { membershipRoleLabels } from '@/lib/i18n/th';
@@ -32,6 +34,8 @@ function formatExpiry(iso: string): string {
 
 function StoreInvitePageContent() {
   const router = useRouter();
+  const queryClient = useQueryClient();
+  const [isSigningOut, setIsSigningOut] = useState(false);
   const token = useSecretTokenParam();
   const { user, isAuthenticated } = useCurrentUser();
   const previewQuery = useStoreInvitationPreview(token);
@@ -146,10 +150,34 @@ function StoreInvitePageContent() {
         </dl>
 
         {isAuthenticated && !emailMatches ? (
-          <p role="alert" className="text-sm text-danger">
-            บัญชีที่เข้าสู่ระบบ ({user?.email}) ไม่ตรงกับอีเมลคำเชิญ กรุณาเข้าสู่ระบบด้วย{' '}
-            {preview.email}
-          </p>
+          <div className="space-y-3">
+            <p role="alert" className="text-sm text-danger">
+              บัญชีที่เข้าสู่ระบบ ({user?.email}) ไม่ตรงกับอีเมลคำเชิญ
+              กรุณาออกจากระบบและเข้าสู่ระบบด้วย {preview.email}
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <Button
+                type="button"
+                disabled={isSigningOut}
+                aria-busy={isSigningOut}
+                onClick={async () => {
+                  setIsSigningOut(true);
+                  try {
+                    await clearAuthSessionAsync(queryClient);
+                  } finally {
+                    setIsSigningOut(false);
+                  }
+                }}
+              >
+                {isSigningOut ? 'กำลังออกจากระบบ...' : 'ออกจากระบบเพื่อรับคำเชิญ'}
+              </Button>
+              <Button variant="outline" asChild>
+                <Link href={user?.role === 'vendor' ? '/vendor' : '/admin/profile'}>
+                  กลับหน้าหลัก
+                </Link>
+              </Button>
+            </div>
+          </div>
         ) : null}
 
         {form.formState.errors.root ? (
@@ -158,7 +186,7 @@ function StoreInvitePageContent() {
           </p>
         ) : null}
 
-        {isAuthenticated && emailMatches ? (
+        {isAuthenticated && !emailMatches ? null : isAuthenticated && emailMatches ? (
           <div className="flex gap-3">
             <Button
               type="button"

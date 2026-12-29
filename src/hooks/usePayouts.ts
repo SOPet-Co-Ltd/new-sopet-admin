@@ -97,13 +97,18 @@ export function useRejectManualPayout(storeId: string) {
   });
 }
 
-export function usePendingManualPayouts(page = 1, limit = ADMIN_MANUAL_PAYOUT_PAGE_SIZE) {
+export function usePendingManualPayouts(
+  page = 1,
+  limit = ADMIN_MANUAL_PAYOUT_PAGE_SIZE,
+  enabled = true,
+) {
   return useQuery({
     queryKey: queryKeys.payouts.pendingManual(
       page,
       limit === ADMIN_MANUAL_PAYOUT_PAGE_SIZE ? undefined : limit,
     ),
     queryFn: () => getPendingManualPayouts(page, limit),
+    enabled,
   });
 }
 

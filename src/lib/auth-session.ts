@@ -36,6 +36,20 @@ export function clearAuthSession(queryClient: QueryClient): void {
   resetSessionCaches(queryClient);
 }
 
+/**
+ * Same as clearAuthSession, but awaits cookie clearing first so a subsequent
+ * login or invite acceptance cannot race an in-flight logout request.
+ */
+export async function clearAuthSessionAsync(queryClient: QueryClient): Promise<void> {
+  try {
+    await clearTokens();
+  } finally {
+    useAuthStore.getState().clearAuth();
+    useVendorStore.getState().clearVendor();
+    resetSessionCaches(queryClient);
+  }
+}
+
 /** Optimistically marks the current session user as email-verified. */
 export function markEmailVerified(): void {
   const { user } = useAuthStore.getState();

@@ -1,9 +1,10 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Suspense, useEffect } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
@@ -12,6 +13,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { getDashboardPath, useCurrentUser } from '@/hooks/useAuth';
 import { useAcceptAdminInvitation, useAdminInvitationByToken } from '@/hooks/useAdminTeam';
+import { fetchMyAdminPermissions } from '@/lib/api/iam';
+import { clearAuthSessionAsync } from '@/lib/auth-session';
+import { getFirstAllowedAdminPath } from '@/lib/auth/permission-nav';
 import { hasClientSession } from '@/lib/api/client';
 import { useSecretTokenParam } from '@/lib/auth/useSecretTokenParam';
 import { getErrorMessage } from '@/lib/api/errors';
@@ -26,6 +30,8 @@ type FormValues = z.infer<typeof schema>;
 
 function AcceptAdminInviteForm() {
   const router = useRouter();
+  const queryClient = useQueryClient();
+  const [isSigningOut, setIsSigningOut] = useState(false);
   const token = useSecretTokenParam();
   const {
     data: invitation,
@@ -36,17 +42,16 @@ function AcceptAdminInviteForm() {
   const { user, isAuthenticated } = useCurrentUser();
   const hasHydrated = useAuthStore((s) => s.hasHydrated);
 
+  const hasActiveSession = hasHydrated && isAuthenticated && hasClientSession() && !!user;
+  const shouldRedirectDashboard = hasActiveSession && !token;
+
   useEffect(() => {
-    if (!hasHydrated) {
+    if (!shouldRedirectDashboard || !user) {
       return;
     }
 
-    if (isAuthenticated && hasClientSession() && user) {
-      router.replace(getDashboardPath(user.role));
-    }
-  }, [hasHydrated, isAuthenticated, router, user]);
-
-  const isRedirecting = hasHydrated && isAuthenticated && hasClientSession() && !!user;
+    router.replace(getDashboardPath(user.role));
+  }, [router, shouldRedirectDashboard, user]);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -59,19 +64,71 @@ function AcceptAdminInviteForm() {
     }
   }, [form, token]);
 
-  if (!hasHydrated || isRedirecting) {
+  if (!hasHydrated || shouldRedirectDashboard) {
     return <p className="text-muted-foreground">กำลังเปลี่ยนหน้า...</p>;
+  }
+
+  if (hasActiveSession && user) {
+    return (
+      <Card className="w-full max-w-lg">
+        <CardBody className="space-y-4">
+          <div>
+            <h1 className="font-display text-xl font-semibold text-ink">
+              คุณเข้าสู่ระบบด้วยบัญชีอื่นอยู่
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              ขณะนี้คุณเข้าสู่ระบบด้วย <span className="font-medium text-ink">{user.email}</span>{' '}
+              กรุณาออกจากระบบก่อนเพื่อตอบรับคำเชิญผู้ดูแลระบบนี้
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Button
+              type="button"
+              disabled={isSigningOut}
+              aria-busy={isSigningOut}
+              onClick={async () => {
+                setIsSigningOut(true);
+                try {
+                  await clearAuthSessionAsync(queryClient);
+                } finally {
+                  setIsSigningOut(false);
+                }
+              }}
+            >
+              {isSigningOut ? 'กำลังออกจากระบบ...' : 'ออกจากระบบเพื่อรับคำเชิญ'}
+            </Button>
+            <Button variant="outline" asChild>
+              <Link href={getDashboardPath(user.role)}>กลับไปหน้าหลัก</Link>
+            </Button>
+          </div>
+        </CardBody>
+      </Card>
+    );
   }
 
   async function onSubmit(values: FormValues) {
     if (!token) return;
     try {
-      await acceptMutation.mutateAsync({
+      const result = await acceptMutation.mutateAsync({
         token,
         password: values.password,
         fullName: values.fullName,
       });
-      router.push('/admin/analytics');
+      if (result.user.role === 'admin') {
+        router.push('/admin/stores');
+        return;
+      }
+      let nextPath = '/admin/analytics';
+      if (result.user.role === 'admin_staff') {
+        try {
+          const perms = await fetchMyAdminPermissions();
+          const permissionSet = new Set(perms.permissions);
+          nextPath = getFirstAllowedAdminPath((id) => permissionSet.has(id), perms.isOwner);
+        } catch {
+          nextPath = '/admin/profile';
+        }
+      }
+      router.push(nextPath);
     } catch (err) {
       form.setError('root', {
         message: getErrorMessage(err, 'ตอบรับคำเชิญไม่สำเร็จ'),
