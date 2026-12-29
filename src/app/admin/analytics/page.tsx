@@ -224,7 +224,7 @@ export default function AdminAnalyticsPage() {
                 primary: (
                   <Link
                     href={`/admin/stores/${store.storeId}`}
-                    className="block min-w-0 truncate font-medium text-secondary transition-colors hover:text-secondary-hover focus-visible:outline-none focus-visible:underline"
+                    className="block min-w-0 truncate rounded-sm font-medium text-secondary transition-colors hover:text-secondary-hover focus-visible:outline-none focus-visible:underline focus-visible:ring-2 focus-visible:ring-brand/40"
                   >
                     {store.storeName}
                   </Link>

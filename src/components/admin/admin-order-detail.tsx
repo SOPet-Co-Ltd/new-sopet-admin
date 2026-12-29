@@ -56,7 +56,7 @@ function DetailRow({
         className,
       )}
     >
-      <span className="pt-0.5 text-sm text-muted">{label}</span>
+      <span className="pt-0.5 text-sm text-muted-foreground">{label}</span>
       <span className="min-w-0 text-right text-sm font-medium break-words text-ink">
         {children}
       </span>
@@ -83,7 +83,7 @@ function MoneyRow({
       <span
         className={cn(
           'text-sm',
-          tone === 'total' ? 'font-semibold text-ink' : 'text-muted',
+          tone === 'total' ? 'font-semibold text-ink' : 'text-muted-foreground',
           tone === 'success' && 'text-success',
         )}
       >
@@ -152,7 +152,7 @@ export function AdminOrderDetail({ record }: AdminOrderDetailProps) {
             <CardHeader className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="font-display text-lg font-semibold text-ink">ข้อมูลคำสั่งซื้อ</h2>
-                <p className="mt-0.5 text-sm text-muted">
+                <p className="mt-0.5 text-sm text-muted-foreground">
                   {formatDateTime(order.createdAt)} · {labelPaymentMethod(order.paymentMethod)}
                 </p>
               </div>
@@ -188,7 +188,7 @@ export function AdminOrderDetail({ record }: AdminOrderDetailProps) {
                     ? '—'
                     : stores.map((store, index) => (
                         <span key={store.id} className="inline-flex items-center gap-1">
-                          {index > 0 ? <span className="text-muted">·</span> : null}
+                          {index > 0 ? <span className="text-muted-foreground">·</span> : null}
                           <Link
                             href={`/admin/stores/${store.id}`}
                             className="text-brand underline-offset-2 hover:underline"
@@ -237,7 +237,7 @@ export function AdminOrderDetail({ record }: AdminOrderDetailProps) {
                       {storeName}
                     </Link>
                   </h2>
-                  <p className="mt-0.5 text-sm text-muted">
+                  <p className="mt-0.5 text-sm text-muted-foreground">
                     {storeItems.length} รายการ
                     {storeShipping ? ` · ${storeShipping.optionName}` : null}
                   </p>
@@ -267,16 +267,16 @@ export function AdminOrderDetail({ record }: AdminOrderDetailProps) {
                                 <div>
                                   <div className="text-wrap">{item.productName}</div>
                                   {optionsLabel ? (
-                                    <div className="text-xs font-normal text-muted">
+                                    <div className="text-xs font-normal text-muted-foreground">
                                       {optionsLabel}
                                     </div>
                                   ) : null}
                                 </div>
                               </TableCell>
-                              <TableCell className="text-right tabular-nums text-muted">
+                              <TableCell className="text-right tabular-nums text-muted-foreground">
                                 {formatCurrency(item.unitPrice)}
                               </TableCell>
-                              <TableCell className="text-right tabular-nums text-muted">
+                              <TableCell className="text-right tabular-nums text-muted-foreground">
                                 {item.quantity}
                               </TableCell>
                               <TableCell>
@@ -284,7 +284,7 @@ export function AdminOrderDetail({ record }: AdminOrderDetailProps) {
                                   {labelFulfillmentStatus(item.fulfillmentStatus)}
                                 </Badge>
                               </TableCell>
-                              <TableCell className="text-sm text-muted">
+                              <TableCell className="text-sm text-muted-foreground">
                                 {item.trackingNumber || '—'}
                               </TableCell>
                               <TableCell className="pr-5 text-right font-medium tabular-nums text-ink">

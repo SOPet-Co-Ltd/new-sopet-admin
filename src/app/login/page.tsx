@@ -154,7 +154,7 @@ function LoginPageContent() {
           <p className="mt-1 text-sm text-white/80">แพลตฟอร์มสัตว์เลี้ยงครบวงจร</p>
         </div>
         <div>
-          <p className="font-display text-2xl leading-snug">
+          <p className="font-display text-2xl leading-normal">
             จัดการร้านค้า สินค้า และคำสั่งซื้อ
             <br />
             ได้ในที่เดียว
@@ -173,7 +173,7 @@ function LoginPageContent() {
               <form onSubmit={forgotForm.handleSubmit(onForgotSubmit)} className="space-y-5">
                 <div>
                   <h1 className="font-display text-xl font-semibold text-ink">ลืมรหัสผ่าน</h1>
-                  <p className="mt-1 text-sm text-muted">
+                  <p className="mt-1 text-sm text-muted-foreground">
                     กรอกอีเมลที่ใช้สมัคร เราจะส่งลิงก์รีเซ็ตรหัสผ่านให้
                   </p>
                 </div>
@@ -233,7 +233,9 @@ function LoginPageContent() {
                 </div>
                 <div>
                   <h1 className="font-display text-xl font-semibold text-ink">เข้าสู่ระบบ</h1>
-                  <p className="mt-1 text-sm text-muted">ใช้บัญชีผู้ดูแลหรือผู้ขายของคุณ</p>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    ใช้บัญชีผู้ดูแลหรือผู้ขายของคุณ
+                  </p>
                 </div>
 
                 {sessionMessage ? (
@@ -313,13 +315,13 @@ function LoginPageContent() {
                     : 'เข้าสู่ระบบ'}
                 </Button>
 
-                <p className="text-center text-sm text-muted">
+                <p className="text-center text-sm text-muted-foreground">
                   ยังไม่มีบัญชี?{' '}
                   <Link href="/register" className="font-medium text-brand hover:underline">
                     สมัครเป็นผู้ขาย
                   </Link>
                 </p>
-                <p className="text-center text-sm text-muted">
+                <p className="text-center text-sm text-muted-foreground">
                   <Link href="/guide" className="font-medium text-brand hover:underline">
                     อ่านคู่มืออย่างเป็นทางการ
                   </Link>
@@ -335,7 +337,7 @@ function LoginPageContent() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<p className="p-12 text-center text-muted">กำลังโหลด...</p>}>
+    <Suspense fallback={<p className="p-12 text-center text-muted-foreground">กำลังโหลด...</p>}>
       <LoginPageContent />
     </Suspense>
   );

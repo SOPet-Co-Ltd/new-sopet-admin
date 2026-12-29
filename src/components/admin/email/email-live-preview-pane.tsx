@@ -142,7 +142,7 @@ export function EmailLivePreviewPane({
 
         <div
           className={cn(
-            'min-h-0 flex-1 bg-[#F4F1F8]',
+            'min-h-0 flex-1 bg-primary-tint',
             fill ? 'flex flex-col gap-2 overflow-hidden p-3' : 'space-y-2 overflow-auto p-4',
           )}
         >

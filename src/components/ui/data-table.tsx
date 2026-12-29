@@ -118,7 +118,10 @@ export function DataTable<TData>({
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={columns.length} className="h-28 text-center text-muted">
+                <TableCell
+                  colSpan={columns.length}
+                  className="h-28 text-center text-muted-foreground"
+                >
                   {emptyMessage}
                 </TableCell>
               </TableRow>
@@ -149,7 +152,7 @@ export function ServerSortHeader({
       onClick={onToggle}
     >
       {label}
-      <span className="text-muted/70">{indicator}</span>
+      <span className="text-muted-foreground/70">{indicator}</span>
     </button>
   );
 }
@@ -169,7 +172,7 @@ export function SortableHeader({
       onClick={column.getToggleSortingHandler() as () => void}
     >
       {children}
-      <span className="text-muted/70">
+      <span className="text-muted-foreground/70">
         {sorted === 'asc' ? '↑' : sorted === 'desc' ? '↓' : '↕'}
       </span>
     </button>

@@ -1,4 +1,4 @@
-import { executeQuery } from '@/lib/graphql/client';
+import { executeMutation, executeQuery } from '@/lib/graphql/client';
 import {
   ADMIN_PERMISSION_CATALOG_QUERY,
   ADMIN_ROLES_QUERY,
@@ -81,7 +81,7 @@ export async function createAdminRole(input: {
   name: string;
   permissionIds: string[];
 }): Promise<IamRole> {
-  const data = await executeQuery<{ createAdminRole: IamRole }>(CREATE_ADMIN_ROLE_MUTATION, {
+  const data = await executeMutation<{ createAdminRole: IamRole }>(CREATE_ADMIN_ROLE_MUTATION, {
     input,
   });
   return data.createAdminRole;
@@ -91,7 +91,7 @@ export async function updateAdminRole(
   roleId: string,
   input: { name: string; permissionIds: string[] },
 ): Promise<IamRole> {
-  const data = await executeQuery<{ updateAdminRole: IamRole }>(UPDATE_ADMIN_ROLE_MUTATION, {
+  const data = await executeMutation<{ updateAdminRole: IamRole }>(UPDATE_ADMIN_ROLE_MUTATION, {
     roleId,
     input,
   });
@@ -99,14 +99,14 @@ export async function updateAdminRole(
 }
 
 export async function deleteAdminRole(roleId: string): Promise<boolean> {
-  const data = await executeQuery<{ deleteAdminRole: boolean }>(DELETE_ADMIN_ROLE_MUTATION, {
+  const data = await executeMutation<{ deleteAdminRole: boolean }>(DELETE_ADMIN_ROLE_MUTATION, {
     roleId,
   });
   return data.deleteAdminRole;
 }
 
 export async function resetAdminRolePreset(roleId: string): Promise<IamRole> {
-  const data = await executeQuery<{ resetAdminRolePreset: IamRole }>(
+  const data = await executeMutation<{ resetAdminRolePreset: IamRole }>(
     RESET_ADMIN_ROLE_PRESET_MUTATION,
     { roleId },
   );
@@ -114,10 +114,10 @@ export async function resetAdminRolePreset(roleId: string): Promise<IamRole> {
 }
 
 export async function createStoreRole(
-  storeId: string,
+  storeId: string | undefined,
   input: { name: string; permissionIds: string[] },
 ): Promise<IamRole> {
-  const data = await executeQuery<{ createStoreRole: IamRole }>(CREATE_STORE_ROLE_MUTATION, {
+  const data = await executeMutation<{ createStoreRole: IamRole }>(CREATE_STORE_ROLE_MUTATION, {
     storeId,
     input,
   });
@@ -125,11 +125,11 @@ export async function createStoreRole(
 }
 
 export async function updateStoreRole(
-  storeId: string,
+  storeId: string | undefined,
   roleId: string,
   input: { name: string; permissionIds: string[] },
 ): Promise<IamRole> {
-  const data = await executeQuery<{ updateStoreRole: IamRole }>(UPDATE_STORE_ROLE_MUTATION, {
+  const data = await executeMutation<{ updateStoreRole: IamRole }>(UPDATE_STORE_ROLE_MUTATION, {
     storeId,
     roleId,
     input,
@@ -137,16 +137,22 @@ export async function updateStoreRole(
   return data.updateStoreRole;
 }
 
-export async function deleteStoreRole(storeId: string, roleId: string): Promise<boolean> {
-  const data = await executeQuery<{ deleteStoreRole: boolean }>(DELETE_STORE_ROLE_MUTATION, {
+export async function deleteStoreRole(
+  storeId: string | undefined,
+  roleId: string,
+): Promise<boolean> {
+  const data = await executeMutation<{ deleteStoreRole: boolean }>(DELETE_STORE_ROLE_MUTATION, {
     storeId,
     roleId,
   });
   return data.deleteStoreRole;
 }
 
-export async function resetStoreRolePreset(storeId: string, roleId: string): Promise<IamRole> {
-  const data = await executeQuery<{ resetStoreRolePreset: IamRole }>(
+export async function resetStoreRolePreset(
+  storeId: string | undefined,
+  roleId: string,
+): Promise<IamRole> {
+  const data = await executeMutation<{ resetStoreRolePreset: IamRole }>(
     RESET_STORE_ROLE_PRESET_MUTATION,
     { storeId, roleId },
   );

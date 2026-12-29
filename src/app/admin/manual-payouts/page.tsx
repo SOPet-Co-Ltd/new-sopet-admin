@@ -97,9 +97,7 @@ function PayoutQueueRow({
               </Link>
             </div>
             <div className="text-right">
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                ยอดที่ต้องโอน
-              </p>
+              <p className="text-xs font-medium text-muted-foreground">ยอดที่ต้องโอน</p>
               <p className="font-display text-3xl font-semibold tabular-nums tracking-tight text-ink">
                 {formatCurrency(payout.amount)}
               </p>
@@ -276,7 +274,7 @@ export default function AdminManualPayoutsPage() {
           <h2 className="font-display font-medium text-ink">
             รอโอนและอนุมัติ
             {!isLoading && pagination ? (
-              <span className="ml-1.5 text-base font-normal text-muted tabular-nums">
+              <span className="ml-1.5 text-base font-normal text-muted-foreground tabular-nums">
                 ({pagination.total.toLocaleString('th-TH')})
               </span>
             ) : null}
@@ -284,11 +282,11 @@ export default function AdminManualPayoutsPage() {
         </CardHeader>
         <CardBody className="space-y-4">
           {isLoading ? (
-            <p className="text-sm text-muted">กำลังโหลด...</p>
+            <p className="text-sm text-muted-foreground">กำลังโหลด...</p>
           ) : isError ? (
             <p className="text-sm text-destructive">โหลดรายการไม่สำเร็จ</p>
           ) : items.length === 0 ? (
-            <p className="text-sm text-muted">ไม่มีคำขอ payout รอดำเนินการ</p>
+            <p className="text-sm text-muted-foreground">ไม่มีคำขอ payout รอดำเนินการ</p>
           ) : (
             <ul className="space-y-4">
               {items.map((payout) => (
@@ -326,7 +324,7 @@ export default function AdminManualPayoutsPage() {
               >
                 ก่อนหน้า
               </Button>
-              <p className="text-sm text-muted">
+              <p className="text-sm text-muted-foreground">
                 หน้า {pagination.page} / {pagination.totalPages}
               </p>
               <Button

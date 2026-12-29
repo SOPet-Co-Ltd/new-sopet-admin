@@ -10,14 +10,14 @@ export function RequestsListSkeleton({ rows = 3 }: { rows?: number }) {
         <div key={index} className="rounded-lg border border-border bg-card px-4 py-3">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0 flex-1 space-y-2">
-              <div className="h-4 w-40 max-w-full animate-pulse rounded bg-surface" />
-              <div className="h-3 w-56 max-w-full animate-pulse rounded bg-surface" />
+              <div className="h-4 w-40 max-w-full animate-pulse rounded bg-surface motion-reduce:animate-none" />
+              <div className="h-3 w-56 max-w-full animate-pulse rounded bg-surface motion-reduce:animate-none" />
             </div>
-            <div className="h-6 w-20 shrink-0 animate-pulse rounded-full bg-surface" />
+            <div className="h-6 w-20 shrink-0 animate-pulse rounded-full bg-surface motion-reduce:animate-none" />
           </div>
           <div className="mt-3 flex gap-2">
-            <div className="h-8 w-20 animate-pulse rounded-lg bg-primary-tint" />
-            <div className="h-8 w-20 animate-pulse rounded-lg bg-surface" />
+            <div className="h-8 w-20 animate-pulse rounded-lg bg-primary-tint motion-reduce:animate-none" />
+            <div className="h-8 w-20 animate-pulse rounded-lg bg-surface motion-reduce:animate-none" />
           </div>
         </div>
       ))}

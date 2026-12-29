@@ -11,7 +11,7 @@ const variantClasses: Record<ButtonVariant, string> = {
   default: 'bg-primary text-primary-foreground hover:bg-primary-hover shadow-sm',
   secondary: 'bg-secondary-tint text-secondary hover:bg-secondary/15',
   outline: 'border border-border bg-card text-ink hover:bg-surface',
-  ghost: 'text-muted hover:bg-brand-tint hover:text-ink',
+  ghost: 'text-muted-foreground hover:bg-brand-tint hover:text-ink',
   destructive: 'bg-danger text-white hover:bg-danger/90',
 };
 

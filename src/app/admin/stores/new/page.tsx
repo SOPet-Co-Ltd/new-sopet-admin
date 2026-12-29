@@ -49,7 +49,7 @@ export default function AdminStoreNewPage() {
         back={
           <Link
             href="/admin/stores"
-            className="inline-flex items-center gap-1 text-sm text-muted hover:text-brand"
+            className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-brand"
           >
             <HiArrowLeft className="size-3.5" aria-hidden="true" />
             กลับรายการร้านค้า
@@ -82,7 +82,7 @@ export default function AdminStoreNewPage() {
             <div>
               <Label htmlFor="slug">Slug (ไม่บังคับ)</Label>
               <Input id="slug" autoComplete="off" {...form.register('slug')} className="mt-1.5" />
-              <p className="mt-1 text-xs text-muted">
+              <p className="mt-1 text-xs text-muted-foreground">
                 เว้นว่างเพื่อให้ระบบสร้าง slug อัตโนมัติ (ชื่อไทยล้วนจะได้ slug สั้นแบบสุ่ม)
               </p>
             </div>

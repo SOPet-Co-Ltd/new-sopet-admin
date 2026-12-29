@@ -74,7 +74,7 @@ export function PromotionTypeSelector({
                         </span>
                       </span>
                       <HiArrowRight
-                        className="mt-1 size-4 shrink-0 text-muted transition-colors duration-200 ease-out group-hover:text-brand group-focus-visible:text-brand motion-reduce:transition-none"
+                        className="mt-1 size-4 shrink-0 text-muted-foreground transition-colors duration-200 ease-out group-hover:text-brand group-focus-visible:text-brand motion-reduce:transition-none"
                         aria-hidden="true"
                       />
                     </Link>

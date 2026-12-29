@@ -56,16 +56,16 @@ export default function AdminReactivationRequestsPage() {
         </CardHeader>
         <CardBody className="space-y-3">
           {isLoading ? (
-            <p className="text-sm text-muted">กำลังโหลด...</p>
+            <p className="text-sm text-muted-foreground">กำลังโหลด...</p>
           ) : requests.length === 0 ? (
-            <p className="text-sm text-muted">ไม่มีคำขอ</p>
+            <p className="text-sm text-muted-foreground">ไม่มีคำขอ</p>
           ) : (
             requests.map((req) => (
               <div key={req.id} className="rounded-lg border border-border px-4 py-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <p className="font-medium text-ink">{req.title}</p>
-                    <p className="text-sm text-muted">
+                    <p className="text-sm text-muted-foreground">
                       ร้าน: {req.storeName} · ผู้ส่ง:{' '}
                       {req.submittedByFullName ?? req.submittedByEmail ?? req.submittedByUserId}
                     </p>
@@ -94,7 +94,7 @@ export default function AdminReactivationRequestsPage() {
                   </div>
                 ) : null}
                 {req.reviewNote ? (
-                  <p className="mt-2 text-sm text-muted">คำตอบ: {req.reviewNote}</p>
+                  <p className="mt-2 text-sm text-muted-foreground">คำตอบ: {req.reviewNote}</p>
                 ) : null}
 
                 {req.status === 'pending' ? (

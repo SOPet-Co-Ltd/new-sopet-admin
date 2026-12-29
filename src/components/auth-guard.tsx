@@ -58,7 +58,7 @@ export function AuthGuard({ children, requiredRole, adminPortal }: AuthGuardProp
         role="status"
         aria-live="polite"
       >
-        <p className="text-muted">กำลังโหลด...</p>
+        <p className="text-muted-foreground">กำลังโหลด...</p>
       </div>
     );
   }
@@ -70,7 +70,7 @@ export function AuthGuard({ children, requiredRole, adminPortal }: AuthGuardProp
         role="status"
         aria-live="polite"
       >
-        <p className="text-muted">กำลังโหลด...</p>
+        <p className="text-muted-foreground">กำลังโหลด...</p>
       </div>
     );
   }
@@ -86,7 +86,7 @@ export function AuthGuard({ children, requiredRole, adminPortal }: AuthGuardProp
         role="status"
         aria-live="polite"
       >
-        <p className="text-muted">กำลังโหลด...</p>
+        <p className="text-muted-foreground">กำลังโหลด...</p>
       </div>
     );
   }

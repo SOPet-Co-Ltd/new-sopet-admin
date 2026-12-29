@@ -21,7 +21,7 @@ export default function AdminBlogEditPage() {
   const deleteMutation = useDeleteBlogPost();
 
   if (isLoading) {
-    return <p className="text-muted">กำลังโหลดบทความ...</p>;
+    return <p className="text-muted-foreground">กำลังโหลดบทความ...</p>;
   }
 
   if (error || !post) {
@@ -30,7 +30,7 @@ export default function AdminBlogEditPage() {
         <p className="text-sm text-danger">{getErrorMessage(error, 'ไม่พบบทความ')}</p>
         <Link
           href="/admin/blog"
-          className="inline-flex items-center gap-1 text-sm text-muted transition-colors hover:text-brand focus-visible:rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+          className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-brand focus-visible:rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
         >
           <HiArrowLeft className="size-3.5" aria-hidden="true" />
           กลับไปรายการบทความ

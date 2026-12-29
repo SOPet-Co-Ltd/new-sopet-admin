@@ -68,7 +68,7 @@ function BlogSeoDisclosure({
       <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2.5 text-sm font-medium text-ink">
         <span className="min-w-0 text-pretty">{summary}</span>
         <HiChevronDown
-          className="size-4 shrink-0 text-muted transition-transform group-open:rotate-180"
+          className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
           aria-hidden="true"
         />
       </summary>
@@ -182,11 +182,11 @@ export function BlogSeoFields({
           ) : (
             <Label htmlFor="blog-tag-draft">แท็ก (คีย์เวิร์ด)</Label>
           )}
-          <span className="shrink-0 text-xs text-muted" aria-live="polite">
+          <span className="shrink-0 text-xs text-muted-foreground" aria-live="polite">
             {tags.length.toLocaleString('th-TH')}/{MAX_BLOG_MANUAL_TAGS.toLocaleString('th-TH')}
           </span>
         </div>
-        <p className="mt-1 text-xs text-muted text-pretty">
+        <p className="mt-1 text-xs text-muted-foreground text-pretty">
           ช่วยให้ค้นหาและ AI จัดหมวดบทความ — แท็กอัตโนมัติจากเนื้อหามีเมื่อบันทึก
         </p>
         {!tagsAtLimit ? (
@@ -216,7 +216,9 @@ export function BlogSeoFields({
             </Button>
           </div>
         ) : (
-          <p className="mt-2 text-xs text-muted">ครบจำนวนแท็กสูงสุด — ลบแท็กเพื่อเพิ่มใหม่</p>
+          <p className="mt-2 text-xs text-muted-foreground">
+            ครบจำนวนแท็กสูงสุด — ลบแท็กเพื่อเพิ่มใหม่
+          </p>
         )}
         {errors.tags?.message ? (
           <p className="mt-1 text-xs text-danger" role="alert">
@@ -266,13 +268,13 @@ export function BlogSeoFields({
         data-testid="blog-seo-snippet-preview"
         className="rounded-lg border border-border bg-surface/50 px-3 py-2.5 text-sm"
       >
-        <p className="text-xs font-medium text-muted">ตัวอย่างในผลค้นหา</p>
+        <p className="text-xs font-medium text-muted-foreground">ตัวอย่างในผลค้นหา</p>
         <p className="mt-1 font-medium text-ink text-balance">{snippetTitle || '—'}</p>
         <p className="mt-0.5 line-clamp-2 text-muted-foreground text-pretty">
           {snippetDescription || '—'}
         </p>
         {usingArticleDefaults ? (
-          <p className="mt-2 text-xs text-muted text-pretty">
+          <p className="mt-2 text-xs text-muted-foreground text-pretty">
             ใช้หัวข้อและคำอธิบายสั้นจากด้านบน — เปิดด้านล่างหากต้องการกำหนดเอง
           </p>
         ) : null}
@@ -287,7 +289,7 @@ export function BlogSeoFields({
             <Label htmlFor="blog-seo-title">ชื่อ SEO</Label>
             <span
               id="blog-seo-title-count"
-              className="shrink-0 text-xs text-muted"
+              className="shrink-0 text-xs text-muted-foreground"
               aria-live="polite"
             >
               {seoTitle.length.toLocaleString('th-TH')}/
@@ -308,7 +310,7 @@ export function BlogSeoFields({
             <Label htmlFor="blog-seo-description">คำอธิบายเมตา</Label>
             <span
               id="blog-seo-description-count"
-              className="shrink-0 text-xs text-muted"
+              className="shrink-0 text-xs text-muted-foreground"
               aria-live="polite"
             >
               {seoDescription.length.toLocaleString('th-TH')}/
@@ -360,7 +362,9 @@ export function BlogSeoFields({
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-muted">ยังไม่มีลิงก์ — เพิ่มบทความหรือสินค้าด้านล่าง</p>
+          <p className="text-sm text-muted-foreground">
+            ยังไม่มีลิงก์ — เพิ่มบทความหรือสินค้าด้านล่าง
+          </p>
         )}
 
         <RelatedLinkAddSection
@@ -464,7 +468,7 @@ function RelatedLinkAddSection({
         {productSearch.trim().length >= 2 ? (
           <ul className="mt-2 max-h-28 space-y-1 overflow-y-auto">
             {productItems.length === 0 ? (
-              <li className="text-xs text-muted">ไม่พบสินค้า</li>
+              <li className="text-xs text-muted-foreground">ไม่พบสินค้า</li>
             ) : (
               productItems.map((product) => {
                 const taken = selectedKeys.has(`product:${product.id}`);
@@ -480,7 +484,9 @@ function RelatedLinkAddSection({
                       onClick={() => onAddProduct(product.id)}
                     >
                       <span className="truncate">{product.name}</span>
-                      <span className="text-xs text-muted">{taken ? 'เลือกแล้ว' : 'เพิ่ม'}</span>
+                      <span className="text-xs text-muted-foreground">
+                        {taken ? 'เลือกแล้ว' : 'เพิ่ม'}
+                      </span>
                     </button>
                   </li>
                 );
@@ -527,13 +533,13 @@ function BlogFaqEditorSection({ disabled, faqs, errors, setValue, defaultOpen }:
         </p>
       ) : null}
       {faqs.length === 0 ? (
-        <p className="text-sm text-muted">ยังไม่มี FAQ — จะไม่แสดงบนหน้าร้าน</p>
+        <p className="text-sm text-muted-foreground">ยังไม่มี FAQ — จะไม่แสดงบนหน้าร้าน</p>
       ) : (
         <ul className="space-y-3">
           {faqs.map((_, index) => (
             <li key={index} className="space-y-2 rounded-lg border border-border p-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-medium text-muted">คำถาม {index + 1}</span>
+                <span className="text-xs font-medium text-muted-foreground">คำถาม {index + 1}</span>
                 <Button
                   type="button"
                   variant="ghost"

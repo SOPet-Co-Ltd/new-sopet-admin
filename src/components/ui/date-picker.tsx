@@ -169,12 +169,12 @@ export function DatePicker({
         onClick={handleToggle}
         className={cn(
           'h-10 w-full justify-between bg-white px-3 text-sm font-normal shadow-sm hover:bg-white focus-visible:border-brand focus-visible:ring-brand/20',
-          !hasValue && 'text-muted',
+          !hasValue && 'text-muted-foreground',
           ariaInvalid && 'border-danger ring-1 ring-danger/30',
         )}
       >
         <span className="min-w-0 truncate">{getDisplayValue(value, placeholder)}</span>
-        <HiCalendar className="size-4 shrink-0 text-muted" aria-hidden="true" />
+        <HiCalendar className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       </Button>
 
       {open ? (
@@ -218,7 +218,7 @@ export function DatePicker({
                 </select>
                 <HiChevronDown
                   aria-hidden
-                  className="pointer-events-none absolute top-1/2 right-2 size-3.5 -translate-y-1/2 text-muted"
+                  className="pointer-events-none absolute top-1/2 right-2 size-3.5 -translate-y-1/2 text-muted-foreground"
                 />
               </div>
 
@@ -240,7 +240,7 @@ export function DatePicker({
                 </select>
                 <HiChevronDown
                   aria-hidden
-                  className="pointer-events-none absolute top-1/2 right-2 size-3.5 -translate-y-1/2 text-muted"
+                  className="pointer-events-none absolute top-1/2 right-2 size-3.5 -translate-y-1/2 text-muted-foreground"
                 />
               </div>
             </div>
@@ -259,7 +259,10 @@ export function DatePicker({
 
           <div className="mb-1.5 grid grid-cols-7 gap-0.5 sm:mb-2 sm:gap-1" aria-hidden="true">
             {THAI_WEEKDAY_LABELS.map((label) => (
-              <span key={label} className="py-1 text-center text-xs font-medium text-muted">
+              <span
+                key={label}
+                className="py-1 text-center text-xs font-medium text-muted-foreground"
+              >
                 {label}
               </span>
             ))}
@@ -287,7 +290,7 @@ export function DatePicker({
                     isSelected
                       ? 'bg-brand text-white hover:bg-brand'
                       : 'text-ink hover:bg-brand-tint',
-                    isDisabled && 'cursor-not-allowed text-muted hover:bg-transparent',
+                    isDisabled && 'cursor-not-allowed text-muted-foreground hover:bg-transparent',
                   )}
                   onClick={() => {
                     onChange(cell.date ?? '');

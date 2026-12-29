@@ -25,13 +25,13 @@ export function ThemeToggle({
         onClick={toggleTheme}
         aria-label={actionLabel}
         className={cn(
-          'flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-muted transition-all hover:bg-surface hover:text-ink',
+          'flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground transition-all hover:bg-surface hover:text-ink',
           className,
         )}
       >
         <ModeIcon className="size-4 shrink-0" aria-hidden="true" />
         <span className="flex-1 text-left">{modeLabel}</span>
-        <span className="text-xs text-muted/80">สลับ</span>
+        <span className="text-xs text-muted-foreground/80">สลับ</span>
       </button>
     );
   }
