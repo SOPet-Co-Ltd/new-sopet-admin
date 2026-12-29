@@ -174,13 +174,22 @@ function AdminDashboardLayout({ children }: { children: React.ReactNode }) {
 function AdminDashboardShell({ children }: { children: React.ReactNode }) {
   const { user } = useCurrentUser();
   const { hasPermission, isOwner } = useAdminPermissions();
-  const { data: storeRequestIds } = usePendingStoreRequestIds();
-  const { data: invitationIds } = usePendingVendorInvitationIds();
-  const { data: pendingTaxonomyIds } = usePendingTaxonomyIds();
-  const { data: unreadNotificationCount } = useUnreadCount();
-  const { data: pendingImportedReviews } = usePendingImportedReviews(1, 1);
-  const { data: pendingBankTransfers } = usePendingBankTransferOrders(1, 1);
-  const { data: pendingManualPayouts } = usePendingManualPayouts(1, 1);
+  const isFullAdmin = user?.role === 'admin' || isOwner;
+  const canReadRequests = isFullAdmin || hasPermission('admin.requests.read');
+  const canReadVendors = isFullAdmin || hasPermission('admin.vendors.read');
+  const canReadTaxonomy = isFullAdmin || hasPermission('admin.taxonomy.read');
+  const canReadNotifications = isFullAdmin || hasPermission('admin.notifications.read');
+  const canReadReviews = isFullAdmin || hasPermission('admin.reviews_import.read');
+  const canReadBankTransfers = isFullAdmin || hasPermission('admin.bank_transfers.read');
+  const canReadManualPayouts = isFullAdmin || hasPermission('admin.manual_payouts.read');
+
+  const { data: storeRequestIds } = usePendingStoreRequestIds(canReadRequests);
+  const { data: invitationIds } = usePendingVendorInvitationIds(canReadVendors);
+  const { data: pendingTaxonomyIds } = usePendingTaxonomyIds(canReadTaxonomy);
+  const { data: unreadNotificationCount } = useUnreadCount(canReadNotifications);
+  const { data: pendingImportedReviews } = usePendingImportedReviews(1, 1, canReadReviews);
+  const { data: pendingBankTransfers } = usePendingBankTransferOrders(1, 1, canReadBankTransfers);
+  const { data: pendingManualPayouts } = usePendingManualPayouts(1, 1, canReadManualPayouts);
 
   const pendingRequestCount =
     (Array.isArray(storeRequestIds) ? storeRequestIds.length : 0) +

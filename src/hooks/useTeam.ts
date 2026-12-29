@@ -15,6 +15,7 @@ import {
   updateStoreMemberRole,
 } from '@/lib/api/team';
 import { applyAuthenticatedSession } from '@/lib/auth/apply-session';
+import { resetSessionCaches } from '@/lib/auth-session';
 import { queryKeys } from '@/lib/react-query/keys';
 import type { InviteStoreMemberInput, LoginResult } from '@/types';
 
@@ -119,8 +120,7 @@ export function useAcceptStoreMemberInvitation() {
     mutationFn: acceptStoreMemberInvitation,
     onSuccess: async (result) => {
       await applyAuthenticatedSession(result.user);
-      queryClient.invalidateQueries({ queryKey: queryKeys.stores.myStores() });
-      queryClient.invalidateQueries({ queryKey: queryKeys.team.all });
+      resetSessionCaches(queryClient);
     },
   });
 }

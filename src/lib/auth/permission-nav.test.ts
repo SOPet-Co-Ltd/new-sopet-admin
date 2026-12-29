@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { ADMIN_NAV_PERMISSIONS, filterNavByPermissions } from '@/lib/auth/permission-nav';
+import {
+  ADMIN_NAV_PERMISSIONS,
+  filterNavByPermissions,
+  getFirstAllowedAdminPath,
+} from '@/lib/auth/permission-nav';
 
 describe('filterNavByPermissions', () => {
   const sections = [
@@ -25,5 +29,27 @@ describe('filterNavByPermissions', () => {
       false,
     );
     expect(result[0].items.map((i) => i.href)).toEqual(['/admin/team']);
+  });
+});
+
+describe('getFirstAllowedAdminPath', () => {
+  it('returns analytics for owners', () => {
+    expect(getFirstAllowedAdminPath(() => false, true)).toBe('/admin/analytics');
+  });
+
+  it('returns first permitted admin route when analytics is not granted', () => {
+    expect(getFirstAllowedAdminPath((id) => id === 'admin.orders.read', false)).toBe(
+      '/admin/orders',
+    );
+  });
+
+  it('falls back to /admin/profile when staff has no matching nav permissions', () => {
+    expect(getFirstAllowedAdminPath(() => false, false)).toBe('/admin/profile');
+  });
+
+  it('does not pick /guide/admin ahead of /admin/profile', () => {
+    expect(getFirstAllowedAdminPath((id) => id === 'admin.analytics.read', false)).toBe(
+      '/admin/analytics',
+    );
   });
 });
