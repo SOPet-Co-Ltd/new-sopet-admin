@@ -9,13 +9,17 @@ import {
 import { useAdminPermissions } from '@/hooks/usePermissions';
 
 export function AdminTeamRolesTab() {
-  const { hasPermission, isOwner } = useAdminPermissions();
+  const { hasPermission, isOwner, isLoading: permissionsLoading } = useAdminPermissions();
   const canManage = isOwner || hasPermission('admin.roles.manage');
   const canView = isOwner || hasPermission('admin.roles.read') || canManage;
 
-  const { data: roles = [], isLoading: rolesLoading } = useAdminRoles();
-  const { data: catalog } = useAdminPermissionCatalog();
+  const rolesQuery = useAdminRoles(canView);
+  const catalogQuery = useAdminPermissionCatalog(canView);
   const mutations = useAdminRoleMutations();
+
+  if (permissionsLoading && !canView) {
+    return <p className="text-sm text-muted-foreground">กำลังโหลด...</p>;
+  }
 
   if (!canView) {
     return <p className="text-sm text-muted-foreground">คุณไม่มีสิทธิ์ดูบทบาทและสิทธิ์</p>;
@@ -23,20 +27,25 @@ export function AdminTeamRolesTab() {
 
   return (
     <IamRolesPanel
-      roles={roles}
-      catalog={catalog}
+      roles={rolesQuery.data ?? []}
+      catalog={catalogQuery.data}
       canManage={canManage}
-      isLoading={rolesLoading}
+      isLoading={rolesQuery.isLoading}
+      loadError={rolesQuery.error}
+      onRetryLoad={() => void rolesQuery.refetch()}
+      isCatalogLoading={catalogQuery.isLoading}
+      catalogError={catalogQuery.error}
+      onRetryCatalog={() => void catalogQuery.refetch()}
       isSaving={
         mutations.create.isPending ||
         mutations.update.isPending ||
         mutations.remove.isPending ||
         mutations.resetPreset.isPending
       }
-      onCreate={(input) => mutations.create.mutate(input)}
-      onUpdate={(roleId, input) => mutations.update.mutate({ roleId, input })}
-      onDelete={(roleId) => mutations.remove.mutate(roleId)}
-      onResetPreset={(roleId) => mutations.resetPreset.mutate(roleId)}
+      onCreate={(input) => mutations.create.mutateAsync(input)}
+      onUpdate={(roleId, input) => mutations.update.mutateAsync({ roleId, input })}
+      onDelete={(roleId) => mutations.remove.mutateAsync(roleId)}
+      onResetPreset={(roleId) => mutations.resetPreset.mutateAsync(roleId)}
     />
   );
 }

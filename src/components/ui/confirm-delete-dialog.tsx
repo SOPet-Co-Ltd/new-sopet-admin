@@ -81,7 +81,7 @@ export function ConfirmDeleteDialog({
         </DialogHeader>
 
         <div className="space-y-4">
-          {description ? <div className="text-sm text-muted">{description}</div> : null}
+          {description ? <div className="text-sm text-muted-foreground">{description}</div> : null}
 
           <div className="space-y-2">
             <Label htmlFor="confirm-delete-text" required>

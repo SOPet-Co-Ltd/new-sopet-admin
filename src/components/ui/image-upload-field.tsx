@@ -103,7 +103,7 @@ export function ImageUploadField({
           />
         ) : (
           <div
-            className="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg border border-dashed border-border bg-cream text-xs text-muted"
+            className="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg border border-dashed border-border bg-cream text-xs text-muted-foreground"
             aria-hidden
           >
             ไม่มีรูป
@@ -140,11 +140,11 @@ export function ImageUploadField({
             </Button>
           ) : null}
           {showUrl && value ? (
-            <p className="truncate text-xs text-muted" title={value}>
+            <p className="truncate text-xs text-muted-foreground" title={value}>
               {value}
             </p>
           ) : (
-            <p className="text-xs text-muted">{rules.helperText}</p>
+            <p className="text-xs text-muted-foreground">{rules.helperText}</p>
           )}
         </div>
       </div>
@@ -154,7 +154,7 @@ export function ImageUploadField({
         </p>
       ) : null}
       {!message && isUploading ? (
-        <p className="text-xs text-muted" aria-live="polite">
+        <p className="text-xs text-muted-foreground" aria-live="polite">
           กำลังแปลงเป็น WebP และอัปโหลด...
         </p>
       ) : null}

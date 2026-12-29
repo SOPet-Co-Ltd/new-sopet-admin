@@ -135,7 +135,7 @@ export default function AdminReviewsPage() {
           <h2 className="font-display font-medium text-ink">
             รออนุมัติ
             {!isLoading && pagination ? (
-              <span className="ml-1.5 text-base font-normal text-muted tabular-nums">
+              <span className="ml-1.5 text-base font-normal text-muted-foreground tabular-nums">
                 ({pagination.total.toLocaleString('th-TH')})
               </span>
             ) : null}
@@ -143,11 +143,11 @@ export default function AdminReviewsPage() {
         </CardHeader>
         <CardBody className="space-y-4">
           {isLoading ? (
-            <p className="text-sm text-muted">กำลังโหลด...</p>
+            <p className="text-sm text-muted-foreground">กำลังโหลด...</p>
           ) : isError ? (
             <p className="text-sm text-destructive">โหลดรายการไม่สำเร็จ</p>
           ) : items.length === 0 ? (
-            <p className="text-sm text-muted">ไม่มีรีวิวรออนุมัติ</p>
+            <p className="text-sm text-muted-foreground">ไม่มีรีวิวรออนุมัติ</p>
           ) : (
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -167,7 +167,7 @@ export default function AdminReviewsPage() {
                 </label>
                 {selectedCount > 0 ? (
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm text-muted tabular-nums">
+                    <span className="text-sm text-muted-foreground tabular-nums">
                       เลือกแล้ว {selectedCount.toLocaleString('th-TH')}
                     </span>
                     <Button
@@ -217,16 +217,18 @@ export default function AdminReviewsPage() {
                       />
                       <div className="min-w-0 space-y-1 text-sm">
                         <p className="font-medium text-ink">{review.productName}</p>
-                        <p className="text-muted">
+                        <p className="text-muted-foreground">
                           {review.customerName} · ★ {review.rating} · {formatDate(review.createdAt)}
                         </p>
                         {review.comment ? (
                           <p className="whitespace-pre-wrap text-ink">{review.comment}</p>
                         ) : (
-                          <p className="text-muted">(ไม่มีข้อความ)</p>
+                          <p className="text-muted-foreground">(ไม่มีข้อความ)</p>
                         )}
                         {review.images.length > 0 ? (
-                          <p className="text-xs text-muted">{review.images.length} รูปแนบ</p>
+                          <p className="text-xs text-muted-foreground">
+                            {review.images.length} รูปแนบ
+                          </p>
                         ) : null}
                       </div>
                     </div>
@@ -263,7 +265,7 @@ export default function AdminReviewsPage() {
               >
                 ก่อนหน้า
               </Button>
-              <span className="text-sm text-muted tabular-nums">
+              <span className="text-sm text-muted-foreground tabular-nums">
                 หน้า {pagination.page} / {pagination.totalPages}
               </span>
               <Button

@@ -74,7 +74,7 @@ export default function EditPetTypePage() {
   }
 
   if (isLoading) {
-    return <p className="text-muted">กำลังโหลด...</p>;
+    return <p className="text-muted-foreground">กำลังโหลด...</p>;
   }
 
   if (error || !petType) {
@@ -96,7 +96,7 @@ export default function EditPetTypePage() {
         back={
           <Link
             href="/admin/taxonomy"
-            className="inline-flex items-center gap-1 text-sm text-muted transition-colors hover:text-brand"
+            className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-brand"
           >
             <HiArrowLeft className="size-4" aria-hidden="true" />
             กลับ
@@ -148,7 +148,7 @@ export default function EditPetTypePage() {
                   {form.formState.errors.slug.message}
                 </p>
               ) : (
-                <p id="pet-type-slug-hint" className="mt-1 text-xs text-muted">
+                <p id="pet-type-slug-hint" className="mt-1 text-xs text-muted-foreground">
                   ใช้ใน URL และตัวกรอง — เปลี่ยนแล้วลิงก์เดิมอาจใช้ไม่ได้
                 </p>
               )}

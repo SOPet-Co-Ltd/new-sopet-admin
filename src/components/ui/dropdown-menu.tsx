@@ -28,7 +28,7 @@ export const DropdownMenuSubTrigger = React.forwardRef<
     {...props}
   >
     {children}
-    <HiChevronRight className="ml-auto size-4 text-muted" aria-hidden="true" />
+    <HiChevronRight className="ml-auto size-4 text-muted-foreground" aria-hidden="true" />
   </DropdownMenuPrimitive.SubTrigger>
 ));
 DropdownMenuSubTrigger.displayName = DropdownMenuPrimitive.SubTrigger.displayName;
@@ -161,6 +161,9 @@ export function DropdownMenuShortcut({
   ...props
 }: React.HTMLAttributes<HTMLSpanElement>) {
   return (
-    <span className={cn('ml-auto text-xs tracking-widest text-muted', className)} {...props} />
+    <span
+      className={cn('ml-auto text-xs tracking-widest text-muted-foreground', className)}
+      {...props}
+    />
   );
 }

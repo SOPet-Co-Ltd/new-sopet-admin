@@ -12,7 +12,7 @@ export default function AdminPromotionEditPage() {
   const updateMutation = useUpdatePromotion();
 
   if (isLoading) {
-    return <p className="text-muted">กำลังโหลดโปรโมชัน...</p>;
+    return <p className="text-muted-foreground">กำลังโหลดโปรโมชัน...</p>;
   }
 
   if (error || isNotFound || !promotion) {

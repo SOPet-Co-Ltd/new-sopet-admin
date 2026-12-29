@@ -19,7 +19,7 @@ export function EmailContainerShellPreview({ htmlShell }: { htmlShell: string })
   return (
     <section
       aria-label="ตัวอย่างคอนเทนเนอร์"
-      className="rounded-xl border border-border bg-[#F4F1F8] p-4"
+      className="rounded-xl border border-border bg-primary-tint p-4"
     >
       <h2 className="mb-3 text-sm font-semibold text-ink">ตัวอย่างโครง</h2>
       {!previewDoc ? (

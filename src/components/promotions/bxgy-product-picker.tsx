@@ -244,7 +244,7 @@ function BxGyProductPickerInner({
       {open ? (
         <div className="absolute z-20 mt-1 max-h-60 w-full overflow-auto rounded-lg border border-border bg-white shadow-[var(--shadow-elevated)]">
           {isLoadingResults ? (
-            <p className="px-3 py-2 text-sm text-muted" role="status">
+            <p className="px-3 py-2 text-sm text-muted-foreground" role="status">
               กำลังค้นหา...
             </p>
           ) : fetchError ? (
@@ -257,7 +257,7 @@ function BxGyProductPickerInner({
               </Button>
             </div>
           ) : products.length === 0 ? (
-            <p className="px-3 py-2 text-sm text-muted">{emptyMessage}</p>
+            <p className="px-3 py-2 text-sm text-muted-foreground">{emptyMessage}</p>
           ) : (
             <ul id={listboxId} role="listbox">
               {products.map((product) => (

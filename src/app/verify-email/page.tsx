@@ -61,7 +61,7 @@ function VerifyEmailContent() {
     return (
       <Card className="w-full max-w-md">
         <CardBody className="text-center">
-          <p className="text-muted">กำลังยืนยันอีเมล...</p>
+          <p className="text-muted-foreground">กำลังยืนยันอีเมล...</p>
         </CardBody>
       </Card>
     );
@@ -86,7 +86,7 @@ function VerifyEmailContent() {
     <Card className="w-full max-w-md">
       <CardBody className="space-y-4 text-center">
         <h1 className="font-display text-xl font-semibold text-ink">ยืนยันอีเมลสำเร็จ</h1>
-        <p className="text-sm text-muted" role="status">
+        <p className="text-sm text-muted-foreground" role="status">
           {message ?? 'อีเมลของคุณได้รับการยืนยันแล้ว'}
         </p>
         <Button className="w-full" onClick={() => router.replace('/login')}>
@@ -100,7 +100,7 @@ function VerifyEmailContent() {
 export default function VerifyEmailPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-cream px-4 py-12">
-      <Suspense fallback={<p className="text-muted">กำลังโหลด...</p>}>
+      <Suspense fallback={<p className="text-muted-foreground">กำลังโหลด...</p>}>
         <VerifyEmailContent />
       </Suspense>
     </div>

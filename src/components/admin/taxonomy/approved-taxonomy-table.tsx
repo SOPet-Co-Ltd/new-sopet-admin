@@ -53,7 +53,7 @@ export function ApprovedTaxonomyTable({
               className="h-10 w-10 rounded-md border border-border object-cover"
             />
           ) : (
-            <span className="text-xs text-muted">—</span>
+            <span className="text-xs text-muted-foreground">—</span>
           );
         },
         meta: { className: 'w-16' },
@@ -69,7 +69,9 @@ export function ApprovedTaxonomyTable({
       {
         accessorKey: 'slug',
         header: ({ column }) => <SortableHeader column={column}>Slug</SortableHeader>,
-        cell: ({ row }) => <span className="text-sm text-muted">{row.original.slug}</span>,
+        cell: ({ row }) => (
+          <span className="text-sm text-muted-foreground">{row.original.slug}</span>
+        ),
         meta: { className: 'hidden md:table-cell' },
       },
       {

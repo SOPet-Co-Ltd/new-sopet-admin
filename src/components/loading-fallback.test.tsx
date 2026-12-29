@@ -4,7 +4,7 @@ import { LoadingFallback } from './loading-fallback';
 
 const OUTER_SHELL = 'flex min-h-[50vh] flex-col items-center justify-center gap-4 px-6 text-center';
 const TITLE_CLASSES = 'font-display text-2xl text-ink';
-const MESSAGE_CLASSES = 'mt-2 max-w-md text-muted';
+const MESSAGE_CLASSES = 'mt-2 max-w-md text-muted-foreground';
 
 describe('LoadingFallback', () => {
   it('shows Thai default title กำลังโหลด...', () => {

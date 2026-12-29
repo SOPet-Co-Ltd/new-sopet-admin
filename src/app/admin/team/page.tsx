@@ -79,7 +79,7 @@ export default function AdminTeamPage() {
   const { isOwner, hasPermission } = useAdminPermissions();
   const canViewRoles =
     isOwner || hasPermission('admin.roles.read') || hasPermission('admin.roles.manage');
-  const { data: iamRoles = [] } = useAdminRoles();
+  const { data: iamRoles = [] } = useAdminRoles(canViewRoles);
   const { user: currentUser } = useCurrentUser();
   const { data: members = [], isLoading: membersLoading } = useAdminTeamMembers();
   const { data: invitations = [], isLoading: invitationsLoading } = usePendingAdminInvitations();

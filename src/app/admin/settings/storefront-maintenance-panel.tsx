@@ -121,7 +121,7 @@ export function StorefrontMaintenancePanel() {
     <Card>
       <CardHeader>
         <h2 className="font-display font-medium text-ink">สถานะหน้าร้าน</h2>
-        <p className="text-sm text-muted">
+        <p className="text-sm text-muted-foreground">
           เมื่อปิดหน้าร้าน ลูกค้าที่เข้าเว็บจะถูกนำไปยังหน้าบำรุงรักษา หากกำหนดเวลาสิ้นสุด
           ระบบจะเปิดหน้าร้านให้อัตโนมัติเมื่อครบเวลา
         </p>
@@ -147,7 +147,7 @@ export function StorefrontMaintenancePanel() {
                 <span className="block text-sm font-medium text-ink">
                   ปิดหน้าร้าน (แสดงหน้าบำรุงรักษา)
                 </span>
-                <span className="mt-0.5 block text-sm text-muted">
+                <span className="mt-0.5 block text-sm text-muted-foreground">
                   {enabled
                     ? 'ลูกค้าจะเห็นหน้าบำรุงรักษาแทนหน้าร้านปกติ'
                     : 'หน้าร้านเปิดตามปกติ (ค่าเริ่มต้น)'}
@@ -228,7 +228,7 @@ export function StorefrontMaintenancePanel() {
                       />
                     )}
                   />
-                  <p className="text-sm text-muted">
+                  <p className="text-sm text-muted-foreground">
                     หากระบุเวลา ระบบจะเปิดหน้าร้านให้อัตโนมัติเมื่อครบกำหนด
                   </p>
                   {form.formState.errors.untilAt ? (

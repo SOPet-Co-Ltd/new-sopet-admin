@@ -58,6 +58,17 @@ function firstNonLocalCandidate(...candidates: Array<string | undefined>): strin
   return undefined;
 }
 
+function readBrowserGraphqlWsEnv(): Record<string, string | undefined> {
+  // Literal member expressions are required so Next.js/Turbopack statically
+  // inlines NEXT_PUBLIC_* values into browser bundles.
+  return {
+    NEXT_PUBLIC_GRAPHQL_WS_URL: process.env.NEXT_PUBLIC_GRAPHQL_WS_URL,
+    NEXT_PUBLIC_GRAPHQL_BACKEND_ORIGIN: process.env.NEXT_PUBLIC_GRAPHQL_BACKEND_ORIGIN,
+    NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
+    GRAPHQL_SSR_URL: process.env.GRAPHQL_SSR_URL,
+  };
+}
+
 /**
  * Browser WebSocket URL for GraphQL subscriptions (direct to API).
  * Prefer an explicit WS URL, then public API hosts. Local fallback is localhost.
@@ -66,7 +77,7 @@ function firstNonLocalCandidate(...candidates: Array<string | undefined>): strin
  * via next.config when the public vars are unset (see next.config.ts).
  */
 export function resolveBrowserGraphqlWsUrl(
-  env: Record<string, string | undefined> = process.env,
+  env: Record<string, string | undefined> = readBrowserGraphqlWsEnv(),
 ): string {
   const explicit = env.NEXT_PUBLIC_GRAPHQL_WS_URL?.trim();
   if (explicit) {

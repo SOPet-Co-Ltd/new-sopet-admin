@@ -94,7 +94,7 @@ function StoreInvitePageContent() {
   }
 
   if (previewQuery.isLoading) {
-    return <p className="text-muted">กำลังโหลดคำเชิญ...</p>;
+    return <p className="text-muted-foreground">กำลังโหลดคำเชิญ...</p>;
   }
 
   if (previewQuery.isError || !preview) {
@@ -125,22 +125,22 @@ function StoreInvitePageContent() {
       <CardBody className="space-y-5">
         <div>
           <h1 className="font-display text-xl font-semibold text-ink">คำเชิญเข้าร่วมทีมร้าน</h1>
-          <p className="mt-1 text-sm text-muted">
+          <p className="mt-1 text-sm text-muted-foreground">
             คุณได้รับเชิญให้เข้าร่วมทีมร้าน <strong>{preview.storeName}</strong>
           </p>
         </div>
 
         <dl className="space-y-2 rounded-lg border border-border bg-surface px-4 py-3 text-sm">
           <div className="flex justify-between gap-4">
-            <dt className="text-muted">อีเมล</dt>
+            <dt className="text-muted-foreground">อีเมล</dt>
             <dd className="text-ink">{preview.email}</dd>
           </div>
           <div className="flex justify-between gap-4">
-            <dt className="text-muted">บทบาท</dt>
+            <dt className="text-muted-foreground">บทบาท</dt>
             <dd className="text-ink">{roleLabel}</dd>
           </div>
           <div className="flex justify-between gap-4">
-            <dt className="text-muted">หมดอายุ</dt>
+            <dt className="text-muted-foreground">หมดอายุ</dt>
             <dd className="text-ink">{formatExpiry(preview.expiresAt)}</dd>
           </div>
         </dl>
@@ -174,7 +174,7 @@ function StoreInvitePageContent() {
           </div>
         ) : preview.userExists ? (
           <div className="space-y-3">
-            <p className="text-sm text-muted">
+            <p className="text-sm text-muted-foreground">
               อีเมลนี้มีบัญชีอยู่แล้ว กรุณาเข้าสู่ระบบเพื่อตอบรับคำเชิญ
             </p>
             <Button asChild>
@@ -183,7 +183,7 @@ function StoreInvitePageContent() {
           </div>
         ) : (
           <form onSubmit={form.handleSubmit(onRegisterAndAccept)} className="space-y-4">
-            <p className="text-sm text-muted">สร้างบัญชีผู้ขายเพื่อเข้าร่วมทีมร้านนี้</p>
+            <p className="text-sm text-muted-foreground">สร้างบัญชีผู้ขายเพื่อเข้าร่วมทีมร้านนี้</p>
 
             <div>
               <Label htmlFor="email">อีเมล</Label>
@@ -255,7 +255,7 @@ function StoreInvitePageContent() {
 export default function StoreInvitePage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-cream px-4 py-12">
-      <Suspense fallback={<p className="text-muted">กำลังโหลด...</p>}>
+      <Suspense fallback={<p className="text-muted-foreground">กำลังโหลด...</p>}>
         <StoreInvitePageContent />
       </Suspense>
     </div>

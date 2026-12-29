@@ -223,7 +223,7 @@ function AdminOrderStatusEditForm({
                 </SelectContent>
               </Select>
               {providers.length === 0 ? (
-                <p className="mt-1 text-xs text-muted">
+                <p className="mt-1 text-xs text-muted-foreground">
                   ยังไม่มีผู้ให้บริการขนส่งในระบบ กรุณาเพิ่มที่เมนูจัดการขนส่ง
                 </p>
               ) : null}
@@ -541,15 +541,15 @@ function AdminOrderManualPayForm({ order, onClose }: { order: Order; onClose: ()
       <div className="space-y-3">
         <div className="space-y-1.5 rounded-lg border border-border bg-surface/50 p-3 text-sm">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-muted">เลขคำสั่งซื้อ</span>
+            <span className="text-muted-foreground">เลขคำสั่งซื้อ</span>
             <span className="font-medium text-ink">{order.orderNumber}</span>
           </div>
           <div className="flex items-center justify-between gap-2">
-            <span className="text-muted">ช่องทางชำระเงิน</span>
+            <span className="text-muted-foreground">ช่องทางชำระเงิน</span>
             <span className="font-medium text-ink">{labelPaymentMethod(order.paymentMethod)}</span>
           </div>
           <div className="flex items-center justify-between gap-2">
-            <span className="text-muted">ยอดรวมสุทธิ</span>
+            <span className="text-muted-foreground">ยอดรวมสุทธิ</span>
             <span className="font-semibold tabular-nums text-ink">
               {formatCurrency(order.total)}
             </span>

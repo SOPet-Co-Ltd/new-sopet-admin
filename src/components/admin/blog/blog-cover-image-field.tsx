@@ -86,7 +86,7 @@ export function BlogCoverImageField({
           // eslint-disable-next-line @next/next/no-img-element
           <img src={displayUrl} alt="" className="h-full w-full object-cover" />
         ) : (
-          <div className="flex h-full min-h-[8rem] items-center justify-center text-sm text-muted">
+          <div className="flex h-full min-h-[8rem] items-center justify-center text-sm text-muted-foreground">
             ไม่มีรูปปก
           </div>
         )}
@@ -123,14 +123,14 @@ export function BlogCoverImageField({
           </Button>
         ) : null}
       </div>
-      <p className="text-xs text-muted">{rules.helperText}</p>
+      <p className="text-xs text-muted-foreground">{rules.helperText}</p>
       {message ? (
         <p className="text-xs text-danger" role="alert">
           {message}
         </p>
       ) : null}
       {!message && isUploading ? (
-        <p className="text-xs text-muted" aria-live="polite">
+        <p className="text-xs text-muted-foreground" aria-live="polite">
           กำลังแปลงเป็น WebP และอัปโหลด...
         </p>
       ) : null}

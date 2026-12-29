@@ -61,7 +61,7 @@ export function BlogPostListItem({ post, storefrontUrl }: BlogPostListItemProps)
               {excerpt}
             </p>
           ) : null}
-          <p className="text-xs text-muted tabular-nums">
+          <p className="text-xs text-muted-foreground tabular-nums">
             {slug ? `/blog/${slug}` : 'ยังไม่มี slug'}
             <span aria-hidden="true"> · </span>
             <span>อัปเดต {formatUpdatedAt(post.updatedAt)}</span>

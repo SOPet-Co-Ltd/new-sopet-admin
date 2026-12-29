@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
   getApiBaseUrl,
+  getGraphqlWsUrl,
   resolveBrowserGraphqlUrl,
   resolveBrowserGraphqlWsUrl,
   resolvePublicApiBaseUrl,
@@ -86,6 +87,20 @@ describe('resolveBrowserGraphqlWsUrl', () => {
 
   it('converts https API origins with toGraphqlWsUrl', () => {
     expect(toGraphqlWsUrl('https://api-uat.sopet.org')).toBe('wss://api-uat.sopet.org/graphql');
+  });
+
+  it('reads literal process.env.NEXT_PUBLIC_* keys in browser bundles', () => {
+    vi.stubGlobal('window', {});
+    vi.stubEnv('NEXT_PUBLIC_GRAPHQL_WS_URL', 'wss://api.sopet.org/graphql');
+    expect(getGraphqlWsUrl()).toBe('wss://api.sopet.org/graphql');
+  });
+
+  it('does not fall back to localhost when NEXT_PUBLIC_API_URL is set in browser', () => {
+    vi.stubGlobal('window', {});
+    vi.stubEnv('NEXT_PUBLIC_GRAPHQL_WS_URL', '');
+    vi.stubEnv('NEXT_PUBLIC_GRAPHQL_BACKEND_ORIGIN', '');
+    vi.stubEnv('NEXT_PUBLIC_API_URL', 'https://api-new-uat.sopet.org');
+    expect(getGraphqlWsUrl()).toBe('wss://api-new-uat.sopet.org/graphql');
   });
 });
 

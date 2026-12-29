@@ -197,7 +197,7 @@ export default function AdminAuditLogsPage() {
           </span>
           <HiChevronDown
             className={cn(
-              'size-4 shrink-0 text-muted transition-transform duration-150 ease-out motion-reduce:transition-none',
+              'size-4 shrink-0 text-muted-foreground transition-transform duration-150 ease-out motion-reduce:transition-none',
               filtersOpen && 'rotate-180',
             )}
             aria-hidden="true"
@@ -326,7 +326,7 @@ export default function AdminAuditLogsPage() {
       />
 
       {pagination && pagination.totalPages > 1 ? (
-        <div className="mt-4 flex items-center justify-between text-sm text-muted">
+        <div className="mt-4 flex items-center justify-between text-sm text-muted-foreground">
           <span>
             หน้า {pagination.page} จาก {pagination.totalPages} (ทั้งหมด {pagination.total} รายการ)
           </span>

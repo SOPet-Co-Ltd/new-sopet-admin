@@ -45,7 +45,7 @@ function entryHasDocs(entry: ErrorCatalogEntry): boolean {
 function CatalogDocField({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0 space-y-1.5">
-      <dt className="text-xs font-semibold tracking-wide text-muted-foreground">{label}</dt>
+      <dt className="text-xs font-semibold text-muted-foreground">{label}</dt>
       <dd className="break-words text-sm leading-relaxed text-ink">{value}</dd>
     </div>
   );
@@ -86,7 +86,7 @@ function CatalogEntryRow({
       {hasDocs ? (
         <HiChevronDown
           className={cn(
-            'mt-1 size-4 shrink-0 text-muted transition-transform',
+            'mt-1 size-4 shrink-0 text-muted-foreground transition-transform',
             expanded && 'rotate-180',
           )}
           aria-hidden="true"
@@ -156,7 +156,7 @@ function GroupSection({
       >
         <HiChevronRight
           className={cn(
-            'size-4 shrink-0 text-muted transition-transform',
+            'size-4 shrink-0 text-muted-foreground transition-transform',
             !collapsed && 'rotate-90',
           )}
           aria-hidden="true"
