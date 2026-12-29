@@ -11,6 +11,7 @@ import {
   setAdminActive,
 } from '@/lib/api/adminTeam';
 import { applyAuthenticatedSession } from '@/lib/auth/apply-session';
+import { resetSessionCaches } from '@/lib/auth-session';
 import { queryKeys } from '@/lib/react-query/keys';
 import type { InviteAdminInput, LoginResult } from '@/types';
 
@@ -69,10 +70,12 @@ export function useAdminInvitationByToken(token: string) {
 }
 
 export function useAcceptAdminInvitation() {
+  const queryClient = useQueryClient();
   return useMutation<LoginResult, Error, { token: string; password: string; fullName: string }>({
     mutationFn: acceptAdminInvitation,
     onSuccess: async (result) => {
       await applyAuthenticatedSession(result.user);
+      resetSessionCaches(queryClient);
     },
   });
 }

@@ -4,13 +4,18 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { hasClientSession } from '@/lib/api/client';
 import { getDashboardPath, useCurrentUser } from '@/hooks/useAuth';
+import { useAuthStore } from '@/stores/auth.store';
 
 export default function HomePage() {
   const router = useRouter();
+  const hasHydrated = useAuthStore((s) => s.hasHydrated);
   const { user, isAuthenticated } = useCurrentUser();
   const hasToken = typeof window !== 'undefined' && hasClientSession();
 
   useEffect(() => {
+    if (!hasHydrated) {
+      return;
+    }
     if (!isAuthenticated || !hasToken) {
       router.replace('/login');
       return;
@@ -19,7 +24,7 @@ export default function HomePage() {
     if (role) {
       router.replace(getDashboardPath(role));
     }
-  }, [hasToken, isAuthenticated, router, user]);
+  }, [hasHydrated, hasToken, isAuthenticated, router, user]);
 
   return (
     <div className="flex min-h-screen items-center justify-center">

@@ -90,3 +90,26 @@ export function isAdminPathAllowed(
   }
   return true;
 }
+
+/**
+ * Return the first admin portal route allowed for the current permission set.
+ * Falls back to `/admin/profile`, which is always accessible to authenticated
+ * admin portal users, so route guards never self-redirect to a blocked route.
+ */
+export function getFirstAllowedAdminPath(
+  hasPermission: (id: string) => boolean,
+  isOwner: boolean,
+): string {
+  if (isOwner) {
+    return '/admin/analytics';
+  }
+  for (const [prefix, perm] of Object.entries(ADMIN_NAV_PERMISSIONS)) {
+    if (prefix === '/guide/admin') {
+      continue;
+    }
+    if (hasPermission(perm)) {
+      return prefix;
+    }
+  }
+  return '/admin/profile';
+}

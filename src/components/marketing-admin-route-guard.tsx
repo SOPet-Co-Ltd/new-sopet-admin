@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { isMarketingAllowedAdminPath } from '@/lib/auth/admin-portal-access';
-import { isAdminPathAllowed } from '@/lib/auth/permission-nav';
+import { getFirstAllowedAdminPath, isAdminPathAllowed } from '@/lib/auth/permission-nav';
 import { useCurrentUser } from '@/hooks/useAuth';
 import { useAdminPermissions } from '@/hooks/usePermissions';
 
@@ -21,14 +21,19 @@ export function MarketingAdminRouteGuard({ children }: { children: React.ReactNo
       : isAdminPathAllowed(pathname, hasPermission, isOwner)
     : true;
 
+  const fallbackPath =
+    user?.role === 'marketing'
+      ? '/admin/analytics'
+      : getFirstAllowedAdminPath(hasPermission, isOwner);
+
   useEffect(() => {
     if (!restrictedStaff || isLoading) {
       return;
     }
-    if (!pathAllowed) {
-      router.replace('/admin/analytics');
+    if (!pathAllowed && fallbackPath !== pathname) {
+      router.replace(fallbackPath);
     }
-  }, [pathname, router, restrictedStaff, pathAllowed, isLoading]);
+  }, [pathname, router, restrictedStaff, pathAllowed, isLoading, fallbackPath]);
 
   if (restrictedStaff && !pathAllowed) {
     return (
