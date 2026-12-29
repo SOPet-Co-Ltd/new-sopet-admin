@@ -133,11 +133,12 @@ export function usePendingBrands() {
   });
 }
 
-export function usePendingTaxonomyIds() {
+export function usePendingTaxonomyIds(enabled = true) {
   return useQuery({
     staleTime: TAXONOMY_STALE_TIME,
     queryKey: [...queryKeys.taxonomy.all, 'pendingIds'] as const,
     queryFn: getPendingTaxonomyIds,
+    enabled,
   });
 }
 

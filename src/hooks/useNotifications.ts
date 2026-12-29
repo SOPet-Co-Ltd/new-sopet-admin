@@ -19,10 +19,11 @@ export function useNotifications(unreadOnly?: boolean) {
   });
 }
 
-export function useUnreadCount() {
+export function useUnreadCount(enabled = true) {
   return useQuery({
     queryKey: queryKeys.notifications.unreadCount(),
     queryFn: getUnreadCount,
+    enabled,
   });
 }
 

@@ -1,7 +1,7 @@
 import { ACCESS_TOKEN } from '@/lib/config';
 import { getPortalRoleFromToken } from '@/lib/jwt';
 
-export type AuthRole = 'admin' | 'marketing' | 'vendor';
+export type AuthRole = 'admin' | 'admin_staff' | 'marketing' | 'vendor';
 
 /**
  * Decode-only UX helper — never use for authorization (SOPET-M-13).
@@ -13,12 +13,14 @@ export function getRoleFromAccessToken(token: string | undefined): AuthRole | nu
 
 export function getDashboardPathForRole(role: AuthRole): string {
   if (role === 'admin') return '/admin/stores';
-  if (role === 'marketing') return '/admin/analytics';
+  if (role === 'marketing' || role === 'admin_staff') return '/admin/analytics';
   return '/vendor';
 }
 
 /**
- * Guest-only routes: cookie presence is enough to bounce away from register.
+ * Guest-only routes: cookie presence is enough to bounce away from self-registration.
+ * Invitation acceptance routes (/register/invite*) stay accessible so a user can
+ * accept a different account's invite even if another session cookie is present.
  * Destination uses decode for UX only; AuthGuard enforces role on arrival.
  */
 export function getGuestOnlyRedirectPath(
@@ -26,12 +28,14 @@ export function getGuestOnlyRedirectPath(
   role: AuthRole | null,
   accessToken?: string,
 ): string | null {
-  const isGuestOnlyRoute = pathname === '/register' || pathname.startsWith('/register/');
+  const isInviteRoute = pathname === '/register/invite' || pathname.startsWith('/register/invite/');
+  const isGuestOnlyRoute =
+    !isInviteRoute && (pathname === '/register' || pathname.startsWith('/register/'));
   if (!isGuestOnlyRoute || !accessToken) {
     return null;
   }
 
-  if (role === 'admin' || role === 'marketing' || role === 'vendor') {
+  if (role === 'admin' || role === 'admin_staff' || role === 'marketing' || role === 'vendor') {
     return getDashboardPathForRole(role);
   }
 

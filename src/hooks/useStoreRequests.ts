@@ -27,10 +27,11 @@ export function usePendingStoreRequests() {
   });
 }
 
-export function usePendingStoreRequestIds() {
+export function usePendingStoreRequestIds(enabled = true) {
   return useQuery({
     queryKey: [...queryKeys.storeRequests.pending(), 'ids'] as const,
     queryFn: getPendingStoreRequestIds,
+    enabled,
   });
 }
 

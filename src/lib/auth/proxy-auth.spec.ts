@@ -63,7 +63,22 @@ describe('proxy-auth', () => {
 
     const adminToken = createFakeJwt({ role: 'admin' });
     expect(getGuestOnlyRedirectPath('/register', 'admin', adminToken)).toBe('/admin/stores');
-    expect(getGuestOnlyRedirectPath('/register/invite', 'vendor', vendorToken)).toBe('/vendor');
+
+    const staffToken = createFakeJwt({ role: 'admin_staff' });
+    expect(getRoleFromAccessToken(staffToken)).toBe('admin_staff');
+    expect(getGuestOnlyRedirectPath('/register', 'admin_staff', staffToken)).toBe(
+      '/admin/analytics',
+    );
+  });
+
+  it('keeps invitation acceptance routes accessible when another session cookie is present', () => {
+    const vendorToken = createFakeJwt({ role: 'vendor' });
+    const adminStaffToken = createFakeJwt({ role: 'admin_staff' });
+    expect(getGuestOnlyRedirectPath('/register/invite', 'vendor', vendorToken)).toBeNull();
+    expect(getGuestOnlyRedirectPath('/register/invite', 'admin_staff', adminStaffToken)).toBeNull();
+    expect(
+      getGuestOnlyRedirectPath('/register/invite/admin', 'admin_staff', adminStaffToken),
+    ).toBeNull();
   });
 
   it('allows unauthenticated users to access register', () => {
