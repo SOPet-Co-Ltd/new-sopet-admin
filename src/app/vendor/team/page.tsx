@@ -115,7 +115,7 @@ export default function VendorTeamPage() {
     isOwner ||
     hasPermission('vendor.roles.read') ||
     hasPermission('vendor.roles.manage');
-  const { data: storeRoles = [] } = useStoreRoles();
+  const { data: storeRoles = [] } = useStoreRoles(canViewRoles);
   const { data: members = [], isLoading: membersLoading } = useStoreMembers();
   const { data: invitations = [], isLoading: invitationsLoading } =
     useStoreInvitations(canManageTeam);
