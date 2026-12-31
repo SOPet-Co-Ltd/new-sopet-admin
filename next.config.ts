@@ -21,13 +21,18 @@ function cdnRemotePattern(cdnUrl: string): RemotePattern | null {
 }
 
 function imageRemotePatterns(): RemotePattern[] {
+  const isDev = process.env.NODE_ENV === 'development';
   const patterns: RemotePattern[] = [
-    {
-      protocol: 'http',
-      hostname: 'minio.sopet-backend.orb.local',
-      port: '9000',
-      pathname: '/sopet-ecommerce-files/**',
-    },
+    ...(isDev
+      ? ([
+          {
+            protocol: 'http',
+            hostname: 'minio.sopet-backend.orb.local',
+            port: '9000',
+            pathname: '/sopet-ecommerce-files/**',
+          },
+        ] as RemotePattern[])
+      : []),
     // Cloudflare R2 — UAT public bucket + any pub-*.r2.dev
     {
       protocol: 'https',
@@ -176,7 +181,7 @@ const nextConfig: NextConfig = {
   images: {
     // MinIO (OrbStack) resolves to a private IP in local dev; Next 16's image
     // optimizer blocks private IPs by default ("url parameter is not allowed").
-    dangerouslyAllowLocalIP: true,
+    dangerouslyAllowLocalIP: process.env.NODE_ENV === 'development',
     remotePatterns: imageRemotePatterns(),
   },
 };

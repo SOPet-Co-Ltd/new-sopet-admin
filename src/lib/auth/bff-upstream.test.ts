@@ -1,5 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { buildUpstreamRequestHeaders, harvestAuthTokens, redactAuthTokens } from './bff-upstream';
+import {
+  buildGraphqlSsrBypassHeaders,
+  buildUpstreamRequestHeaders,
+  DEFAULT_GRAPHQL_BFF_TIMEOUT_MS,
+  forwardGraphql,
+  getGraphqlBffTimeoutMs,
+  GRAPHQL_SSR_BYPASS_HEADER,
+  harvestAuthTokens,
+  redactAuthTokens,
+} from './bff-upstream';
 import { assertSameOrigin } from './bff-csrf';
 
 const ORIGINAL_ENV = { ...process.env };
@@ -136,5 +145,40 @@ describe('assertSameOrigin', () => {
       headers: { Origin: 'http://localhost:3001' },
     });
     expect(assertSameOrigin(request)?.status).toBe(403);
+  });
+});
+
+describe('forwardGraphql bypass secret and timeout', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('defaults timeout to 15000 ms and respects positive override', () => {
+    expect(DEFAULT_GRAPHQL_BFF_TIMEOUT_MS).toBe(15_000);
+    expect(getGraphqlBffTimeoutMs({ NODE_ENV: 'test' })).toBe(15_000);
+    expect(getGraphqlBffTimeoutMs({ NODE_ENV: 'test', GRAPHQL_BFF_TIMEOUT_MS: '8000' })).toBe(8000);
+    expect(getGraphqlBffTimeoutMs({ NODE_ENV: 'test', GRAPHQL_BFF_TIMEOUT_MS: '0' })).toBe(15_000);
+  });
+
+  it('builds bypass header only when secret is configured', () => {
+    expect(buildGraphqlSsrBypassHeaders(null)).toEqual({});
+    expect(buildGraphqlSsrBypassHeaders('shared-secret')).toEqual({
+      [GRAPHQL_SSR_BYPASS_HEADER]: 'shared-secret',
+    });
+  });
+
+  it('forwards bypass header and attaches AbortSignal timeout', async () => {
+    vi.stubEnv('GRAPHQL_SSR_BYPASS_SECRET', 'admin-bypass-secret');
+    const fetchMock = vi.fn<typeof fetch>(async () => new Response('{"data":{}}', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await forwardGraphql('{"query":"{ __typename }"}');
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const init = fetchMock.mock.calls[0]?.[1];
+    expect(init?.signal).toBeInstanceOf(AbortSignal);
+    expect((init?.headers as Record<string, string>)[GRAPHQL_SSR_BYPASS_HEADER]).toBe(
+      'admin-bypass-secret',
+    );
   });
 });
