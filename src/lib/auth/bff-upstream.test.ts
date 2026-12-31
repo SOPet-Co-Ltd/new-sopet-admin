@@ -176,9 +176,23 @@ describe('forwardGraphql bypass secret and timeout', () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const init = fetchMock.mock.calls[0]?.[1];
+    const headers = init?.headers as Record<string, string>;
     expect(init?.signal).toBeInstanceOf(AbortSignal);
-    expect((init?.headers as Record<string, string>)[GRAPHQL_SSR_BYPASS_HEADER]).toBe(
-      'admin-bypass-secret',
-    );
+    expect(headers[GRAPHQL_SSR_BYPASS_HEADER]).toBe('admin-bypass-secret');
+    expect(headers).not.toHaveProperty('x-sopet-sig');
+  });
+
+  it('attaches HMAC signature headers when BFF_SIGNING_SECRET is configured', async () => {
+    vi.stubEnv('BFF_SIGNING_SECRET', 'admin-hmac-secret');
+    const fetchMock = vi.fn<typeof fetch>(async () => new Response('{"data":{}}', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await forwardGraphql('{"query":"{ __typename }"}');
+
+    const init = fetchMock.mock.calls[0]?.[1];
+    const headers = init?.headers as Record<string, string>;
+    expect(headers['x-sopet-ts']).toMatch(/^\d+$/);
+    expect(headers['x-sopet-nonce']).toBeTruthy();
+    expect(headers['x-sopet-sig']).toMatch(/^[0-9a-f]{64}$/);
   });
 });
