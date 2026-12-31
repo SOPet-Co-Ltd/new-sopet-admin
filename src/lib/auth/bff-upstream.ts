@@ -1,3 +1,5 @@
+import { buildBffSignatureHeaders } from '@/lib/auth/bff-signature';
+
 const DEFAULT_UPSTREAM = 'http://localhost:3002/graphql';
 
 const REQUEST_ID_HEADER = 'x-request-id';
@@ -5,6 +7,34 @@ const CLIENT_IP_HEADER = 'x-sopet-client-ip';
 const VERCEL_FORWARDED_FOR_HEADER = 'x-vercel-forwarded-for';
 const FORWARDED_FOR_HEADER = 'x-forwarded-for';
 const REAL_IP_HEADER = 'x-real-ip';
+export const GRAPHQL_SSR_BYPASS_HEADER = 'x-sopet-ssr-bypass';
+export const DEFAULT_GRAPHQL_BFF_TIMEOUT_MS = 15_000;
+
+export function getGraphqlSsrBypassSecret(env: NodeJS.ProcessEnv = process.env): string | null {
+  const secret = env.GRAPHQL_SSR_BYPASS_SECRET?.trim();
+  return secret || null;
+}
+
+export function buildGraphqlSsrBypassHeaders(
+  secret: string | null = getGraphqlSsrBypassSecret(),
+): Record<string, string> {
+  if (!secret) {
+    return {};
+  }
+  return { [GRAPHQL_SSR_BYPASS_HEADER]: secret };
+}
+
+export function getGraphqlBffTimeoutMs(env: NodeJS.ProcessEnv = process.env): number {
+  const raw = env.GRAPHQL_BFF_TIMEOUT_MS?.trim();
+  if (!raw) {
+    return DEFAULT_GRAPHQL_BFF_TIMEOUT_MS;
+  }
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed) || parsed <= 0) {
+    return DEFAULT_GRAPHQL_BFF_TIMEOUT_MS;
+  }
+  return Math.floor(parsed);
+}
 
 export function getUpstreamGraphqlUrl(): string {
   return process.env.GRAPHQL_SSR_URL ?? DEFAULT_UPSTREAM;
@@ -72,18 +102,22 @@ export async function forwardGraphql(
   accessToken?: string,
   incomingRequest?: Request,
 ): Promise<{ response: Response; json: GraphQLJson }> {
+  const upstreamUrl = getUpstreamGraphqlUrl();
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
+    ...buildGraphqlSsrBypassHeaders(),
+    ...buildBffSignatureHeaders('POST', upstreamUrl),
     ...buildUpstreamRequestHeaders(incomingRequest),
   };
   if (accessToken) {
     headers.authorization = `Bearer ${accessToken}`;
   }
 
-  const response = await fetch(getUpstreamGraphqlUrl(), {
+  const response = await fetch(upstreamUrl, {
     method: 'POST',
     headers,
     body,
+    signal: AbortSignal.timeout(getGraphqlBffTimeoutMs()),
   });
 
   const raw = await response.text();

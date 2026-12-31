@@ -14,13 +14,43 @@ import {
   refreshTokensUpstream,
 } from '@/lib/auth/bff-upstream';
 
+const MAX_BFF_BODY_BYTES = 10 * 1024 * 1024;
+
 export async function POST(request: Request) {
   const csrfError = assertSameOrigin(request);
   if (csrfError) {
     return csrfError;
   }
 
+  const contentLength = Number(request.headers.get('content-length'));
+  if (Number.isFinite(contentLength) && contentLength > MAX_BFF_BODY_BYTES) {
+    return NextResponse.json(
+      {
+        errors: [
+          {
+            message: 'Request body too large',
+            extensions: { code: 'PAYLOAD_TOO_LARGE' },
+          },
+        ],
+      },
+      { status: 413 },
+    );
+  }
+
   const body = await request.text();
+  if (Buffer.byteLength(body, 'utf8') > MAX_BFF_BODY_BYTES) {
+    return NextResponse.json(
+      {
+        errors: [
+          {
+            message: 'Request body too large',
+            extensions: { code: 'PAYLOAD_TOO_LARGE' },
+          },
+        ],
+      },
+      { status: 413 },
+    );
+  }
   let accessToken = await getAccessTokenFromRequest();
   let { response: upstream, json } = await forwardGraphql(body, accessToken, request);
 
