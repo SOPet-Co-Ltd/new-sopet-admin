@@ -470,6 +470,7 @@ export type BlogPostType = {
   bodyMarkdown: Scalars['String']['output'];
   coverImageUrl?: Maybe<Scalars['String']['output']>;
   createdAt: Scalars['DateTime']['output'];
+  customJsonLd?: Maybe<Scalars['String']['output']>;
   excerpt: Scalars['String']['output'];
   faqs: Array<BlogFaqType>;
   id: Scalars['String']['output'];
@@ -593,6 +594,7 @@ export type CreateAddressInput = {
 export type CreateBlogPostInput = {
   bodyMarkdown: Scalars['String']['input'];
   coverImageUrl?: InputMaybe<Scalars['String']['input']>;
+  customJsonLd?: InputMaybe<Scalars['String']['input']>;
   excerpt: Scalars['String']['input'];
   faqs?: InputMaybe<Array<BlogFaqInput>>;
   relatedLinkRefs?: InputMaybe<Array<BlogRelatedLinkInput>>;
@@ -4299,6 +4301,7 @@ export type UpdateBankTransferDetailsInput = {
 export type UpdateBlogPostInput = {
   bodyMarkdown?: InputMaybe<Scalars['String']['input']>;
   coverImageUrl?: InputMaybe<Scalars['String']['input']>;
+  customJsonLd?: InputMaybe<Scalars['String']['input']>;
   excerpt?: InputMaybe<Scalars['String']['input']>;
   faqs?: InputMaybe<Array<BlogFaqInput>>;
   relatedLinkRefs?: InputMaybe<Array<BlogRelatedLinkInput>>;

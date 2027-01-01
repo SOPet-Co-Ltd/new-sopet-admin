@@ -3,8 +3,15 @@
 import type { ReactNode } from 'react';
 import { useMemo, useState } from 'react';
 import { HiChevronDown, HiPlus, HiXMark } from 'react-icons/hi2';
-import type { Control, FieldErrors, UseFormRegister, UseFormSetValue } from 'react-hook-form';
+import type {
+  Control,
+  FieldErrors,
+  UseFormClearErrors,
+  UseFormRegister,
+  UseFormSetValue,
+} from 'react-hook-form';
 import { useWatch } from 'react-hook-form';
+import { BlogCustomJsonLdField } from '@/components/admin/blog/blog-custom-json-ld-field';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -36,6 +43,7 @@ export type BlogSeoFieldsProps = {
   control: Control<BlogPostFormValues>;
   register: UseFormRegister<BlogPostFormValues>;
   setValue: UseFormSetValue<BlogPostFormValues>;
+  clearErrors?: UseFormClearErrors<BlogPostFormValues>;
   errors: FieldErrors<BlogPostFormValues>;
   disabled?: boolean;
   postId?: string;
@@ -45,19 +53,22 @@ export type BlogSeoFieldsProps = {
 function BlogSeoDisclosure({
   summary,
   defaultOpen = false,
+  forceOpen = false,
   children,
   className,
 }: {
   summary: ReactNode;
   defaultOpen?: boolean;
+  forceOpen?: boolean;
   children: ReactNode;
   className?: string;
 }) {
-  const [open, setOpen] = useState(defaultOpen);
+  const [open, setOpen] = useState(defaultOpen || forceOpen);
+  const isOpen = open || forceOpen;
 
   return (
     <details
-      open={open}
+      open={isOpen}
       onToggle={(event) => setOpen(event.currentTarget.open)}
       className={cn(
         'group rounded-lg border border-border',
@@ -81,6 +92,7 @@ export function BlogSeoFields({
   control,
   register,
   setValue,
+  clearErrors,
   errors,
   disabled = false,
   postId,
@@ -385,6 +397,15 @@ export function BlogSeoFields({
         errors={errors}
         setValue={setValue}
         defaultOpen={faqs.length > 0}
+      />
+
+      <BlogCustomJsonLdField
+        control={control}
+        register={register}
+        setValue={setValue}
+        clearErrors={clearErrors}
+        errors={errors}
+        disabled={disabled}
       />
     </div>
   );

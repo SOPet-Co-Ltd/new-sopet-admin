@@ -22,6 +22,7 @@ export type BlogPostFieldsFragment = {
   authorName: string;
   seoTitle: string | null;
   seoDescription: string | null;
+  customJsonLd: string | null;
   faqs: Array<{ question: string; answer: string }>;
   relatedLinkRefs: Array<{ type: Types.BlogRelatedLinkKind; targetId: string }>;
   relatedLinks: Array<{ type: Types.BlogRelatedLinkKind; title: string; href: string }>;
@@ -46,6 +47,7 @@ export type AdminBlogPostsQuery = {
     authorName: string;
     seoTitle: string | null;
     seoDescription: string | null;
+    customJsonLd: string | null;
     faqs: Array<{ question: string; answer: string }>;
     relatedLinkRefs: Array<{ type: Types.BlogRelatedLinkKind; targetId: string }>;
     relatedLinks: Array<{ type: Types.BlogRelatedLinkKind; title: string; href: string }>;
@@ -74,6 +76,7 @@ export type AdminBlogPostsConnectionQuery = {
       authorName: string;
       seoTitle: string | null;
       seoDescription: string | null;
+      customJsonLd: string | null;
       faqs: Array<{ question: string; answer: string }>;
       relatedLinkRefs: Array<{ type: Types.BlogRelatedLinkKind; targetId: string }>;
       relatedLinks: Array<{ type: Types.BlogRelatedLinkKind; title: string; href: string }>;
@@ -103,6 +106,7 @@ export type AdminBlogPostQuery = {
     authorName: string;
     seoTitle: string | null;
     seoDescription: string | null;
+    customJsonLd: string | null;
     faqs: Array<{ question: string; answer: string }>;
     relatedLinkRefs: Array<{ type: Types.BlogRelatedLinkKind; targetId: string }>;
     relatedLinks: Array<{ type: Types.BlogRelatedLinkKind; title: string; href: string }>;
@@ -130,6 +134,7 @@ export type CreateBlogPostMutation = {
     authorName: string;
     seoTitle: string | null;
     seoDescription: string | null;
+    customJsonLd: string | null;
     faqs: Array<{ question: string; answer: string }>;
     relatedLinkRefs: Array<{ type: Types.BlogRelatedLinkKind; targetId: string }>;
     relatedLinks: Array<{ type: Types.BlogRelatedLinkKind; title: string; href: string }>;
@@ -158,6 +163,7 @@ export type UpdateBlogPostMutation = {
     authorName: string;
     seoTitle: string | null;
     seoDescription: string | null;
+    customJsonLd: string | null;
     faqs: Array<{ question: string; answer: string }>;
     relatedLinkRefs: Array<{ type: Types.BlogRelatedLinkKind; targetId: string }>;
     relatedLinks: Array<{ type: Types.BlogRelatedLinkKind; title: string; href: string }>;
@@ -1704,6 +1710,7 @@ export const BlogPostFieldsFragmentDoc = {
               ],
             },
           },
+          { kind: 'Field', name: { kind: 'Name', value: 'customJsonLd' } },
           {
             kind: 'Field',
             name: { kind: 'Name', value: 'relatedLinkRefs' },
@@ -1981,6 +1988,7 @@ export const AdminBlogPostsDocument = {
               ],
             },
           },
+          { kind: 'Field', name: { kind: 'Name', value: 'customJsonLd' } },
           {
             kind: 'Field',
             name: { kind: 'Name', value: 'relatedLinkRefs' },
@@ -2101,6 +2109,7 @@ export const AdminBlogPostsConnectionDocument = {
               ],
             },
           },
+          { kind: 'Field', name: { kind: 'Name', value: 'customJsonLd' } },
           {
             kind: 'Field',
             name: { kind: 'Name', value: 'relatedLinkRefs' },
@@ -2202,6 +2211,7 @@ export const AdminBlogPostDocument = {
               ],
             },
           },
+          { kind: 'Field', name: { kind: 'Name', value: 'customJsonLd' } },
           {
             kind: 'Field',
             name: { kind: 'Name', value: 'relatedLinkRefs' },
@@ -2303,6 +2313,7 @@ export const CreateBlogPostDocument = {
               ],
             },
           },
+          { kind: 'Field', name: { kind: 'Name', value: 'customJsonLd' } },
           {
             kind: 'Field',
             name: { kind: 'Name', value: 'relatedLinkRefs' },
@@ -2417,6 +2428,7 @@ export const UpdateBlogPostDocument = {
               ],
             },
           },
+          { kind: 'Field', name: { kind: 'Name', value: 'customJsonLd' } },
           {
             kind: 'Field',
             name: { kind: 'Name', value: 'relatedLinkRefs' },

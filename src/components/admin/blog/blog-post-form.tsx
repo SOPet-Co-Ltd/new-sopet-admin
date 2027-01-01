@@ -24,6 +24,7 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { usePlatformStorefrontUrl } from '@/hooks/usePlatformStorefrontUrl';
 import { BlogPostStatus } from '@/lib/graphql/generated/graphql';
+import { formatBlogCustomJsonLdError } from '@/lib/api/blog-form';
 import { getErrorMessage } from '@/lib/api/errors';
 import { BlogSeoFields } from '@/components/admin/blog/blog-seo-fields';
 import type { BlogPost } from '@/lib/api/blog';
@@ -108,6 +109,7 @@ export function BlogPostForm({
       question: row.question ?? '',
       answer: row.answer ?? '',
     })),
+    customJsonLd: watched.customJsonLd ?? '',
     relatedLinkRefs: (watched.relatedLinkRefs ?? []).map((link) => ({
       type: link.type ?? 'blog',
       targetId: link.targetId ?? '',
@@ -176,8 +178,15 @@ export function BlogPostForm({
               slug: values.slug?.trim() ?? '',
               autoTags: saved?.autoTags ?? values.autoTags,
               tags: saved?.tags ?? values.tags,
+              customJsonLd: saved ? (saved.customJsonLd ?? '') : values.customJsonLd,
             });
           } catch (err) {
+            const jsonLdError = formatBlogCustomJsonLdError(err);
+            if (jsonLdError) {
+              form.setError('customJsonLd', { message: jsonLdError });
+              form.setError('root', { message: jsonLdError });
+              return;
+            }
             form.setError('root', {
               message: getErrorMessage(err, 'บันทึกบทความไม่สำเร็จ'),
             });
@@ -296,6 +305,7 @@ export function BlogPostForm({
                   control={control}
                   register={register}
                   setValue={setValue}
+                  clearErrors={form.clearErrors}
                   errors={errors}
                   disabled={isPending}
                   postId={postId}
