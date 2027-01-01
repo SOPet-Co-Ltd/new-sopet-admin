@@ -9,6 +9,8 @@ export type {
 
 export type UserRole = 'admin' | 'admin_staff' | 'marketing' | 'vendor';
 
+export type PortalType = 'admin' | 'vendor';
+
 export interface User {
   id: string;
   email: string;
@@ -17,6 +19,7 @@ export interface User {
   storeId?: string;
   profilePhotoUrl?: string | null;
   emailVerified?: boolean;
+  availablePortals?: PortalType[];
 }
 
 export type StoreStatus = 'pending' | 'approved' | 'rejected' | 'suspended';
@@ -1297,6 +1300,7 @@ export interface AdminInvitation {
   status: string;
   role: string;
   expiresAt: string;
+  userExists?: boolean | null;
 }
 
 export interface InviteAdminInput {

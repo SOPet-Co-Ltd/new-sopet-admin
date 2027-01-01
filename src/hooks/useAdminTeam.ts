@@ -3,8 +3,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   acceptAdminInvitation,
+  acceptAdminInvitationAsExistingUser,
   getAdminInvitationByToken,
   getAdminTeamMembers,
+  getMyPendingAdminInvitations,
   getPendingAdminInvitations,
   inviteAdmin,
   revokeAdminInvitation,
@@ -19,6 +21,14 @@ export function useAdminTeamMembers() {
   return useQuery({
     queryKey: queryKeys.adminTeam.members(),
     queryFn: getAdminTeamMembers,
+  });
+}
+
+export function useMyPendingAdminInvitations(enabled = true) {
+  return useQuery({
+    queryKey: [...queryKeys.adminTeam.all, 'myPending'] as const,
+    queryFn: getMyPendingAdminInvitations,
+    enabled,
   });
 }
 
@@ -66,6 +76,17 @@ export function useAdminInvitationByToken(token: string) {
     queryFn: () => getAdminInvitationByToken(token),
     enabled: !!token,
     retry: false,
+  });
+}
+
+export function useAcceptAdminInvitationAsExistingUser() {
+  const queryClient = useQueryClient();
+  return useMutation<LoginResult, Error, string>({
+    mutationFn: acceptAdminInvitationAsExistingUser,
+    onSuccess: async (result) => {
+      await applyAuthenticatedSession(result.user);
+      resetSessionCaches(queryClient);
+    },
   });
 }
 

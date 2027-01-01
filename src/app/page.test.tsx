@@ -29,6 +29,15 @@ vi.mock('@/hooks/useAuth', () => ({
     if (role === 'vendor') return '/vendor';
     return '/login';
   },
+  getPostLoginPath: (user?: { role?: string; availablePortals?: string[] } | null) => {
+    if (user?.availablePortals?.includes('admin') && user?.availablePortals?.includes('vendor')) {
+      return '/select-portal';
+    }
+    if (user?.role === 'admin') return '/admin/stores';
+    if (user?.role === 'marketing' || user?.role === 'admin_staff') return '/admin/analytics';
+    if (user?.role === 'vendor') return '/vendor';
+    return '/login';
+  },
 }));
 
 vi.mock('@/stores/auth.store', () => ({

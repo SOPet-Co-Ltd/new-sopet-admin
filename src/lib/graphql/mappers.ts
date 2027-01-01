@@ -4,6 +4,7 @@ import type {
   BankAccountVerificationStatus,
   Order,
   PlatformAnalytics,
+  PortalType,
   Product,
   ProductReview,
   Promotion,
@@ -27,6 +28,7 @@ type GqlUser = {
   role: string;
   profilePhotoUrl?: string | null;
   emailVerified?: boolean;
+  availablePortals?: string[] | null;
 };
 
 type GqlStore = {
@@ -105,6 +107,9 @@ type GqlOrder = {
 };
 
 export function mapUser(user: GqlUser, storeId?: string): User {
+  const portals = (user.availablePortals ?? []).filter(
+    (p): p is PortalType => p === 'admin' || p === 'vendor',
+  );
   return {
     id: user.id,
     email: user.email,
@@ -113,6 +118,7 @@ export function mapUser(user: GqlUser, storeId?: string): User {
     storeId,
     profilePhotoUrl: user.profilePhotoUrl ?? null,
     emailVerified: user.emailVerified ?? false,
+    availablePortals: portals.length > 0 ? portals : undefined,
   };
 }
 

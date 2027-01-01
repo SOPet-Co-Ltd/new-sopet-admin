@@ -11,6 +11,7 @@ export const ME_QUERY = gql`
         storeId
         profilePhotoUrl
         emailVerified
+        availablePortals
       }
     }
   }
@@ -29,6 +30,7 @@ export const VENDOR_LOGIN = gql`
         fullName
         role
         emailVerified
+        availablePortals
       }
     }
   }
@@ -47,6 +49,7 @@ export const ADMIN_LOGIN = gql`
         fullName
         role
         emailVerified
+        availablePortals
       }
     }
   }
@@ -57,6 +60,27 @@ export const REFRESH_TOKEN = gql`
     refreshToken(input: $input) {
       accessToken
       refreshToken
+    }
+  }
+`;
+
+export const SWITCH_PORTAL = gql`
+  mutation SwitchPortal($input: SwitchPortalInput!) {
+    switchPortal(input: $input) {
+      tokens {
+        accessToken
+        refreshToken
+      }
+      user {
+        id
+        email
+        fullName
+        role
+        storeId
+        profilePhotoUrl
+        emailVerified
+        availablePortals
+      }
     }
   }
 `;
@@ -74,6 +98,7 @@ export const SWITCH_STORE = gql`
         fullName
         role
         storeId
+        availablePortals
       }
     }
   }
@@ -1203,6 +1228,7 @@ export const UPDATE_USER_PROFILE = gql`
       role
       storeId
       profilePhotoUrl
+      availablePortals
     }
   }
 `;
@@ -1310,6 +1336,7 @@ export const REGISTER_VENDOR = gql`
         fullName
         role
         emailVerified
+        availablePortals
       }
     }
   }
@@ -1720,6 +1747,50 @@ export const PENDING_TAXONOMY_IDS_QUERY = gql`
   }
 `;
 
+export const MY_PENDING_VENDOR_INVITATIONS_QUERY = gql`
+  query MyPendingVendorInvitations {
+    myPendingVendorInvitations {
+      id
+      email
+      status
+      token
+      expiresAt
+    }
+  }
+`;
+
+export const GET_VENDOR_INVITATION_BY_TOKEN = gql`
+  query GetVendorInvitationByToken($token: String!) {
+    getVendorInvitationByToken(token: $token) {
+      email
+      status
+      expiresAt
+      userExists
+    }
+  }
+`;
+
+export const ACCEPT_VENDOR_INVITATION_EXISTING = gql`
+  mutation AcceptVendorInvitationAsExistingUser($token: String!) {
+    acceptVendorInvitationAsExistingUser(token: $token) {
+      tokens {
+        accessToken
+        refreshToken
+      }
+      user {
+        id
+        email
+        fullName
+        role
+        storeId
+        profilePhotoUrl
+        emailVerified
+        availablePortals
+      }
+    }
+  }
+`;
+
 export const ACCEPT_VENDOR_INVITATION = gql`
   mutation AcceptVendorInvitation($input: AcceptVendorInvitationInput!) {
     acceptVendorInvitation(input: $input) {
@@ -1733,6 +1804,7 @@ export const ACCEPT_VENDOR_INVITATION = gql`
         fullName
         role
         emailVerified
+        availablePortals
       }
     }
   }
@@ -2301,10 +2373,44 @@ export const SET_ADMIN_ACTIVE = gql`
   }
 `;
 
+export const MY_PENDING_ADMIN_INVITATIONS_QUERY = gql`
+  query MyPendingAdminInvitations {
+    myPendingAdminInvitations {
+      id
+      email
+      role
+      token
+      expiresAt
+    }
+  }
+`;
+
 export const ADMIN_INVITATION_BY_TOKEN_QUERY = gql`
   query GetAdminInvitationByToken($token: String!) {
     getAdminInvitationByToken(token: $token) {
       ${ADMIN_INVITATION_FIELDS}
+      userExists
+    }
+  }
+`;
+
+export const ACCEPT_ADMIN_INVITATION_EXISTING = gql`
+  mutation AcceptAdminInvitationAsExistingUser($token: String!) {
+    acceptAdminInvitationAsExistingUser(token: $token) {
+      tokens {
+        accessToken
+        refreshToken
+      }
+      user {
+        id
+        email
+        fullName
+        role
+        storeId
+        profilePhotoUrl
+        emailVerified
+        availablePortals
+      }
     }
   }
 `;
@@ -2322,6 +2428,7 @@ export const ACCEPT_ADMIN_INVITATION = gql`
         fullName
         role
         emailVerified
+        availablePortals
       }
     }
   }

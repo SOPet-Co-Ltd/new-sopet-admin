@@ -16,6 +16,7 @@ import {
   HiShoppingBag,
   HiStar,
   HiTicket,
+  HiUserCircle,
   HiUserGroup,
   HiUsers,
 } from 'react-icons/hi2';
@@ -36,6 +37,8 @@ import {
 import { useMyStores } from '@/hooks/useMyStores';
 import { useMyStoreRequests } from '@/hooks/useStoreRequests';
 import { useStoreAnalytics } from '@/hooks/useStoreAnalytics';
+import { useMyPendingAdminInvitations } from '@/hooks/useAdminTeam';
+import { useCurrentUser } from '@/hooks/useAuth';
 import { useMyPendingStoreInvitations } from '@/hooks/useTeam';
 import { useVendorStoreId } from '@/hooks/useVendorStoreId';
 import { isPublicErrorsMessagePath } from '@/lib/auth/proxy-auth';
@@ -124,7 +127,13 @@ const accountSection = (showToursLink?: boolean): DashboardNavSection => ({
       icon: HiBell,
       tourId: 'nav-notifications',
     },
-    { href: '/vendor/settings', label: 'ตั้งค่า', icon: HiCog6Tooth, tourId: 'nav-settings' },
+    { href: '/vendor/profile', label: 'โปรไฟล์', icon: HiUserCircle, tourId: 'nav-profile' },
+    {
+      href: '/vendor/settings',
+      label: 'ตั้งค่าร้านค้า',
+      icon: HiCog6Tooth,
+      tourId: 'nav-settings',
+    },
     { href: '/guide/vendor', label: 'คู่มือการใช้งาน', icon: HiBookOpen, tourId: 'nav-help' },
     ...(showToursLink
       ? [
@@ -160,7 +169,8 @@ const suspendedAccountSection: DashboardNavSection = {
   title: 'บัญชี',
   items: [
     { href: '/vendor/notifications', label: 'การแจ้งเตือน', icon: HiBell },
-    { href: '/vendor/settings', label: 'ตั้งค่า', icon: HiCog6Tooth },
+    { href: '/vendor/profile', label: 'โปรไฟล์', icon: HiUserCircle },
+    { href: '/vendor/settings', label: 'ตั้งค่าร้านค้า', icon: HiCog6Tooth },
     { href: '/guide/vendor', label: 'คู่มือการใช้งาน', icon: HiBookOpen },
   ],
 };
@@ -290,10 +300,13 @@ function VendorDashboardShellInner({
   children: React.ReactNode;
   forceMobileNavOpen: boolean;
 }) {
+  const { user } = useCurrentUser();
   const { data: stores = [], isLoading: isStoresLoading } = useMyStores();
   const storeId = useVendorStoreId();
   const { data: analytics } = useStoreAnalytics(storeId);
   const { data: pendingInvitations = [] } = useMyPendingStoreInvitations();
+  const needsAdminAccess = !user?.availablePortals?.includes('admin');
+  const { data: pendingAdminInvitations = [] } = useMyPendingAdminInvitations(needsAdminAccess);
   const { data: storeRequests = [] } = useMyStoreRequests();
   const { isOwner } = useIsStoreOwner();
   const { isDeveloper } = useIsStoreDeveloper();
@@ -306,7 +319,8 @@ function VendorDashboardShellInner({
   const pendingStoreRequestCount = storeRequests.filter(
     (request) => request.status === 'pending',
   ).length;
-  const pendingRequestCount = pendingInvitations.length + pendingStoreRequestCount;
+  const pendingRequestCount =
+    pendingInvitations.length + pendingAdminInvitations.length + pendingStoreRequestCount;
 
   const navSections = filterNavByPermissions(
     buildVendorNavSections({
