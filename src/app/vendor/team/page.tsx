@@ -109,7 +109,9 @@ export default function VendorTeamPage() {
   const { user } = useCurrentUser();
   const { isOwner, isLoading: ownerLoading } = useIsStoreOwner();
   const { isStoreOwner, hasPermission } = useStorePermissions();
-  const canManageTeam = isStoreOwner || isOwner || hasPermission('vendor.team.invite');
+  const canInviteTeam = isStoreOwner || isOwner || hasPermission('vendor.team.invite');
+  const canRemoveTeam = isStoreOwner || isOwner || hasPermission('vendor.team.remove');
+  const canManageTeam = canInviteTeam || canRemoveTeam;
   const canViewRoles =
     isStoreOwner ||
     isOwner ||
@@ -118,7 +120,7 @@ export default function VendorTeamPage() {
   const { data: storeRoles = [] } = useStoreRoles(canViewRoles);
   const { data: members = [], isLoading: membersLoading } = useStoreMembers();
   const { data: invitations = [], isLoading: invitationsLoading } =
-    useStoreInvitations(canManageTeam);
+    useStoreInvitations(canInviteTeam);
   const inviteMutation = useInviteStoreMember();
   const updateRoleMutation = useUpdateStoreMemberRole();
   const removeMutation = useRemoveStoreMember();
@@ -235,114 +237,116 @@ export default function VendorTeamPage() {
 
       {activeTab === 'team' && canManageTeam ? (
         <>
-          <Card data-tour-id="team-invite-form">
-            <CardHeader className="space-y-1">
-              <h2 className="font-display font-medium text-balance text-ink">เชิญสมาชิกใหม่</h2>
-              <p className="text-sm text-pretty text-muted-foreground">
-                ส่งคำเชิญทางอีเมล — ผู้รับต้องตอบรับก่อนจึงจะเข้าร่วมทีม
-              </p>
-            </CardHeader>
-            <CardBody className="space-y-5">
-              <form
-                onSubmit={form.handleSubmit(onInvite)}
-                className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_11rem_auto] sm:items-start"
-                noValidate
-              >
-                <div data-tour-id="action-team-email">
-                  <Label htmlFor="invite-email" required>
-                    อีเมล
-                  </Label>
-                  <Input
-                    id="invite-email"
-                    type="email"
-                    autoComplete="email"
-                    placeholder="member@example.com"
-                    disabled={invitePending}
-                    aria-invalid={!!form.formState.errors.email}
-                    aria-describedby={
-                      form.formState.errors.email ? 'invite-email-error' : undefined
-                    }
-                    {...form.register('email')}
-                    className="mt-1.5"
-                  />
-                  {form.formState.errors.email ? (
-                    <p id="invite-email-error" role="alert" className="mt-1 text-xs text-danger">
-                      {form.formState.errors.email.message}
-                    </p>
-                  ) : null}
-                </div>
-
-                <div data-tour-id="action-team-role">
-                  <Label htmlFor="invite-role" required>
-                    บทบาท
-                  </Label>
-                  <Controller
-                    control={form.control}
-                    name="role"
-                    render={({ field }) => (
-                      <>
-                        <Select
-                          value={field.value}
-                          onValueChange={field.onChange}
-                          disabled={invitePending}
-                        >
-                          <SelectTrigger
-                            id="invite-role"
-                            className="mt-1.5"
-                            aria-describedby="invite-role-help"
-                          >
-                            <SelectValue placeholder="เลือกบทบาท" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="manager">ผู้จัดการ</SelectItem>
-                            <SelectItem value="staff">พนักงาน</SelectItem>
-                            <SelectItem value="developer">นักพัฒนา</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <p
-                          id="invite-role-help"
-                          className="mt-1.5 text-xs text-pretty text-muted-foreground"
-                        >
-                          {membershipRoleDescriptions[field.value]}
-                        </p>
-                      </>
-                    )}
-                  />
-                </div>
-
-                <div className="flex sm:pt-6.5">
-                  <Button
-                    type="submit"
-                    className="w-full sm:w-auto"
-                    disabled={invitePending}
-                    aria-busy={invitePending}
-                    data-tour-id="action-team-submit"
-                  >
-                    {invitePending ? 'กำลังส่ง...' : 'ส่งคำเชิญ'}
-                  </Button>
-                </div>
-              </form>
-
-              {inviteMutation.isError ? (
-                <p role="alert" className="text-sm text-danger">
-                  {getErrorMessage(inviteMutation.error, 'ส่งคำเชิญไม่สำเร็จ')}
+          {canInviteTeam ? (
+            <Card data-tour-id="team-invite-form">
+              <CardHeader className="space-y-1">
+                <h2 className="font-display font-medium text-balance text-ink">เชิญสมาชิกใหม่</h2>
+                <p className="text-sm text-pretty text-muted-foreground">
+                  ส่งคำเชิญทางอีเมล — ผู้รับต้องตอบรับก่อนจึงจะเข้าร่วมทีม
                 </p>
-              ) : null}
-
-              <dl className="grid gap-3 rounded-lg bg-surface px-4 py-3 sm:grid-cols-3">
-                {(['owner', 'manager', 'staff', 'developer'] as const).map((role) => (
-                  <div key={role} className="min-w-0 space-y-1">
-                    <dt>
-                      <Badge className={roleBadgeClass(role)}>{labelMembershipRole(role)}</Badge>
-                    </dt>
-                    <dd className="text-xs text-pretty text-muted-foreground">
-                      {membershipRoleDescriptions[role]}
-                    </dd>
+              </CardHeader>
+              <CardBody className="space-y-5">
+                <form
+                  onSubmit={form.handleSubmit(onInvite)}
+                  className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_11rem_auto] sm:items-start"
+                  noValidate
+                >
+                  <div data-tour-id="action-team-email">
+                    <Label htmlFor="invite-email" required>
+                      อีเมล
+                    </Label>
+                    <Input
+                      id="invite-email"
+                      type="email"
+                      autoComplete="email"
+                      placeholder="member@example.com"
+                      disabled={invitePending}
+                      aria-invalid={!!form.formState.errors.email}
+                      aria-describedby={
+                        form.formState.errors.email ? 'invite-email-error' : undefined
+                      }
+                      {...form.register('email')}
+                      className="mt-1.5"
+                    />
+                    {form.formState.errors.email ? (
+                      <p id="invite-email-error" role="alert" className="mt-1 text-xs text-danger">
+                        {form.formState.errors.email.message}
+                      </p>
+                    ) : null}
                   </div>
-                ))}
-              </dl>
-            </CardBody>
-          </Card>
+
+                  <div data-tour-id="action-team-role">
+                    <Label htmlFor="invite-role" required>
+                      บทบาท
+                    </Label>
+                    <Controller
+                      control={form.control}
+                      name="role"
+                      render={({ field }) => (
+                        <>
+                          <Select
+                            value={field.value}
+                            onValueChange={field.onChange}
+                            disabled={invitePending}
+                          >
+                            <SelectTrigger
+                              id="invite-role"
+                              className="mt-1.5"
+                              aria-describedby="invite-role-help"
+                            >
+                              <SelectValue placeholder="เลือกบทบาท" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="manager">ผู้จัดการ</SelectItem>
+                              <SelectItem value="staff">พนักงาน</SelectItem>
+                              <SelectItem value="developer">นักพัฒนา</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <p
+                            id="invite-role-help"
+                            className="mt-1.5 text-xs text-pretty text-muted-foreground"
+                          >
+                            {membershipRoleDescriptions[field.value]}
+                          </p>
+                        </>
+                      )}
+                    />
+                  </div>
+
+                  <div className="flex sm:pt-6.5">
+                    <Button
+                      type="submit"
+                      className="w-full sm:w-auto"
+                      disabled={invitePending}
+                      aria-busy={invitePending}
+                      data-tour-id="action-team-submit"
+                    >
+                      {invitePending ? 'กำลังส่ง...' : 'ส่งคำเชิญ'}
+                    </Button>
+                  </div>
+                </form>
+
+                {inviteMutation.isError ? (
+                  <p role="alert" className="text-sm text-danger">
+                    {getErrorMessage(inviteMutation.error, 'ส่งคำเชิญไม่สำเร็จ')}
+                  </p>
+                ) : null}
+
+                <dl className="grid gap-3 rounded-lg bg-surface px-4 py-3 sm:grid-cols-3">
+                  {(['owner', 'manager', 'staff', 'developer'] as const).map((role) => (
+                    <div key={role} className="min-w-0 space-y-1">
+                      <dt>
+                        <Badge className={roleBadgeClass(role)}>{labelMembershipRole(role)}</Badge>
+                      </dt>
+                      <dd className="text-xs text-pretty text-muted-foreground">
+                        {membershipRoleDescriptions[role]}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </CardBody>
+            </Card>
+          ) : null}
 
           <Card>
             <CardHeader>
@@ -397,7 +401,7 @@ export default function VendorTeamPage() {
                           )}
                         </div>
 
-                        {!isOwnerMember ? (
+                        {!isOwnerMember && canRemoveTeam ? (
                           <div className="flex flex-wrap items-center gap-2">
                             <Select
                               value={member.role}

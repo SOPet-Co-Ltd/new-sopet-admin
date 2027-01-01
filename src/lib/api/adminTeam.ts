@@ -7,6 +7,7 @@ import {
   INVITE_ADMIN,
   MY_PENDING_ADMIN_INVITATIONS_QUERY,
   PENDING_ADMIN_INVITATIONS_QUERY,
+  REMOVE_ADMIN_MEMBER,
   REVOKE_ADMIN_INVITATION,
   SET_ADMIN_ACTIVE,
 } from '@/lib/graphql/documents';
@@ -56,6 +57,12 @@ export function setAdminActive(userId: string, isActive: boolean): Promise<Admin
     userId,
     isActive,
   }).then((data) => data.setAdminActive);
+}
+
+export function removeAdminMember(userId: string): Promise<boolean> {
+  return executeMutation<{ removeAdminMember: boolean }>(REMOVE_ADMIN_MEMBER, {
+    userId,
+  }).then((data) => data.removeAdminMember);
 }
 
 export function getAdminInvitationByToken(token: string): Promise<AdminInvitation> {

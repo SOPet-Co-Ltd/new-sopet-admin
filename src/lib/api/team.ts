@@ -86,10 +86,11 @@ function mapMyPendingStoreInvitation(
   };
 }
 
-export function getStoreMembers(): Promise<StoreMember[]> {
-  return executeQuery<{ storeMembers: GqlStoreMember[] }>(STORE_MEMBERS_QUERY).then((data) =>
-    data.storeMembers.map(mapStoreMember),
-  );
+export function getStoreMembers(storeId?: string): Promise<StoreMember[]> {
+  return executeQuery<{ storeMembers: GqlStoreMember[] }>(
+    STORE_MEMBERS_QUERY,
+    storeId ? { storeId } : undefined,
+  ).then((data) => data.storeMembers.map(mapStoreMember));
 }
 
 export function getStoreInvitations(): Promise<StoreMemberInvitation[]> {
@@ -116,9 +117,10 @@ export function updateStoreMemberRole(memberId: string, role: string): Promise<S
   }).then((data) => mapStoreMember(data.updateStoreMemberRole));
 }
 
-export function removeStoreMember(memberId: string): Promise<boolean> {
+export function removeStoreMember(memberId: string, storeId?: string): Promise<boolean> {
   return executeMutation<{ removeStoreMember: boolean }>(REMOVE_STORE_MEMBER, {
     memberId,
+    ...(storeId ? { storeId } : {}),
   }).then((data) => data.removeStoreMember);
 }
 

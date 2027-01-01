@@ -22,6 +22,7 @@ import {
   useAdminTeamMembers,
   useInviteAdmin,
   usePendingAdminInvitations,
+  useRemoveAdminMember,
   useRevokeAdminInvitation,
   useSetAdminActive,
 } from '@/hooks/useAdminTeam';
@@ -77,6 +78,7 @@ export default function AdminTeamPage() {
   const searchParams = useSearchParams();
   const activeTab = searchParams.get('tab') === 'roles' ? 'roles' : 'team';
   const { isOwner, hasPermission } = useAdminPermissions();
+  const canRemoveAdmin = isOwner || hasPermission('admin.team.remove');
   const canViewRoles =
     isOwner || hasPermission('admin.roles.read') || hasPermission('admin.roles.manage');
   const { data: iamRoles = [] } = useAdminRoles(canViewRoles);
@@ -86,6 +88,7 @@ export default function AdminTeamPage() {
   const inviteMutation = useInviteAdmin();
   const revokeMutation = useRevokeAdminInvitation();
   const setActiveMutation = useSetAdminActive();
+  const removeMemberMutation = useRemoveAdminMember();
 
   const form = useForm<InviteAdminFormValues>({
     resolver: zodResolver(inviteAdminSchema),
@@ -309,6 +312,9 @@ export default function AdminTeamPage() {
                     const togglingActive =
                       setActiveMutation.isPending &&
                       setActiveMutation.variables?.userId === member.id;
+                    const removing =
+                      removeMemberMutation.isPending &&
+                      removeMemberMutation.variables === member.id;
 
                     return (
                       <li
@@ -331,21 +337,45 @@ export default function AdminTeamPage() {
                           ) : null}
                         </div>
                         {!isSelf ? (
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            disabled={togglingActive || setActiveMutation.isPending}
-                            aria-busy={togglingActive}
-                            onClick={() =>
-                              setActiveMutation.mutate({
-                                userId: member.id,
-                                isActive: !member.isActive,
-                              })
-                            }
-                          >
-                            {member.isActive ? 'ปิดใช้งาน' : 'เปิดใช้งาน'}
-                          </Button>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              disabled={
+                                togglingActive ||
+                                setActiveMutation.isPending ||
+                                removeMemberMutation.isPending
+                              }
+                              aria-busy={togglingActive}
+                              onClick={() =>
+                                setActiveMutation.mutate({
+                                  userId: member.id,
+                                  isActive: !member.isActive,
+                                })
+                              }
+                            >
+                              {member.isActive ? 'ปิดใช้งาน' : 'เปิดใช้งาน'}
+                            </Button>
+                            {canRemoveAdmin ? (
+                              <ConfirmDeleteButton
+                                confirmLabel={member.email}
+                                title="ลบสมาชิกทีมผู้ดูแล"
+                                description={`จะลบ ${displayName} ออกจากทีมผู้ดูแล — สมาชิกจะเข้าถึงระบบผู้ดูแลไม่ได้ทันที (หากมีบัญชีผู้ขายจะยังคงใช้งานร้านค้าได้)`}
+                                disabled={
+                                  togglingActive ||
+                                  setActiveMutation.isPending ||
+                                  removeMemberMutation.isPending
+                                }
+                                isDeleting={removing}
+                                onConfirm={async () => {
+                                  await removeMemberMutation.mutateAsync(member.id);
+                                }}
+                              >
+                                ลบออก
+                              </ConfirmDeleteButton>
+                            ) : null}
+                          </div>
                         ) : null}
                       </li>
                     );
@@ -355,6 +385,11 @@ export default function AdminTeamPage() {
               {setActiveMutation.isError ? (
                 <p role="alert" className="text-sm text-danger">
                   {getErrorMessage(setActiveMutation.error, 'เปลี่ยนสถานะผู้ดูแลไม่สำเร็จ')}
+                </p>
+              ) : null}
+              {removeMemberMutation.isError ? (
+                <p role="alert" className="text-sm text-danger">
+                  {getErrorMessage(removeMemberMutation.error, 'ลบสมาชิกทีมผู้ดูแลไม่สำเร็จ')}
                 </p>
               ) : null}
             </CardBody>
