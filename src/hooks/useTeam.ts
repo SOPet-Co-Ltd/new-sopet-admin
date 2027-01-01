@@ -34,10 +34,11 @@ export function useStoreInvitations(enabled = true) {
   });
 }
 
-export function useMyPendingStoreInvitations() {
+export function useMyPendingStoreInvitations(enabled = true) {
   return useQuery({
     queryKey: queryKeys.team.myPendingInvitations(),
     queryFn: getMyPendingStoreInvitations,
+    enabled,
   });
 }
 

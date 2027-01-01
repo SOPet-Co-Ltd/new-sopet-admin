@@ -185,6 +185,7 @@ export type AdminInvitationType = {
   id: Scalars['String']['output'];
   role: Scalars['String']['output'];
   status: Scalars['String']['output'];
+  userExists?: Maybe<Scalars['Boolean']['output']>;
 };
 
 export type AdminManualPayoutConnection = {
@@ -1230,9 +1231,11 @@ export type MessagePayload = {
 export type Mutation = {
   __typename?: 'Mutation';
   acceptAdminInvitation: VendorAuthPayload;
+  acceptAdminInvitationAsExistingUser: VendorAuthPayload;
   acceptStoreInvitation: StoreMemberType;
   acceptStoreMemberInvitation: VendorAuthPayload;
   acceptVendorInvitation: VendorAuthPayload;
+  acceptVendorInvitationAsExistingUser: VendorAuthPayload;
   acknowledgeVendorOrder: OrderType;
   addFavorite: FavoriteType;
   addPaymentMethod: SavedPaymentMethodType;
@@ -1383,6 +1386,7 @@ export type Mutation = {
   shipVendorOrder: OrderType;
   submitStoreReactivationRequest: StoreReactivationRequestType;
   submitStoreRequest: StoreRequestType;
+  switchPortal: VendorAuthPayload;
   switchStore: VendorAuthPayload;
   syncProductVariants: Array<ProductVariantType>;
   togglePromotion: PromotionType;
@@ -1445,6 +1449,10 @@ export type MutationAcceptAdminInvitationArgs = {
   input: AcceptAdminInvitationInput;
 };
 
+export type MutationAcceptAdminInvitationAsExistingUserArgs = {
+  token: Scalars['String']['input'];
+};
+
 export type MutationAcceptStoreInvitationArgs = {
   token: Scalars['String']['input'];
 };
@@ -1455,6 +1463,10 @@ export type MutationAcceptStoreMemberInvitationArgs = {
 
 export type MutationAcceptVendorInvitationArgs = {
   input: AcceptVendorInvitationInput;
+};
+
+export type MutationAcceptVendorInvitationAsExistingUserArgs = {
+  token: Scalars['String']['input'];
 };
 
 export type MutationAcknowledgeVendorOrderArgs = {
@@ -2045,6 +2057,10 @@ export type MutationSubmitStoreRequestArgs = {
   input: SubmitStoreRequestInput;
 };
 
+export type MutationSwitchPortalArgs = {
+  input: SwitchPortalInput;
+};
+
 export type MutationSwitchStoreArgs = {
   input: SwitchStoreInput;
 };
@@ -2298,6 +2314,15 @@ export type MutationVerifyEmailArgs = {
 
 export type MutationVerifyStoreBankAccountArgs = {
   storeId: Scalars['String']['input'];
+};
+
+export type MyPendingAdminInvitationType = {
+  __typename?: 'MyPendingAdminInvitationType';
+  email: Scalars['String']['output'];
+  expiresAt: Scalars['String']['output'];
+  id: Scalars['String']['output'];
+  role: Scalars['String']['output'];
+  token: Scalars['String']['output'];
 };
 
 export type MyPendingStoreInvitationType = {
@@ -2964,6 +2989,7 @@ export type Query = {
   getAdminInvitationByToken: AdminInvitationType;
   getPasswordResetTokenStatus: PasswordResetTokenStatusType;
   getStoreInvitationByToken: StoreInvitationPreviewType;
+  getVendorInvitationByToken: VendorInvitationPreviewType;
   /** GraphQL API health check */
   health: HealthStatus;
   latestPurchaseProduct?: Maybe<ProductType>;
@@ -2983,7 +3009,9 @@ export type Query = {
   myAdminPermissions: MyPermissionsPayload;
   myBrandProposals: Array<BrandType>;
   myCategoryProposals: Array<CategoryType>;
+  myPendingAdminInvitations: Array<MyPendingAdminInvitationType>;
   myPendingStoreInvitations: Array<MyPendingStoreInvitationType>;
+  myPendingVendorInvitations: Array<VendorInvitationType>;
   myPetTypeProposals: Array<PetTypeType>;
   myReviews: Array<CustomerReviewType>;
   myStore: MyStoreType;
@@ -3259,6 +3287,10 @@ export type QueryGetPasswordResetTokenStatusArgs = {
 };
 
 export type QueryGetStoreInvitationByTokenArgs = {
+  token: Scalars['String']['input'];
+};
+
+export type QueryGetVendorInvitationByTokenArgs = {
   token: Scalars['String']['input'];
 };
 
@@ -4215,6 +4247,11 @@ export type SubscriptionPaymentStatusUpdatedArgs = {
   paymentId?: InputMaybe<Scalars['String']['input']>;
 };
 
+export type SwitchPortalInput = {
+  portal: Scalars['String']['input'];
+  storeId?: InputMaybe<Scalars['String']['input']>;
+};
+
 export type SwitchStoreInput = {
   storeId: Scalars['String']['input'];
 };
@@ -4639,6 +4676,7 @@ export type UpsertIamRoleInput = {
 
 export type UserProfile = {
   __typename?: 'UserProfile';
+  availablePortals: Array<Scalars['String']['output']>;
   email: Scalars['String']['output'];
   emailVerified: Scalars['Boolean']['output'];
   fullName: Scalars['String']['output'];
@@ -4757,6 +4795,14 @@ export type VendorCustomerType = {
   isVerified: Scalars['Boolean']['output'];
   lastLoginAt?: Maybe<Scalars['DateTime']['output']>;
   phone: Scalars['String']['output'];
+};
+
+export type VendorInvitationPreviewType = {
+  __typename?: 'VendorInvitationPreviewType';
+  email: Scalars['String']['output'];
+  expiresAt: Scalars['String']['output'];
+  status: Scalars['String']['output'];
+  userExists: Scalars['Boolean']['output'];
 };
 
 export type VendorInvitationType = {

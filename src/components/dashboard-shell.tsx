@@ -11,6 +11,7 @@ import {
   HiChevronRight,
   HiUserCircle,
 } from 'react-icons/hi2';
+import { PortalSwitcher } from '@/components/portal-switcher';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { useCurrentUser, useLogout } from '@/hooks/useAuth';
 import { useDashboardActivity } from '@/hooks/useDashboardActivity';
@@ -263,20 +264,28 @@ export function DashboardShell({
 
         <div className={cn('border-t border-border', isCollapsed ? 'p-2' : 'p-4')}>
           <div className={cn('space-y-3 rounded-xl bg-surface', isCollapsed ? 'p-2' : 'p-3')}>
+            {!isCollapsed ? <PortalSwitcher /> : null}
             {user ? (
               <>
-                <div
+                <Link
+                  href={brandHref === '/vendor' ? '/vendor/profile' : '/admin/profile'}
+                  title={isCollapsed ? user.fullName : 'โปรไฟล์'}
+                  aria-label="โปรไฟล์"
                   className={cn(
-                    'flex items-center gap-3',
-                    isCollapsed ? 'justify-center px-0' : 'px-1',
+                    'flex items-center gap-3 rounded-lg transition-colors hover:bg-background/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
+                    isCollapsed ? 'justify-center p-1' : 'px-1 py-1',
                   )}
                 >
                   <div
-                    className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-tint text-brand"
+                    className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-tint text-brand"
                     aria-hidden="true"
-                    title={user.fullName}
                   >
-                    <HiUserCircle className="size-5" />
+                    {user.profilePhotoUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={user.profilePhotoUrl} alt="" className="size-full object-cover" />
+                    ) : (
+                      <HiUserCircle className="size-5" />
+                    )}
                   </div>
                   {!isCollapsed ? (
                     <div className="min-w-0 flex-1">
@@ -284,11 +293,12 @@ export function DashboardShell({
                       <p className="truncate text-xs text-muted-foreground">{user.email}</p>
                     </div>
                   ) : null}
-                </div>
+                </Link>
                 {!isCollapsed ? <div className="h-px bg-border" aria-hidden="true" /> : null}
               </>
             ) : null}
             <div className={cn('space-y-1', isCollapsed && 'flex flex-col items-center gap-1')}>
+              {isCollapsed ? <PortalSwitcher collapsed /> : null}
               <ThemeToggle variant={isCollapsed ? 'icon' : 'labeled'} />
               <button
                 type="button"

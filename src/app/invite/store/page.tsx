@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardBody } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { useCurrentUser } from '@/hooks/useAuth';
+import { useCurrentUser, useSwitchPortal } from '@/hooks/useAuth';
 import {
   useAcceptStoreInvitation,
   useAcceptStoreMemberInvitation,
@@ -41,6 +41,7 @@ function StoreInvitePageContent() {
   const previewQuery = useStoreInvitationPreview(token);
   const acceptNewUserMutation = useAcceptStoreMemberInvitation();
   const acceptExistingMutation = useAcceptStoreInvitation();
+  const switchPortal = useSwitchPortal();
 
   const loginHref = useMemo(() => {
     // Prefer hash so the token is not logged on the login redirect hop.
@@ -76,7 +77,10 @@ function StoreInvitePageContent() {
   async function onAcceptExisting() {
     if (!token) return;
     try {
-      await acceptExistingMutation.mutateAsync(token);
+      const member = await acceptExistingMutation.mutateAsync(token);
+      if (user?.role !== 'vendor') {
+        await switchPortal.mutateAsync({ portal: 'vendor', storeId: member.storeId });
+      }
       router.replace('/vendor/stores');
     } catch (err) {
       form.setError('root', {

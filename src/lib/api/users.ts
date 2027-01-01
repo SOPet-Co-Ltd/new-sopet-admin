@@ -3,7 +3,10 @@ import { CHANGE_PASSWORD, UPDATE_USER_PROFILE } from '@/lib/graphql/documents';
 import { mapUser } from '@/lib/graphql/mappers';
 import type { User } from '@/types';
 
-export function updateUserProfile(input: { fullName?: string }): Promise<User> {
+export function updateUserProfile(input: {
+  fullName?: string;
+  profilePhotoUrl?: string | null;
+}): Promise<User> {
   return executeMutation<{
     updateUserProfile: Parameters<typeof mapUser>[0] & { storeId?: string | null };
   }>(UPDATE_USER_PROFILE, { input }).then((data) =>

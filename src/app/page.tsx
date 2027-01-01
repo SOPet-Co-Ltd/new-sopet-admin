@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { hasClientSession } from '@/lib/api/client';
-import { getDashboardPath, useCurrentUser } from '@/hooks/useAuth';
+import { getPostLoginPath, useCurrentUser } from '@/hooks/useAuth';
 import { useAuthStore } from '@/stores/auth.store';
 
 export default function HomePage() {
@@ -20,9 +20,8 @@ export default function HomePage() {
       router.replace('/login');
       return;
     }
-    const role = user?.role;
-    if (role) {
-      router.replace(getDashboardPath(role));
+    if (user?.role) {
+      router.replace(getPostLoginPath(user));
     }
   }, [hasHydrated, hasToken, isAuthenticated, router, user]);
 
