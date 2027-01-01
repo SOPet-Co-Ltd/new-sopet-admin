@@ -1016,8 +1016,8 @@ export const PLATFORM_TOP_STORES_QUERY = gql`
 `;
 
 export const STORE_MEMBERS_QUERY = gql`
-  query StoreMembers {
-    storeMembers {
+  query StoreMembers($storeId: String) {
+    storeMembers(storeId: $storeId) {
       id
       storeId
       userId
@@ -1088,8 +1088,8 @@ export const UPDATE_STORE_MEMBER_ROLE = gql`
 `;
 
 export const REMOVE_STORE_MEMBER = gql`
-  mutation RemoveStoreMember($memberId: String!) {
-    removeStoreMember(memberId: $memberId)
+  mutation RemoveStoreMember($memberId: String!, $storeId: String) {
+    removeStoreMember(memberId: $memberId, storeId: $storeId)
   }
 `;
 
@@ -2370,6 +2370,12 @@ export const SET_ADMIN_ACTIVE = gql`
     setAdminActive(userId: $userId, isActive: $isActive) {
       ${ADMIN_TEAM_MEMBER_FIELDS}
     }
+  }
+`;
+
+export const REMOVE_ADMIN_MEMBER = gql`
+  mutation RemoveAdminMember($userId: String!) {
+    removeAdminMember(userId: $userId)
   }
 `;
 

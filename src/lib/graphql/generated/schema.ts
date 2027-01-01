@@ -1352,6 +1352,7 @@ export type Mutation = {
   rejectStoreReactivationRequest: StoreReactivationRequestType;
   rejectStoreRequest: StoreRequestType;
   rejectTag: TagType;
+  removeAdminMember: Scalars['Boolean']['output'];
   removeCartItem: CartType;
   removeFavorite: Scalars['Boolean']['output'];
   removeStoreMember: Scalars['Boolean']['output'];
@@ -1929,6 +1930,10 @@ export type MutationRejectStoreRequestArgs = {
 
 export type MutationRejectTagArgs = {
   id: Scalars['String']['input'];
+};
+
+export type MutationRemoveAdminMemberArgs = {
+  userId: Scalars['String']['input'];
 };
 
 export type MutationRemoveCartItemArgs = {

@@ -19,10 +19,18 @@ import { resetSessionCaches } from '@/lib/auth-session';
 import { queryKeys } from '@/lib/react-query/keys';
 import type { InviteStoreMemberInput, LoginResult } from '@/types';
 
-export function useStoreMembers() {
+export function useStoreMembers(storeId?: string) {
   return useQuery({
-    queryKey: queryKeys.team.members(),
-    queryFn: getStoreMembers,
+    queryKey: queryKeys.team.members(storeId),
+    queryFn: () => getStoreMembers(storeId),
+  });
+}
+
+export function useStoreMembersForStore(storeId: string, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.team.members(storeId),
+    queryFn: () => getStoreMembers(storeId),
+    enabled: enabled && Boolean(storeId),
   });
 }
 
@@ -66,9 +74,15 @@ export function useUpdateStoreMemberRole() {
 export function useRemoveStoreMember() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (memberId: string) => removeStoreMember(memberId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.team.members() });
+    mutationFn: (payload: string | { memberId: string; storeId?: string }) => {
+      if (typeof payload === 'string') {
+        return removeStoreMember(payload);
+      }
+      return removeStoreMember(payload.memberId, payload.storeId);
+    },
+    onSuccess: (_data, payload) => {
+      const storeId = typeof payload === 'string' ? undefined : payload.storeId;
+      queryClient.invalidateQueries({ queryKey: queryKeys.team.members(storeId) });
     },
   });
 }

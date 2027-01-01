@@ -9,6 +9,7 @@ import {
   getMyPendingAdminInvitations,
   getPendingAdminInvitations,
   inviteAdmin,
+  removeAdminMember,
   revokeAdminInvitation,
   setAdminActive,
 } from '@/lib/api/adminTeam';
@@ -64,6 +65,16 @@ export function useSetAdminActive() {
   return useMutation({
     mutationFn: ({ userId, isActive }: { userId: string; isActive: boolean }) =>
       setAdminActive(userId, isActive),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.adminTeam.members() });
+    },
+  });
+}
+
+export function useRemoveAdminMember() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (userId: string) => removeAdminMember(userId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.adminTeam.members() });
     },
