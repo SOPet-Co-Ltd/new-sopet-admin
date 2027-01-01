@@ -18,6 +18,7 @@ vi.mock('@tanstack/react-query', () => ({
 vi.mock('@/hooks/useAuth', () => ({
   useCurrentUser: vi.fn(),
   useLogout: vi.fn(),
+  useSwitchPortal: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 
 vi.mock('@/hooks/useDashboardActivity', () => ({

@@ -41,13 +41,23 @@ vi.mock('@/lib/auth/client-session', () => ({
 
 const useCurrentUser = vi.fn();
 const login = { mutateAsync: vi.fn(), isPending: false };
+const switchPortal = { mutateAsync: vi.fn(), isPending: false };
 
 vi.mock('@/hooks/useAuth', () => ({
   useCurrentUser: () => useCurrentUser(),
   useLogin: () => login,
+  useSwitchPortal: () => switchPortal,
   getDashboardPath: (role?: string) => {
     if (role === 'admin') return '/admin/stores';
     if (role === 'vendor') return '/vendor';
+    return '/login';
+  },
+  getPostLoginPath: (user?: { role?: string; availablePortals?: string[] } | null) => {
+    if (user?.availablePortals?.includes('admin') && user?.availablePortals?.includes('vendor')) {
+      return '/select-portal';
+    }
+    if (user?.role === 'admin') return '/admin/stores';
+    if (user?.role === 'vendor') return '/vendor';
     return '/login';
   },
 }));
@@ -117,6 +127,34 @@ describe('LoginPage dashboard redirect (intermittent soft-nav regression)', () =
 
     await waitFor(() => {
       expect(assign).toHaveBeenCalledWith('/admin/stores');
+    });
+    expect(assign).toHaveBeenCalledTimes(1);
+  });
+
+  it('redirects dual-role user to /select-portal after login', async () => {
+    useCurrentUser.mockReturnValue({ user: null, isAuthenticated: false });
+    login.mutateAsync.mockResolvedValue({
+      user: {
+        id: '2',
+        email: 'dual@sopet.org',
+        fullName: 'Dual User',
+        role: 'admin',
+        availablePortals: ['admin', 'vendor'],
+      },
+    });
+
+    render(<LoginPage />);
+
+    fireEvent.change(screen.getByPlaceholderText('you@example.com'), {
+      target: { value: 'dual@sopet.org' },
+    });
+    fireEvent.change(screen.getByPlaceholderText('กรอกรหัสผ่าน'), {
+      target: { value: 'P@ssw0rd' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'เข้าสู่ระบบ' }));
+
+    await waitFor(() => {
+      expect(assign).toHaveBeenCalledWith('/select-portal');
     });
     expect(assign).toHaveBeenCalledTimes(1);
   });

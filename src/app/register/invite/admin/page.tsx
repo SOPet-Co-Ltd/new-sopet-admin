@@ -12,7 +12,11 @@ import { Card, CardBody } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { getDashboardPath, useCurrentUser } from '@/hooks/useAuth';
-import { useAcceptAdminInvitation, useAdminInvitationByToken } from '@/hooks/useAdminTeam';
+import {
+  useAcceptAdminInvitation,
+  useAcceptAdminInvitationAsExistingUser,
+  useAdminInvitationByToken,
+} from '@/hooks/useAdminTeam';
 import { fetchMyAdminPermissions } from '@/lib/api/iam';
 import { clearAuthSessionAsync } from '@/lib/auth-session';
 import { getFirstAllowedAdminPath } from '@/lib/auth/permission-nav';
@@ -39,11 +43,16 @@ function AcceptAdminInviteForm() {
     error: invitationError,
   } = useAdminInvitationByToken(token);
   const acceptMutation = useAcceptAdminInvitation();
+  const acceptExistingMutation = useAcceptAdminInvitationAsExistingUser();
   const { user, isAuthenticated } = useCurrentUser();
   const hasHydrated = useAuthStore((s) => s.hasHydrated);
 
   const hasActiveSession = hasHydrated && isAuthenticated && hasClientSession() && !!user;
   const shouldRedirectDashboard = hasActiveSession && !token;
+  const existingEmailMatches =
+    hasActiveSession &&
+    invitation?.userExists &&
+    user?.email?.toLowerCase() === invitation.email.toLowerCase();
 
   useEffect(() => {
     if (!shouldRedirectDashboard || !user) {
@@ -64,11 +73,93 @@ function AcceptAdminInviteForm() {
     }
   }, [form, token]);
 
+  async function navigateAfterAdminAccept(role: string) {
+    if (role === 'admin') {
+      router.push('/admin/stores');
+      return;
+    }
+    let nextPath = '/admin/analytics';
+    if (role === 'admin_staff') {
+      try {
+        const perms = await fetchMyAdminPermissions();
+        const permissionSet = new Set(perms.permissions);
+        nextPath = getFirstAllowedAdminPath((id) => permissionSet.has(id), perms.isOwner);
+      } catch {
+        nextPath = '/admin/profile';
+      }
+    }
+    router.push(nextPath);
+  }
+
+  async function onAcceptExisting() {
+    if (!token) return;
+    try {
+      const result = await acceptExistingMutation.mutateAsync(token);
+      await navigateAfterAdminAccept(result.user.role);
+    } catch (err) {
+      form.setError('root', {
+        message: getErrorMessage(err, 'ตอบรับคำเชิญไม่สำเร็จ'),
+      });
+    }
+  }
+
+  async function onSubmit(values: FormValues) {
+    if (!token) return;
+    try {
+      const result = await acceptMutation.mutateAsync({
+        token,
+        password: values.password,
+        fullName: values.fullName,
+      });
+      await navigateAfterAdminAccept(result.user.role);
+    } catch (err) {
+      form.setError('root', {
+        message: getErrorMessage(err, 'ตอบรับคำเชิญไม่สำเร็จ'),
+      });
+    }
+  }
+
   if (!hasHydrated || shouldRedirectDashboard) {
     return <p className="text-muted-foreground">กำลังเปลี่ยนหน้า...</p>;
   }
 
-  if (hasActiveSession && user) {
+  if (existingEmailMatches && invitation?.status === 'pending') {
+    return (
+      <Card className="w-full max-w-lg">
+        <CardBody className="space-y-4">
+          <div>
+            <h1 className="font-display text-xl font-semibold text-ink">คำเชิญเป็นผู้ดูแลระบบ</h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              ตอบรับคำเชิญเพื่อเพิ่มสิทธิ์ผู้ดูแลระบบให้กับบัญชี{' '}
+              <span className="font-medium text-ink">{invitation.email}</span>
+            </p>
+          </div>
+          {form.formState.errors.root ? (
+            <p role="alert" className="text-sm text-danger">
+              {form.formState.errors.root.message}
+            </p>
+          ) : null}
+          <div className="flex flex-wrap gap-3">
+            <Button
+              type="button"
+              disabled={acceptExistingMutation.isPending}
+              aria-busy={acceptExistingMutation.isPending}
+              onClick={() => void onAcceptExisting()}
+            >
+              {acceptExistingMutation.isPending
+                ? 'กำลังตอบรับคำเชิญ...'
+                : 'ตอบรับคำเชิญเพื่อเพิ่มสิทธิ์ผู้ดูแลระบบ'}
+            </Button>
+            <Button variant="outline" asChild>
+              <Link href={getDashboardPath(user.role)}>ยกเลิก</Link>
+            </Button>
+          </div>
+        </CardBody>
+      </Card>
+    );
+  }
+
+  if (hasActiveSession && user && !existingEmailMatches) {
     return (
       <Card className="w-full max-w-lg">
         <CardBody className="space-y-4">
@@ -106,36 +197,6 @@ function AcceptAdminInviteForm() {
     );
   }
 
-  async function onSubmit(values: FormValues) {
-    if (!token) return;
-    try {
-      const result = await acceptMutation.mutateAsync({
-        token,
-        password: values.password,
-        fullName: values.fullName,
-      });
-      if (result.user.role === 'admin') {
-        router.push('/admin/stores');
-        return;
-      }
-      let nextPath = '/admin/analytics';
-      if (result.user.role === 'admin_staff') {
-        try {
-          const perms = await fetchMyAdminPermissions();
-          const permissionSet = new Set(perms.permissions);
-          nextPath = getFirstAllowedAdminPath((id) => permissionSet.has(id), perms.isOwner);
-        } catch {
-          nextPath = '/admin/profile';
-        }
-      }
-      router.push(nextPath);
-    } catch (err) {
-      form.setError('root', {
-        message: getErrorMessage(err, 'ตอบรับคำเชิญไม่สำเร็จ'),
-      });
-    }
-  }
-
   if (!token || invitationError || (!loadingInvitation && !invitation)) {
     return (
       <Card className="w-full max-w-lg">
@@ -168,6 +229,30 @@ function AcceptAdminInviteForm() {
           </p>
           <Button variant="outline" asChild>
             <Link href="/login">เข้าสู่ระบบ</Link>
+          </Button>
+        </CardBody>
+      </Card>
+    );
+  }
+
+  if (invitation?.userExists) {
+    const loginHref = `/login?redirect=${encodeURIComponent(
+      token
+        ? `/register/invite/admin#token=${encodeURIComponent(token)}`
+        : '/register/invite/admin',
+    )}`;
+    return (
+      <Card className="w-full max-w-lg">
+        <CardBody className="space-y-4">
+          <div>
+            <h1 className="font-display text-xl font-semibold text-ink">คำเชิญเป็นผู้ดูแลระบบ</h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              บัญชี <span className="font-medium text-ink">{invitation.email}</span>{' '}
+              มีอยู่ในระบบแล้ว กรุณาเข้าสู่ระบบเพื่อเพิ่มสิทธิ์ผู้ดูแลระบบให้กับบัญชีนี้
+            </p>
+          </div>
+          <Button asChild>
+            <Link href={loginHref}>เข้าสู่ระบบเพื่อตอบรับคำเชิญ</Link>
           </Button>
         </CardBody>
       </Card>

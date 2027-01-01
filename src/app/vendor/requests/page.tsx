@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { useQueries } from '@tanstack/react-query';
+import { PendingPortalInvitationsCard } from '@/components/pending-portal-invitations-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardBody, CardHeader, PageHeader } from '@/components/ui/card';
@@ -183,6 +184,8 @@ export default function VendorRequestsPage() {
         title="คำเชิญ / คำขอ"
         description="ตอบรับคำเชิญเข้าร้านและติดตามคำขอที่คุณส่งไว้"
       />
+
+      <PendingPortalInvitationsCard hideWhenEmpty />
 
       <Card data-tour-id="requests-invitations-panel">
         <CardHeader>

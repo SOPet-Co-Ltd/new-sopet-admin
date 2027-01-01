@@ -25,6 +25,12 @@ describe('proxy-auth', () => {
     expect(getAuthRedirectPath('/admin/stores', null, undefined)).toBe('/login');
   });
 
+  it('protects /select-portal without a cookie', () => {
+    expect(getAuthRedirectPath('/select-portal', null, undefined)).toBe('/login');
+    const token = createFakeJwt({ role: 'admin' });
+    expect(getAuthRedirectPath('/select-portal', 'admin', token)).toBeNull();
+  });
+
   it('does not authorize admin vs vendor from unsigned JWT at the edge (SOPET-M-13)', () => {
     const vendorToken = createFakeJwt({ role: 'vendor' });
     const adminToken = createFakeJwt({ role: 'admin' });

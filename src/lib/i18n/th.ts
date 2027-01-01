@@ -95,7 +95,6 @@ export const promotionTypeLabels: Record<string, string> = {
 };
 
 export const settingsTabLabels = {
-  profile: 'บัญชีผู้ใช้',
   store: 'ข้อมูลร้านค้า',
   payout: 'รับเงิน',
   shipping: 'การจัดส่ง',

@@ -12,7 +12,11 @@ import { Card, CardBody } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { getDashboardPath, useCurrentUser } from '@/hooks/useAuth';
-import { useAcceptVendorInvitation } from '@/hooks/useVendorInvitations';
+import {
+  useAcceptVendorInvitation,
+  useAcceptVendorInvitationAsExistingUser,
+  useVendorInvitationByToken,
+} from '@/hooks/useVendorInvitations';
 import { clearAuthSessionAsync } from '@/lib/auth-session';
 import { hasClientSession } from '@/lib/api/client';
 import { useSecretTokenParam } from '@/lib/auth/useSecretTokenParam';
@@ -31,12 +35,22 @@ function AcceptVendorInviteForm() {
   const queryClient = useQueryClient();
   const [isSigningOut, setIsSigningOut] = useState(false);
   const token = useSecretTokenParam();
+  const {
+    data: invitation,
+    isLoading: loadingInvitation,
+    error: invitationError,
+  } = useVendorInvitationByToken(token);
   const acceptMutation = useAcceptVendorInvitation();
+  const acceptExistingMutation = useAcceptVendorInvitationAsExistingUser();
   const { user, isAuthenticated } = useCurrentUser();
   const hasHydrated = useAuthStore((s) => s.hasHydrated);
 
   const hasActiveSession = hasHydrated && isAuthenticated && hasClientSession() && !!user;
   const shouldRedirectDashboard = hasActiveSession && !token;
+  const existingEmailMatches =
+    hasActiveSession &&
+    invitation?.userExists &&
+    user?.email?.toLowerCase() === invitation.email.toLowerCase();
 
   useEffect(() => {
     if (!shouldRedirectDashboard || !user) {
@@ -57,11 +71,81 @@ function AcceptVendorInviteForm() {
     }
   }, [form, token]);
 
+  async function onAcceptExisting() {
+    if (!token) return;
+    try {
+      await acceptExistingMutation.mutateAsync(token);
+      router.push('/vendor');
+    } catch (err) {
+      form.setError('root', {
+        message: getErrorMessage(err, 'ตอบรับคำเชิญไม่สำเร็จ'),
+      });
+    }
+  }
+
+  async function onSubmit(values: FormValues) {
+    if (!token) return;
+    try {
+      await acceptMutation.mutateAsync({
+        token,
+        password: values.password,
+        fullName: values.fullName,
+      });
+      router.push('/vendor');
+    } catch (err) {
+      form.setError('root', {
+        message: getErrorMessage(err, 'ตอบรับคำเชิญไม่สำเร็จ'),
+      });
+    }
+  }
+
   if (!hasHydrated || shouldRedirectDashboard) {
     return <p className="text-muted-foreground">กำลังเปลี่ยนหน้า...</p>;
   }
 
-  if (hasActiveSession && user) {
+  if (loadingInvitation) {
+    return <p className="text-muted-foreground">กำลังโหลด...</p>;
+  }
+
+  if (existingEmailMatches && invitation?.status === 'pending') {
+    return (
+      <Card className="w-full max-w-lg">
+        <CardBody className="space-y-4">
+          <div>
+            <h1 className="font-display text-xl font-semibold text-ink">
+              คำเชิญเข้าร่วมเป็นผู้ขาย
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              ตอบรับคำเชิญเพื่อเพิ่มสิทธิ์ผู้ขายให้กับบัญชี{' '}
+              <span className="font-medium text-ink">{invitation.email}</span>
+            </p>
+          </div>
+          {form.formState.errors.root ? (
+            <p role="alert" className="text-sm text-danger">
+              {form.formState.errors.root.message}
+            </p>
+          ) : null}
+          <div className="flex flex-wrap gap-3">
+            <Button
+              type="button"
+              disabled={acceptExistingMutation.isPending}
+              aria-busy={acceptExistingMutation.isPending}
+              onClick={() => void onAcceptExisting()}
+            >
+              {acceptExistingMutation.isPending
+                ? 'กำลังตอบรับคำเชิญ...'
+                : 'ตอบรับคำเชิญเพื่อเพิ่มสิทธิ์ผู้ขาย'}
+            </Button>
+            <Button variant="outline" asChild>
+              <Link href={getDashboardPath(user.role)}>ยกเลิก</Link>
+            </Button>
+          </div>
+        </CardBody>
+      </Card>
+    );
+  }
+
+  if (hasActiveSession && user && !existingEmailMatches) {
     return (
       <Card className="w-full max-w-lg">
         <CardBody className="space-y-4">
@@ -99,20 +183,60 @@ function AcceptVendorInviteForm() {
     );
   }
 
-  async function onSubmit(values: FormValues) {
-    if (!token) return;
-    try {
-      await acceptMutation.mutateAsync({
-        token,
-        password: values.password,
-        fullName: values.fullName,
-      });
-      router.push('/vendor');
-    } catch (err) {
-      form.setError('root', {
-        message: getErrorMessage(err, 'ตอบรับคำเชิญไม่สำเร็จ'),
-      });
-    }
+  if (!token || invitationError || !invitation) {
+    return (
+      <Card className="w-full max-w-lg">
+        <CardBody className="space-y-3">
+          <h1 className="font-display text-xl font-semibold text-ink">ลิงก์คำเชิญไม่ถูกต้อง</h1>
+          <p className="text-sm text-muted-foreground">
+            ลิงก์คำเชิญนี้อาจถูกใช้ไปแล้ว ถูกยกเลิก หรือหมดอายุ
+          </p>
+          <Button variant="outline" asChild>
+            <Link href="/login">เข้าสู่ระบบ</Link>
+          </Button>
+        </CardBody>
+      </Card>
+    );
+  }
+
+  if (invitation.status !== 'pending') {
+    return (
+      <Card className="w-full max-w-lg">
+        <CardBody className="space-y-3">
+          <h1 className="font-display text-xl font-semibold text-ink">คำเชิญนี้ถูกใช้ไปแล้ว</h1>
+          <p className="text-sm text-muted-foreground">
+            คำเชิญสำหรับ {invitation.email} ไม่สามารถใช้งานได้อีก
+          </p>
+          <Button variant="outline" asChild>
+            <Link href="/login">เข้าสู่ระบบ</Link>
+          </Button>
+        </CardBody>
+      </Card>
+    );
+  }
+
+  if (invitation.userExists) {
+    const loginHref = `/login?redirect=${encodeURIComponent(
+      token ? `/register/invite#token=${encodeURIComponent(token)}` : '/register/invite',
+    )}`;
+    return (
+      <Card className="w-full max-w-lg">
+        <CardBody className="space-y-4">
+          <div>
+            <h1 className="font-display text-xl font-semibold text-ink">
+              คำเชิญเข้าร่วมเป็นผู้ขาย
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              บัญชี <span className="font-medium text-ink">{invitation.email}</span>{' '}
+              มีอยู่ในระบบแล้ว กรุณาเข้าสู่ระบบเพื่อเพิ่มสิทธิ์ผู้ขายให้กับบัญชีนี้
+            </p>
+          </div>
+          <Button asChild>
+            <Link href={loginHref}>เข้าสู่ระบบเพื่อตอบรับคำเชิญ</Link>
+          </Button>
+        </CardBody>
+      </Card>
+    );
   }
 
   return (

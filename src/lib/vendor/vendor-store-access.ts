@@ -3,6 +3,7 @@ export const VENDOR_STORELESS_ROUTE_PREFIXES = [
   '/vendor/onboarding',
   '/vendor/stores',
   '/vendor/notifications',
+  '/vendor/profile',
   '/vendor/settings',
   '/vendor/invitations',
   '/vendor/requests',

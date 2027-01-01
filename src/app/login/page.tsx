@@ -10,7 +10,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardBody } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { getDashboardPath, useCurrentUser, useLogin } from '@/hooks/useAuth';
+import { getPostLoginPath, useCurrentUser, useLogin, useSwitchPortal } from '@/hooks/useAuth';
+import { getActivePortal } from '@/lib/auth/admin-portal-access';
 import { useRequestPasswordReset } from '@/hooks/usePasswordReset';
 import { hasClientSession } from '@/lib/api/client';
 import { getErrorMessage } from '@/lib/api/errors';
@@ -32,6 +33,32 @@ function getSafeRedirect(value: string | null): string | null {
     return null;
   }
   return value;
+}
+
+async function resolveTargetWithPortalSwitch<
+  TUser extends { role: string; availablePortals?: Array<'admin' | 'vendor'> },
+>(
+  user: TUser,
+  redirectTo: string | null,
+  switchPortal: (input: { portal: 'admin' | 'vendor' }) => Promise<{ user: TUser }>,
+): Promise<string> {
+  let targetUser = user;
+  if (redirectTo) {
+    const desiredPortal = redirectTo.startsWith('/vendor')
+      ? 'vendor'
+      : redirectTo.startsWith('/admin')
+        ? 'admin'
+        : null;
+    if (
+      desiredPortal &&
+      getActivePortal(user.role) !== desiredPortal &&
+      user.availablePortals?.includes(desiredPortal)
+    ) {
+      const switched = await switchPortal({ portal: desiredPortal });
+      targetUser = switched.user;
+    }
+  }
+  return redirectTo ?? getPostLoginPath(targetUser);
 }
 
 let loginDashboardNavigationStarted = false;
@@ -56,6 +83,7 @@ function LoginPageContent() {
   const redirectTo = getSafeRedirect(searchParams.get('redirect'));
   const { user, isAuthenticated } = useCurrentUser();
   const login = useLogin();
+  const switchPortal = useSwitchPortal();
   const requestReset = useRequestPasswordReset();
   const [isRedirectingToDashboard, setIsRedirectingToDashboard] = useState(false);
   const [showForgot, setShowForgot] = useState(false);
@@ -109,8 +137,13 @@ function LoginPageContent() {
         return;
       }
 
-      const target = redirectTo ?? getDashboardPath(user.role);
-      if (target === '/login') {
+      const target = await resolveTargetWithPortalSwitch(
+        user,
+        redirectTo,
+        switchPortal.mutateAsync,
+      );
+
+      if (cancelled || target === '/login') {
         return;
       }
       assignToDashboardOnce(target, () => setIsRedirectingToDashboard(true));
@@ -119,12 +152,16 @@ function LoginPageContent() {
     return () => {
       cancelled = true;
     };
-  }, [isAuthenticated, queryClient, redirectTo, user]);
+  }, [isAuthenticated, queryClient, redirectTo, switchPortal, user]);
 
   async function onSubmit(values: LoginFormValues) {
     try {
       const result = await login.mutateAsync(values);
-      const target = redirectTo ?? getDashboardPath(result.user.role);
+      const target = await resolveTargetWithPortalSwitch(
+        result.user,
+        redirectTo,
+        switchPortal.mutateAsync,
+      );
       assignToDashboardOnce(target, () => setIsRedirectingToDashboard(true));
     } catch (err) {
       form.setError('root', {

@@ -25,7 +25,6 @@ import {
 } from '@/lib/markdown/product-description-sync';
 import { cn } from '@/lib/utils';
 
-import '@blocknote/core/fonts/inter.css';
 import '@blocknote/mantine/style.css';
 
 type HistoryCommands = {
