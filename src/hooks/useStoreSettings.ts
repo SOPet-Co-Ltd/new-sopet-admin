@@ -47,10 +47,16 @@ export function useUpdateUserProfile() {
   const user = useAuthStore((s) => s.user);
 
   return useMutation({
-    mutationFn: (input: { fullName?: string }) => updateUserProfile(input),
+    mutationFn: (input: { fullName?: string; profilePhotoUrl?: string | null }) =>
+      updateUserProfile(input),
     onSuccess: (updated) => {
       if (user) {
-        setUser({ ...user, fullName: updated.fullName, email: updated.email });
+        setUser({
+          ...user,
+          fullName: updated.fullName,
+          email: updated.email,
+          profilePhotoUrl: updated.profilePhotoUrl,
+        });
       }
     },
   });

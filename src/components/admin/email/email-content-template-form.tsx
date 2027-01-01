@@ -237,7 +237,7 @@ export function EmailContentTemplateForm({
 
   const headerBadges = (
     <>
-      <Badge className="font-mono text-[10px] uppercase tracking-wide">{template.key}</Badge>
+      <Badge className="font-mono text-[10px]">{template.key}</Badge>
       <Badge status={enabled ? 'published' : 'draft'}>{enabled ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}</Badge>
       {isDirty ? (
         <Badge status="archived" className="border-warning-text/20">

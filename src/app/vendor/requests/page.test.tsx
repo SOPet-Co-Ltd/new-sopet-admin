@@ -11,6 +11,18 @@ vi.mock('next/navigation', () => ({
 
 vi.mock('@/hooks/useAuth', () => ({
   useCurrentUser: () => ({ user: { id: 'user-1' }, isLoading: false }),
+  useSwitchPortal: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  getDashboardPath: (role?: string) => (role === 'vendor' ? '/vendor' : '/admin/stores'),
+}));
+
+vi.mock('@/hooks/useAdminTeam', () => ({
+  useMyPendingAdminInvitations: () => ({ data: [], isLoading: false, error: null }),
+  useAcceptAdminInvitationAsExistingUser: () => ({ mutateAsync: vi.fn() }),
+}));
+
+vi.mock('@/hooks/useVendorInvitations', () => ({
+  useMyPendingVendorInvitations: () => ({ data: [], isLoading: false, error: null }),
+  useAcceptVendorInvitationAsExistingUser: () => ({ mutateAsync: vi.fn() }),
 }));
 
 vi.mock('@/components/vendor/product-tour/page-feature-spotlight', () => ({

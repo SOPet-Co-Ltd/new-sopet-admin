@@ -1,7 +1,20 @@
 import { executeMutation, executeQuery } from '@/lib/graphql/client';
-import { ME_QUERY, REFRESH_TOKEN, REGISTER_VENDOR, VENDOR_LOGIN } from '@/lib/graphql/documents';
+import {
+  ME_QUERY,
+  REFRESH_TOKEN,
+  REGISTER_VENDOR,
+  SWITCH_PORTAL,
+  VENDOR_LOGIN,
+} from '@/lib/graphql/documents';
 import { mapUser } from '@/lib/graphql/mappers';
-import type { LoginInput, LoginResult, RefreshResult, RegisterVendorInput, User } from '@/types';
+import type {
+  LoginInput,
+  LoginResult,
+  PortalType,
+  RefreshResult,
+  RegisterVendorInput,
+  User,
+} from '@/types';
 
 type AuthPayload = {
   tokens: { accessToken: string | null; refreshToken: string | null };
@@ -10,8 +23,10 @@ type AuthPayload = {
     email: string;
     fullName: string;
     role: string;
+    storeId?: string | null;
     emailVerified?: boolean;
     profilePhotoUrl?: string | null;
+    availablePortals?: string[] | null;
   };
 };
 
@@ -19,7 +34,7 @@ function mapLoginResult(payload: AuthPayload): LoginResult {
   return {
     accessToken: payload.tokens.accessToken,
     refreshToken: payload.tokens.refreshToken,
-    user: mapUser(payload.user),
+    user: mapUser(payload.user, payload.user.storeId ?? undefined),
   };
 }
 
@@ -41,6 +56,15 @@ export function refresh(refreshToken: string): Promise<RefreshResult> {
   }>(REFRESH_TOKEN, { input: { refreshToken } }).then((data) => data.refreshToken);
 }
 
+export function switchPortal(input: {
+  portal: PortalType;
+  storeId?: string;
+}): Promise<LoginResult> {
+  return executeMutation<{ switchPortal: AuthPayload }>(SWITCH_PORTAL, { input }).then((data) =>
+    mapLoginResult(data.switchPortal),
+  );
+}
+
 export function registerVendor(input: RegisterVendorInput): Promise<LoginResult> {
   return executeMutation<{ registerVendor: AuthPayload }>(REGISTER_VENDOR, { input }).then((data) =>
     mapLoginResult(data.registerVendor),
@@ -57,6 +81,7 @@ type MeQueryResult = {
       storeId?: string | null;
       profilePhotoUrl?: string | null;
       emailVerified?: boolean;
+      availablePortals?: string[] | null;
     } | null;
   };
 };

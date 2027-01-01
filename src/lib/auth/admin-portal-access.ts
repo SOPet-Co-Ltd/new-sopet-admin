@@ -1,9 +1,21 @@
 import type { DashboardNavSection } from '@/components/dashboard-shell';
+import type { PortalType, User } from '@/types';
 
 export const ADMIN_PORTAL_LOGIN_ROLES = new Set(['admin', 'admin_staff', 'marketing']);
 
 export function isAdminPortalLoginRole(role?: string): boolean {
   return role != null && ADMIN_PORTAL_LOGIN_ROLES.has(role);
+}
+
+export function getActivePortal(role?: string): PortalType | null {
+  if (isAdminPortalLoginRole(role)) return 'admin';
+  if (role === 'vendor') return 'vendor';
+  return null;
+}
+
+export function hasMultiplePortals(user?: Pick<User, 'availablePortals'> | null): boolean {
+  const portals = user?.availablePortals;
+  return Boolean(portals && portals.includes('admin') && portals.includes('vendor'));
 }
 
 export function getAdminPortalDashboardPath(role?: string): string {

@@ -66,7 +66,10 @@ export function getAuthRedirectPath(
     return null;
   }
 
-  const isProtectedRoute = pathname.startsWith('/admin') || pathname.startsWith('/vendor');
+  const isProtectedRoute =
+    pathname === '/select-portal' ||
+    pathname.startsWith('/admin') ||
+    pathname.startsWith('/vendor');
   if (!isProtectedRoute) {
     return null;
   }

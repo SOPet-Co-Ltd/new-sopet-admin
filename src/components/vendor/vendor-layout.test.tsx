@@ -16,6 +16,7 @@ vi.mock('@tanstack/react-query', () => ({
 vi.mock('@/hooks/useAuth', () => ({
   useCurrentUser: vi.fn(),
   useLogout: vi.fn(),
+  useSwitchPortal: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 
 vi.mock('@/hooks/useDashboardActivity', () => ({
@@ -43,6 +44,10 @@ vi.mock('@/hooks/useStoreAnalytics', () => ({
 
 vi.mock('@/hooks/useTeam', () => ({
   useMyPendingStoreInvitations: vi.fn(),
+}));
+
+vi.mock('@/hooks/useAdminTeam', () => ({
+  useMyPendingAdminInvitations: () => ({ data: [] }),
 }));
 
 vi.mock('@/hooks/useStoreRequests', () => ({
@@ -214,7 +219,8 @@ describe('buildVendorNavSections', () => {
     expect(sections[1].title).toBe('บัญชี');
     expect(sections[1].items).toEqual([
       expect.objectContaining({ href: '/vendor/notifications', label: 'การแจ้งเตือน' }),
-      expect.objectContaining({ href: '/vendor/settings', label: 'ตั้งค่า' }),
+      expect.objectContaining({ href: '/vendor/profile', label: 'โปรไฟล์' }),
+      expect.objectContaining({ href: '/vendor/settings', label: 'ตั้งค่าร้านค้า' }),
       expect.objectContaining({ href: '/guide/vendor', label: 'คู่มือการใช้งาน' }),
     ]);
   });
@@ -287,7 +293,7 @@ describe('buildVendorNavSections', () => {
     expect(labels).toContain('ทีมงาน');
     expect(labels).toContain('API');
     expect(labels).toContain('การแจ้งเตือน');
-    expect(labels).toContain('ตั้งค่า');
+    expect(labels).toContain('ตั้งค่าร้านค้า');
     expect(labels).toContain('คู่มือการใช้งาน');
   });
 
@@ -321,7 +327,8 @@ describe('buildVendorNavSections', () => {
       'ร้านค้าของฉัน',
       'คำเชิญ / คำขอ',
       'การแจ้งเตือน',
-      'ตั้งค่า',
+      'โปรไฟล์',
+      'ตั้งค่าร้านค้า',
       'คู่มือการใช้งาน',
     ]);
     expect(sections[0].items.find((item) => item.href === '/vendor/requests')?.badge).toBe(2);
@@ -373,7 +380,7 @@ describe('VendorLayout sidebar nav', () => {
 
     expect(screen.getByRole('link', { name: 'แดชบอร์ด' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'คำสั่งซื้อ' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'ตั้งค่า' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'ตั้งค่าร้านค้า' })).toBeInTheDocument();
   });
 
   it('shows limited nav when vendor has no stores', () => {
@@ -389,7 +396,7 @@ describe('VendorLayout sidebar nav', () => {
     expect(screen.getByRole('link', { name: 'ร้านค้าของฉัน' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'คำเชิญ / คำขอ' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'การแจ้งเตือน' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'ตั้งค่า' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'ตั้งค่าร้านค้า' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'แดชบอร์ด' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'คำสั่งซื้อ' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'โปรโมชัน' })).not.toBeInTheDocument();
@@ -426,7 +433,7 @@ describe('VendorLayout sidebar nav', () => {
     expect(screen.getByRole('link', { name: 'คำสั่งซื้อ' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'สินค้า' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'รับเงิน' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'ตั้งค่า' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'ตั้งค่าร้านค้า' })).toBeInTheDocument();
   });
 
   it('shows limited nav when active store is suspended', () => {
@@ -450,7 +457,7 @@ describe('VendorLayout sidebar nav', () => {
     expect(screen.getByRole('link', { name: 'ร้านค้าของฉัน' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'คำเชิญ / คำขอ' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'การแจ้งเตือน' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'ตั้งค่า' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'ตั้งค่าร้านค้า' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'แดชบอร์ด' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'คำสั่งซื้อ' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'สินค้า' })).not.toBeInTheDocument();
