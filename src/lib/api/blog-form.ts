@@ -39,6 +39,8 @@ export function formatBlogCustomJsonLdError(err: unknown): string | null {
     }
     case 'BLOG_CUSTOM_JSON_LD_FORBIDDEN_FIELD':
       return `ไม่อนุญาตให้มี "${String(d?.field ?? 'review / aggregateRating')}" ใน schema${path ? ` (พบที่ ${path})` : ''}`;
+    case 'BLOG_CUSTOM_JSON_LD_PLACEHOLDER_VALUE':
+      return `กรุณาแก้ไขค่าตัวอย่าง "${String(d?.placeholder ?? '')}" ก่อนบันทึก${path ? ` (พบที่ ${path})` : ''}`;
     case 'BLOG_CUSTOM_JSON_LD_TOO_LARGE':
       return `ข้อมูล JSON-LD ยาวเกินกำหนด (สูงสุด ${Number(d?.maxLength ?? 50000).toLocaleString('th-TH')} ตัวอักษร)`;
     case 'BLOG_CUSTOM_JSON_LD_TOO_MANY_BLOCKS':

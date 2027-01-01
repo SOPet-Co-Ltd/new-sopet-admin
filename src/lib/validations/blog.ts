@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { validateCustomJsonLdClient } from './blog-json-ld';
 import { BlogPostStatus } from '@/lib/graphql/generated/graphql';
 
 export const MAX_BLOG_MANUAL_TAGS = 10;
@@ -74,7 +75,19 @@ export const blogPostFormSchema = z.object({
     .max(
       MAX_BLOG_CUSTOM_JSON_LD_LENGTH,
       `JSON-LD ต้องไม่เกิน ${MAX_BLOG_CUSTOM_JSON_LD_LENGTH.toLocaleString('th-TH')} ตัวอักษร`,
-    ),
+    )
+    .superRefine((val, ctx) => {
+      if (val.length > MAX_BLOG_CUSTOM_JSON_LD_LENGTH) {
+        return;
+      }
+      const result = validateCustomJsonLdClient(val);
+      if (result.status === 'invalid') {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: result.message,
+        });
+      }
+    }),
 });
 
 export type BlogPostFormValues = z.infer<typeof blogPostFormSchema>;

@@ -421,14 +421,22 @@ describe('BlogPostForm', () => {
       '@type': 'VideoObject',
       name: 'คู่มือสุนัข',
       description: 'สรุปการดูแล',
+      embedUrl: 'https://www.youtube.com/embed/VIDEO_ID',
     });
-    expect(screen.getByText('ตรวจสอบผ่าน — ตรวจพบ: VideoObject')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'กรุณาแก้ไขค่าตัวอย่าง "sopet.org/images/thumbnail.jpg" ก่อนบันทึก (พบที่ thumbnailUrl[0])',
+      ),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'สร้างบทความ' }));
+    await waitFor(() => expect(textarea).toHaveAttribute('aria-invalid', 'true'));
+    expect(onSubmit).not.toHaveBeenCalled();
 
     await user.click(screen.getByRole('button', { name: 'ItemList' }));
     const parsedArray = JSON.parse(textarea.value) as Array<Record<string, unknown>>;
     expect(parsedArray).toHaveLength(2);
     expect(parsedArray.map((item) => item['@type'])).toEqual(['VideoObject', 'ItemList']);
-    expect(screen.getByText('ตรวจสอบผ่าน — ตรวจพบ: VideoObject, ItemList')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'จัดรูปแบบ' }));
     expect(textarea.value).toContain('\n  {');

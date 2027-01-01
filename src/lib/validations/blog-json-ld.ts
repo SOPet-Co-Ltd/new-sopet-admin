@@ -31,8 +31,41 @@ const BLOCKED_TYPES_BY_LOWER = new Map<string, string>(
 const BLOCKED_KEYS_LOWER = new Set(['review', 'aggregaterating']);
 const FORBIDDEN_JSON_KEYS_LOWER = new Set(['__proto__', 'constructor', 'prototype']);
 const FORBIDDEN_NESTED_TYPES_LOWER = new Set(['review', 'aggregaterating']);
+const SCHEMA_ORG_PREFIX_PATTERN = /^(?:https?:\/\/(?:www\.)?schema\.org[/#]|schema:)/i;
+const PLACEHOLDER_VIDEO_ID_PATTERN = /\bVIDEO_ID\b/;
+const PLACEHOLDER_ITEM_PATH_PATTERN = /path-to-item-\d*/i;
+const PLACEHOLDER_THUMBNAIL_PATTERN = /https?:\/\/(?:www\.)?sopet\.org\/images\/thumbnail\.jpg\b/i;
+const PLACEHOLDER_EXACT_VALUES = new Set(['หัวข้อบทความ', 'คำอธิบายสั้น']);
+const PLACEHOLDER_SUBSTRINGS = ['ระบุโรคหรืออาการ', 'ระบุชื่อสัตวแพทย์ผู้ตรวจ'] as const;
 const UNSAFE_SCRIPT_PATTERN = /<\/?script|<!--/i;
 const UNSAFE_URL_SCHEME_PATTERN = /^\s*(?:javascript|vbscript|data):/i;
+
+function normalizeSchemaTerm(raw: string): string {
+  return raw.trim().replace(SCHEMA_ORG_PREFIX_PATTERN, '').toLowerCase();
+}
+
+function findCustomJsonLdPlaceholder(value: string): string | null {
+  const trimmed = value.trim();
+  if (PLACEHOLDER_EXACT_VALUES.has(trimmed)) {
+    return trimmed;
+  }
+  for (const token of PLACEHOLDER_SUBSTRINGS) {
+    if (trimmed.includes(token)) {
+      return token;
+    }
+  }
+  if (PLACEHOLDER_VIDEO_ID_PATTERN.test(trimmed)) {
+    return 'VIDEO_ID';
+  }
+  const itemPathMatch = PLACEHOLDER_ITEM_PATH_PATTERN.exec(trimmed);
+  if (itemPathMatch) {
+    return itemPathMatch[0];
+  }
+  if (PLACEHOLDER_THUMBNAIL_PATTERN.test(trimmed)) {
+    return 'sopet.org/images/thumbnail.jpg';
+  }
+  return null;
+}
 
 export type CustomJsonLdTemplateContext = {
   title?: string;
@@ -66,7 +99,7 @@ export function buildCustomJsonLdTemplate(
   const today = new Date().toISOString().slice(0, 10);
 
   if (type === 'VideoObject') {
-    const thumbnailUrl = ctx?.coverImageUrl?.trim() || 'https://www.sopet.org/images/thumbnail.jpg';
+    const thumbnailUrl = ctx?.coverImageUrl?.trim() || 'https://sopet.org/images/thumbnail.jpg';
     return {
       '@context': 'https://schema.org',
       '@type': 'VideoObject',
@@ -74,7 +107,7 @@ export function buildCustomJsonLdTemplate(
       description,
       thumbnailUrl: [thumbnailUrl],
       uploadDate: today,
-      contentUrl: 'https://www.youtube.com/watch?v=VIDEO_ID',
+      embedUrl: 'https://www.youtube.com/embed/VIDEO_ID',
     };
   }
 
@@ -88,13 +121,13 @@ export function buildCustomJsonLdTemplate(
           '@type': 'ListItem',
           position: 1,
           name: 'รายการที่ 1',
-          url: 'https://www.sopet.org/path-to-item-1',
+          url: 'https://sopet.org/path-to-item-1',
         },
         {
           '@type': 'ListItem',
           position: 2,
           name: 'รายการที่ 2',
-          url: 'https://www.sopet.org/path-to-item-2',
+          url: 'https://sopet.org/path-to-item-2',
         },
       ],
     };
@@ -109,6 +142,11 @@ export function buildCustomJsonLdTemplate(
       '@type': 'MedicalCondition',
       name: 'ระบุโรคหรืออาการ',
     },
+    reviewedBy: {
+      '@type': 'Person',
+      name: 'ระบุชื่อสัตวแพทย์ผู้ตรวจ',
+    },
+    lastReviewed: today,
     audience: {
       '@type': 'PeopleAudience',
       audienceType: 'เจ้าของสัตว์เลี้ยง',
@@ -181,6 +219,10 @@ function findUnsafeOrForbiddenError(value: unknown, path: string, depth = 0): st
     if (UNSAFE_URL_SCHEME_PATTERN.test(value)) {
       return `ไม่อนุญาตให้ใช้ URL แบบ javascript:, vbscript: หรือ data: (พบที่ ${path})`;
     }
+    const placeholder = findCustomJsonLdPlaceholder(value);
+    if (placeholder) {
+      return `กรุณาแก้ไขค่าตัวอย่าง "${placeholder}" ก่อนบันทึก (พบที่ ${path})`;
+    }
     return null;
   }
 
@@ -202,21 +244,35 @@ function findUnsafeOrForbiddenError(value: unknown, path: string, depth = 0): st
     return null;
   }
 
-  const rawType = value['@type'];
-  if (
-    typeof rawType === 'string' &&
-    FORBIDDEN_NESTED_TYPES_LOWER.has(rawType.trim().toLowerCase())
-  ) {
-    return `ไม่อนุญาตให้มี "${rawType.trim()}" ใน schema (พบที่ ${formatChildPath(path, '@type')})`;
+  if (depth > 0) {
+    const rawContext = value['@context'];
+    const hasContext =
+      rawContext !== undefined &&
+      rawContext !== null &&
+      !(typeof rawContext === 'string' && !rawContext.trim());
+    if (
+      hasContext &&
+      (typeof rawContext !== 'string' || !ALLOWED_CONTEXTS.has(rawContext.trim()))
+    ) {
+      return `@context ใน JSON-LD ต้องเป็น "https://schema.org" (พบที่ ${formatChildPath(path, '@context')})`;
+    }
   }
-  if (Array.isArray(rawType)) {
-    for (const entry of rawType) {
-      if (
-        typeof entry === 'string' &&
-        FORBIDDEN_NESTED_TYPES_LOWER.has(entry.trim().toLowerCase())
-      ) {
-        return `ไม่อนุญาตให้มี "${entry.trim()}" ใน schema (พบที่ ${formatChildPath(path, '@type')})`;
-      }
+
+  const rawType = value['@type'];
+  const nestedTypes =
+    typeof rawType === 'string'
+      ? [rawType]
+      : Array.isArray(rawType)
+        ? rawType.filter((entry): entry is string => typeof entry === 'string')
+        : [];
+  for (const entry of nestedTypes) {
+    const trimmed = entry.trim();
+    const normalized = normalizeSchemaTerm(trimmed);
+    if (FORBIDDEN_NESTED_TYPES_LOWER.has(normalized)) {
+      return `ไม่อนุญาตให้มี "${trimmed}" ใน schema (พบที่ ${formatChildPath(path, '@type')})`;
+    }
+    if (depth > 0 && BLOCKED_TYPES_BY_LOWER.has(normalized)) {
+      return `ไม่อนุญาตให้ใช้ @type "${trimmed}" (${formatChildPath(path, '@type')}) เนื่องจากระบบสร้างให้อัตโนมัติอยู่แล้ว`;
     }
   }
 
@@ -225,7 +281,7 @@ function findUnsafeOrForbiddenError(value: unknown, path: string, depth = 0): st
     if (FORBIDDEN_JSON_KEYS_LOWER.has(key.toLowerCase())) {
       return `ไม่อนุญาตให้ใช้คีย์ "${key}" ใน JSON-LD (พบที่ ${fieldPath})`;
     }
-    if (BLOCKED_KEYS_LOWER.has(key.toLowerCase())) {
+    if (BLOCKED_KEYS_LOWER.has(normalizeSchemaTerm(key))) {
       return `ไม่อนุญาตให้มี "${key}" ใน schema (พบที่ ${fieldPath})`;
     }
     const error = findUnsafeOrForbiddenError(nestedValue, fieldPath, depth + 1);
@@ -263,14 +319,14 @@ function validateTopLevelObject(
 
   const normalizedTypes: string[] = [];
   for (const type of rawTypes) {
-    const lower = type.toLowerCase();
-    if (BLOCKED_TYPES_BY_LOWER.has(lower)) {
+    const normalized = normalizeSchemaTerm(type);
+    if (BLOCKED_TYPES_BY_LOWER.has(normalized)) {
       return {
         ok: false,
         message: `ไม่อนุญาตให้ใช้ @type "${type}" (${path}) เนื่องจากระบบสร้างให้อัตโนมัติอยู่แล้ว`,
       };
     }
-    const allowed = ALLOWED_TYPES_BY_LOWER.get(lower);
+    const allowed = ALLOWED_TYPES_BY_LOWER.get(normalized);
     if (!allowed) {
       return {
         ok: false,

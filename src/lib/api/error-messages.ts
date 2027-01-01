@@ -22,6 +22,8 @@ export const ERROR_MESSAGES = {
   BLOG_CUSTOM_JSON_LD_INVALID_ROOT: 'JSON-LD ต้องเป็น JSON object หรือ array ของ object',
   BLOG_CUSTOM_JSON_LD_MISSING_TYPE: 'กรุณาระบุ "@type" ใน JSON-LD',
   BLOG_CUSTOM_JSON_LD_PARSE_ERROR: 'รูปแบบ JSON-LD ไม่ถูกต้อง กรุณาตรวจสอบไวยากรณ์ JSON',
+  BLOG_CUSTOM_JSON_LD_PLACEHOLDER_VALUE:
+    'กรุณาแก้ไขค่าตัวอย่างใน JSON-LD ให้เป็นข้อมูลจริงก่อนบันทึก',
   BLOG_CUSTOM_JSON_LD_TOO_DEEP: 'โครงสร้าง JSON-LD ซ้อนกันลึกเกินกำหนด',
   BLOG_CUSTOM_JSON_LD_TOO_LARGE: 'ข้อมูล JSON-LD ยาวเกินกำหนด',
   BLOG_CUSTOM_JSON_LD_TOO_MANY_BLOCKS: 'จำนวน schema เสริมเกินกำหนด',
@@ -2005,6 +2007,11 @@ const ERROR_CATALOG_BASE: Array<{ code: ErrorMessageCode; message: string; group
   {
     code: 'BLOG_CUSTOM_JSON_LD_PARSE_ERROR',
     message: ERROR_MESSAGES.BLOG_CUSTOM_JSON_LD_PARSE_ERROR,
+    group: 'อีเมล CMS / รีวิว',
+  },
+  {
+    code: 'BLOG_CUSTOM_JSON_LD_PLACEHOLDER_VALUE',
+    message: ERROR_MESSAGES.BLOG_CUSTOM_JSON_LD_PLACEHOLDER_VALUE,
     group: 'อีเมล CMS / รีวิว',
   },
   {
