@@ -7,6 +7,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { AdminStoreBankVerificationPanel } from '@/components/admin/admin-store-bank-verification-panel';
 import { AdminStoreCustomerSummaryCard } from '@/components/admin/admin-store-customer-summary-card';
+import { AdminStoreMembersPanel } from '@/components/admin/admin-store-members-panel';
 import { AdminStorePayoutPanel } from '@/components/admin/admin-store-payout-panel';
 import {
   BackToStoresLink,
@@ -50,10 +51,12 @@ import { formatDateTime } from '@/lib/utils';
 import { adminStoreEditFormSchema, type AdminStoreEditFormValues } from '@/lib/validations';
 import type { StoreStatus } from '@/types';
 
-type StoreDetailTab = 'overview' | 'info' | 'payout' | 'status';
+type StoreDetailTab = 'overview' | 'info' | 'payout' | 'status' | 'team';
 
 function parseTab(value: string | null): StoreDetailTab {
-  if (value === 'info' || value === 'payout' || value === 'status') return value;
+  if (value === 'info' || value === 'payout' || value === 'status' || value === 'team') {
+    return value;
+  }
   return 'overview';
 }
 
@@ -186,6 +189,7 @@ function AdminStoreEditPageContent() {
           { id: 'info', label: 'ข้อมูลร้านและคอมมิชชัน' },
           { id: 'payout', label: 'บัญชีธนาคารและการจ่ายเงิน' },
           { id: 'status', label: 'สถานะและการระงับ' },
+          { id: 'team', label: 'สมาชิกทีม' },
         ]}
       />
 
@@ -401,6 +405,10 @@ function AdminStoreEditPageContent() {
           <AdminStoreBankVerificationPanel store={store} />
           <AdminStorePayoutPanel storeId={params.id} />
         </div>
+      ) : null}
+
+      {activeTab === 'team' ? (
+        <AdminStoreMembersPanel storeId={store.id} ownerId={store.ownerId} />
       ) : null}
 
       {activeTab === 'status' ? (
