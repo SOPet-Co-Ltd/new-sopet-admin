@@ -74,6 +74,13 @@ vi.mock('@/hooks/useAdminTeam', () => ({
     error: null,
     variables: undefined,
   }),
+  useRemoveAdminMember: () => ({
+    mutateAsync: vi.fn(),
+    isPending: false,
+    isError: false,
+    error: null,
+    variables: undefined,
+  }),
 }));
 
 describe('AdminTeamPage', () => {
@@ -89,6 +96,7 @@ describe('AdminTeamPage', () => {
     expect(screen.getByText('new@sopet.org')).toBeInTheDocument();
     expect(screen.getByText('คุณ')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'เปิดใช้งาน' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'ลบออก' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'บทบาทและสิทธิ์' })).toBeInTheDocument();
   });
 });
