@@ -15,6 +15,19 @@ export const ERROR_MESSAGES = {
   BANNER_NOT_FOUND: 'ไม่พบบันเนอร์',
   BEAM_PAYMENT_NOT_MANUAL:
     'การชำระเงินผ่าน Beam จะอัปเดตอัตโนมัติจากระบบชำระเงิน ไม่สามารถเปลี่ยนเป็นชำระแล้วโดยตรง',
+  BLOG_CUSTOM_JSON_LD_DISALLOWED_SYSTEM_TYPE:
+    'ไม่อนุญาตให้ใช้ @type นี้ เนื่องจากระบบสร้างให้อัตโนมัติอยู่แล้ว',
+  BLOG_CUSTOM_JSON_LD_FORBIDDEN_FIELD: 'ไม่อนุญาตให้มีฟิลด์ review หรือ aggregateRating ใน JSON-LD',
+  BLOG_CUSTOM_JSON_LD_INVALID_CONTEXT: '@context ใน JSON-LD ต้องเป็น https://schema.org',
+  BLOG_CUSTOM_JSON_LD_INVALID_ROOT: 'JSON-LD ต้องเป็น JSON object หรือ array ของ object',
+  BLOG_CUSTOM_JSON_LD_MISSING_TYPE: 'กรุณาระบุ "@type" ใน JSON-LD',
+  BLOG_CUSTOM_JSON_LD_PARSE_ERROR: 'รูปแบบ JSON-LD ไม่ถูกต้อง กรุณาตรวจสอบไวยากรณ์ JSON',
+  BLOG_CUSTOM_JSON_LD_TOO_DEEP: 'โครงสร้าง JSON-LD ซ้อนกันลึกเกินกำหนด',
+  BLOG_CUSTOM_JSON_LD_TOO_LARGE: 'ข้อมูล JSON-LD ยาวเกินกำหนด',
+  BLOG_CUSTOM_JSON_LD_TOO_MANY_BLOCKS: 'จำนวน schema เสริมเกินกำหนด',
+  BLOG_CUSTOM_JSON_LD_UNSAFE_VALUE: 'พบข้อมูลที่ไม่อนุญาตเพื่อความปลอดภัยใน JSON-LD',
+  BLOG_CUSTOM_JSON_LD_UNSUPPORTED_TYPE:
+    '@type ใน JSON-LD ยังไม่รองรับ (รองรับเฉพาะ VideoObject, ItemList, MedicalWebPage)',
   BRAND_NOT_APPROVED: 'แบรนด์ยังไม่ได้รับการอนุมัติ',
   BRAND_NOT_FOUND: 'ไม่พบแบรนด์',
   CANNOT_CHANGE_OWNER: 'ไม่สามารถเปลี่ยนบทบาทเจ้าของร้านได้',
@@ -1962,6 +1975,61 @@ const ERROR_CATALOG_BASE: Array<{ code: ErrorMessageCode; message: string; group
   {
     code: 'REVIEW_REPLY_BODY_TOO_LONG',
     message: ERROR_MESSAGES.REVIEW_REPLY_BODY_TOO_LONG,
+    group: 'อีเมล CMS / รีวิว',
+  },
+  {
+    code: 'BLOG_CUSTOM_JSON_LD_DISALLOWED_SYSTEM_TYPE',
+    message: ERROR_MESSAGES.BLOG_CUSTOM_JSON_LD_DISALLOWED_SYSTEM_TYPE,
+    group: 'อีเมล CMS / รีวิว',
+  },
+  {
+    code: 'BLOG_CUSTOM_JSON_LD_FORBIDDEN_FIELD',
+    message: ERROR_MESSAGES.BLOG_CUSTOM_JSON_LD_FORBIDDEN_FIELD,
+    group: 'อีเมล CMS / รีวิว',
+  },
+  {
+    code: 'BLOG_CUSTOM_JSON_LD_INVALID_CONTEXT',
+    message: ERROR_MESSAGES.BLOG_CUSTOM_JSON_LD_INVALID_CONTEXT,
+    group: 'อีเมล CMS / รีวิว',
+  },
+  {
+    code: 'BLOG_CUSTOM_JSON_LD_INVALID_ROOT',
+    message: ERROR_MESSAGES.BLOG_CUSTOM_JSON_LD_INVALID_ROOT,
+    group: 'อีเมล CMS / รีวิว',
+  },
+  {
+    code: 'BLOG_CUSTOM_JSON_LD_MISSING_TYPE',
+    message: ERROR_MESSAGES.BLOG_CUSTOM_JSON_LD_MISSING_TYPE,
+    group: 'อีเมล CMS / รีวิว',
+  },
+  {
+    code: 'BLOG_CUSTOM_JSON_LD_PARSE_ERROR',
+    message: ERROR_MESSAGES.BLOG_CUSTOM_JSON_LD_PARSE_ERROR,
+    group: 'อีเมล CMS / รีวิว',
+  },
+  {
+    code: 'BLOG_CUSTOM_JSON_LD_TOO_DEEP',
+    message: ERROR_MESSAGES.BLOG_CUSTOM_JSON_LD_TOO_DEEP,
+    group: 'อีเมล CMS / รีวิว',
+  },
+  {
+    code: 'BLOG_CUSTOM_JSON_LD_TOO_LARGE',
+    message: ERROR_MESSAGES.BLOG_CUSTOM_JSON_LD_TOO_LARGE,
+    group: 'อีเมล CMS / รีวิว',
+  },
+  {
+    code: 'BLOG_CUSTOM_JSON_LD_TOO_MANY_BLOCKS',
+    message: ERROR_MESSAGES.BLOG_CUSTOM_JSON_LD_TOO_MANY_BLOCKS,
+    group: 'อีเมล CMS / รีวิว',
+  },
+  {
+    code: 'BLOG_CUSTOM_JSON_LD_UNSAFE_VALUE',
+    message: ERROR_MESSAGES.BLOG_CUSTOM_JSON_LD_UNSAFE_VALUE,
+    group: 'อีเมล CMS / รีวิว',
+  },
+  {
+    code: 'BLOG_CUSTOM_JSON_LD_UNSUPPORTED_TYPE',
+    message: ERROR_MESSAGES.BLOG_CUSTOM_JSON_LD_UNSUPPORTED_TYPE,
     group: 'อีเมล CMS / รีวิว',
   },
 ];

@@ -323,4 +323,146 @@ describe('BlogPostForm', () => {
       }),
     );
   });
+
+  it('submits customJsonLd in payload', async () => {
+    const user = userEvent.setup();
+    const customSchema = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'VideoObject',
+      name: 'Vet tutorial',
+    });
+
+    render(
+      <BlogPostForm
+        title="สร้างบทความ"
+        submitLabel="สร้างบทความ"
+        onSubmit={onSubmit}
+        defaultValues={{
+          title: 'หัวข้อ',
+          excerpt: 'สรุป',
+          bodyMarkdown: 'เนื้อหา',
+          customJsonLd: customSchema,
+        }}
+      />,
+    );
+
+    expect(screen.getByLabelText('JSON-LD กำหนดเอง')).toHaveValue(customSchema);
+
+    await user.click(screen.getByRole('button', { name: 'สร้างบทความ' }));
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        customJsonLd: customSchema,
+      }),
+    );
+  });
+
+  it('displays detailed backend JSON-LD error on field and opens disclosure', async () => {
+    const user = userEvent.setup();
+    const { ApiError } = await import('@/lib/api/errors-core');
+    onSubmit.mockRejectedValueOnce(
+      new ApiError({
+        code: 'BLOG_CUSTOM_JSON_LD_FORBIDDEN_FIELD',
+        message: 'BLOG_CUSTOM_JSON_LD_FORBIDDEN_FIELD',
+        status: 400,
+        details: {
+          code: 'BLOG_CUSTOM_JSON_LD_FORBIDDEN_FIELD',
+          details: { field: 'aggregateRating', path: 'itemListElement[0].aggregateRating' },
+        },
+      }),
+    );
+
+    render(
+      <BlogPostForm
+        title="สร้างบทความ"
+        submitLabel="สร้างบทความ"
+        onSubmit={onSubmit}
+        defaultValues={{
+          title: 'หัวข้อ',
+          excerpt: 'สรุป',
+          bodyMarkdown: 'เนื้อหา',
+          customJsonLd: '',
+        }}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'สร้างบทความ' }));
+
+    const expectedMessage =
+      'ไม่อนุญาตให้มี "aggregateRating" ใน schema (พบที่ itemListElement[0].aggregateRating)';
+    await waitFor(() => expect(screen.getAllByText(expectedMessage)).toHaveLength(2));
+    expect(screen.getByLabelText('JSON-LD กำหนดเอง')).toBeVisible();
+    expect(screen.getByLabelText('JSON-LD กำหนดเอง')).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  it('inserts JSON-LD templates, appends as array, formats, and clears', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <BlogPostForm
+        title="สร้างบทความ"
+        submitLabel="สร้างบทความ"
+        onSubmit={onSubmit}
+        defaultValues={{
+          title: 'คู่มือสุนัข',
+          excerpt: 'สรุปการดูแล',
+          bodyMarkdown: 'เนื้อหา',
+          customJsonLd: '',
+        }}
+      />,
+    );
+
+    await user.click(screen.getByText('Schema เสริม (JSON-LD)'));
+    await user.click(screen.getByRole('button', { name: 'VideoObject' }));
+
+    const textarea = screen.getByLabelText('JSON-LD กำหนดเอง') as HTMLTextAreaElement;
+    expect(JSON.parse(textarea.value)).toMatchObject({
+      '@type': 'VideoObject',
+      name: 'คู่มือสุนัข',
+      description: 'สรุปการดูแล',
+    });
+    expect(screen.getByText('ตรวจสอบผ่าน — ตรวจพบ: VideoObject')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'ItemList' }));
+    const parsedArray = JSON.parse(textarea.value) as Array<Record<string, unknown>>;
+    expect(parsedArray).toHaveLength(2);
+    expect(parsedArray.map((item) => item['@type'])).toEqual(['VideoObject', 'ItemList']);
+    expect(screen.getByText('ตรวจสอบผ่าน — ตรวจพบ: VideoObject, ItemList')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'จัดรูปแบบ' }));
+    expect(textarea.value).toContain('\n  {');
+
+    await user.click(screen.getByRole('button', { name: 'ล้าง' }));
+    expect(textarea.value).toBe('');
+  });
+
+  it('shows live validation error for unsafe or disallowed JSON-LD before submit', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <BlogPostForm
+        title="สร้างบทความ"
+        submitLabel="สร้างบทความ"
+        onSubmit={onSubmit}
+        defaultValues={{
+          title: 'หัวข้อ',
+          excerpt: 'สรุป',
+          bodyMarkdown: 'เนื้อหา',
+          customJsonLd: '{"@type":"VideoObject","contentUrl":"javascript:alert(1)"}',
+        }}
+      />,
+    );
+
+    const textarea = screen.getByLabelText('JSON-LD กำหนดเอง');
+    expect(textarea).toHaveAttribute('aria-invalid', 'true');
+    expect(
+      screen.getByText(
+        'ไม่อนุญาตให้ใช้ URL แบบ javascript:, vbscript: หรือ data: (พบที่ contentUrl)',
+      ),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'ล้าง' }));
+    expect(textarea).toHaveAttribute('aria-invalid', 'false');
+  });
 });

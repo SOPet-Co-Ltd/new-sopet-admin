@@ -9,6 +9,7 @@ export const MAX_BLOG_FAQ_ITEMS = 8;
 export const MAX_BLOG_FAQ_QUESTION_LENGTH = 200;
 export const MAX_BLOG_FAQ_ANSWER_LENGTH = 500;
 export const MAX_BLOG_RELATED_LINKS = 6;
+export const MAX_BLOG_CUSTOM_JSON_LD_LENGTH = 50_000;
 
 const blogRelatedLinkRefSchema = z.object({
   type: z.enum(['blog', 'product']),
@@ -68,6 +69,12 @@ export const blogPostFormSchema = z.object({
   faqs: z
     .array(blogFaqRowSchema)
     .max(MAX_BLOG_FAQ_ITEMS, `คำถามที่พบบ่อยได้สูงสุด ${MAX_BLOG_FAQ_ITEMS} รายการ`),
+  customJsonLd: z
+    .string()
+    .max(
+      MAX_BLOG_CUSTOM_JSON_LD_LENGTH,
+      `JSON-LD ต้องไม่เกิน ${MAX_BLOG_CUSTOM_JSON_LD_LENGTH.toLocaleString('th-TH')} ตัวอักษร`,
+    ),
 });
 
 export type BlogPostFormValues = z.infer<typeof blogPostFormSchema>;
@@ -88,5 +95,6 @@ export function emptyBlogPostFormValues(): BlogPostFormValues {
     seoDescription: '',
     relatedLinkRefs: [],
     faqs: [],
+    customJsonLd: '',
   };
 }
